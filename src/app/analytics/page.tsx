@@ -1,7 +1,6 @@
 import { RANGE_KEYS, parseRangeKey, resolveRange } from "@/src/lib/analytics/range";
 import { getEffectiveRole, getSession } from "@/src/lib/auth-utils";
-import { cn } from "@/src/lib/utils";
-import Link from "next/link";
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GroupSections } from "./group-sections";
@@ -17,12 +16,6 @@ const RANGE_LABELS: Record<(typeof RANGE_KEYS)[number], string> = {
     "1y": "1 year",
     all: "All time",
 };
-
-const pill = (active: boolean) =>
-    cn(
-        "rounded-lg px-4 py-2 text-sm transition-colors",
-        active ? "bg-accent-soft font-medium text-theme-accent" : "text-muted-foreground hover:text-foreground"
-    );
 
 export default async function AnalyticsPage({
     searchParams,
@@ -50,19 +43,20 @@ export default async function AnalyticsPage({
                 </div>
 
                 <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="inline-flex gap-1 rounded-xl border border-border bg-card/70 p-1">
-                        <Link href={href("me", rangeKey)} className={pill(tab === "me")} aria-current={tab === "me" ? "page" : undefined}>Me</Link>
-                        <Link href={href("group", rangeKey)} className={pill(tab === "group")} aria-current={tab === "group" ? "page" : undefined}>Group</Link>
-                    </div>
-                    <div className="inline-flex flex-wrap gap-1 rounded-xl border border-border bg-muted p-1">
-                        {RANGE_KEYS.map((r) => (
-                            <Link key={r} href={href(tab, r)} className={pill(r === rangeKey)} aria-current={r === rangeKey ? "true" : undefined}>
-                                {RANGE_LABELS[r]}
-                            </Link>
-                        ))}
-                    </div>
+                    <SegmentedControl
+                        aria-label="Scope"
+                        value={tab}
+                        items={[
+                            { key: "me", label: "Me", href: href("me", rangeKey) },
+                            { key: "group", label: "Group", href: href("group", rangeKey) },
+                        ]}
+                    />
+                    <SegmentedControl
+                        aria-label="Range"
+                        value={rangeKey}
+                        items={RANGE_KEYS.map((r) => ({ key: r, label: RANGE_LABELS[r], href: href(tab, r) }))}
+                    />
                 </div>
-
                 <p className="mb-6 text-xs text-faint">
                     View charts only count views recorded since detailed view tracking was introduced; lifetime view totals include older views.
                 </p>

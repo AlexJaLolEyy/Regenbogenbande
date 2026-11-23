@@ -1,5 +1,6 @@
 "use client"
 
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate } from "@/src/lib/utils/format";
@@ -13,8 +14,6 @@ import {
     ModalFooter,
     ModalHeader,
     Pagination,
-    Tab,
-    Tabs,
     useDisclosure
 } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -125,26 +124,20 @@ export default function ContentAdminPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left: Published List */}
                     <div className="lg:col-span-2 space-y-6">
-                        <Tabs
-                            selectedKey={activeTab}
-                            onSelectionChange={(key) => {
+                        <SegmentedControl
+                            aria-label="Content type"
+                            value={activeTab}
+                            onChange={(key) => {
                                 setActiveTab(key as ContentType);
                                 setPage(1);
                                 setPreviewItem(null);
                             }}
-                            aria-label="Content type"
-                            variant="underlined"
-                            classNames={{
-                                tabList: "gap-4 border-b border-divider p-0",
-                                cursor: "w-full bg-theme-accent",
-                                tab: "h-11 px-1",
-                                tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground group-data-[selected=true]:font-medium"
-                            }}
-                        >
-                            <Tab key="video" title="Videos" />
-                            <Tab key="picture" title="Pictures" />
-                            <Tab key="quote" title="Quotes" />
-                        </Tabs>
+                            items={[
+                                { key: "video", label: "Videos" },
+                                { key: "picture", label: "Pictures" },
+                                { key: "quote", label: "Quotes" },
+                            ]}
+                        />
 
                         <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl overflow-x-auto shadow-sm p-6">
                             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

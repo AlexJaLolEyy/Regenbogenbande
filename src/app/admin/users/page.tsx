@@ -1,5 +1,6 @@
 "use client"
 
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { useSession } from "@/src/lib/auth-client"
 import type { EffectiveRole } from "@/src/lib/auth-utils-shared"
 import { RolePill } from "@/src/lib/components/navigation/role-pill"
@@ -23,14 +24,12 @@ import {
     Select,
     SelectItem,
     SortDescriptor,
-    Tab,
     Table,
     TableBody,
     TableCell,
     TableColumn,
     TableHeader,
     TableRow,
-    Tabs,
     Tooltip,
     useDisclosure,
 } from "@heroui/react"
@@ -330,21 +329,15 @@ export default function AdminUsersPage() {
                 </motion.div>
 
                 <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                    <Tabs
+                    <SegmentedControl
                         aria-label="User management"
-                        variant="underlined"
-                        selectedKey={activeTab}
-                        onSelectionChange={(key) => setActiveTab(key as "users" | "invites")}
-                        classNames={{
-                            tabList: "gap-4 border-b border-divider p-0",
-                            cursor: "w-full bg-theme-accent",
-                            tab: "h-11 px-1",
-                            tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground group-data-[selected=true]:font-medium",
-                        }}
-                    >
-                        <Tab key="users" title={`Active · ${users.length}`} />
-                        <Tab key="invites" title={`Invites · ${invites.length}`} />
-                    </Tabs>
+                        value={activeTab}
+                        onChange={(key) => setActiveTab(key as "users" | "invites")}
+                        items={[
+                            { key: "users", label: `Active · ${users.length}` },
+                            { key: "invites", label: `Invites · ${invites.length}` },
+                        ]}
+                    />
                     <span className="text-xs text-muted-foreground">Guest sessions so far: <span className="font-medium text-foreground">{anonymousCount}</span></span>
                 </div>
 
