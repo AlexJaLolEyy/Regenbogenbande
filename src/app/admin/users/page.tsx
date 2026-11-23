@@ -4,25 +4,20 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { useSession } from "@/src/lib/auth-client"
 import type { EffectiveRole } from "@/src/lib/auth-utils-shared"
 import { RolePill } from "@/src/lib/components/navigation/role-pill"
-import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit"
+import { ModalHeading } from "@/src/lib/components/ui/modal-heading"
+import { FIELD_INPUT, MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { cn } from "@/src/lib/utils"
 import { formatDate } from "@/src/lib/utils/format"
 import {
     addToast,
     Button,
-    Dropdown,
-    DropdownItem,
-    DropdownMenu,
-    DropdownTrigger,
     Input,
     Modal,
     ModalBody,
     ModalContent,
     ModalFooter,
     ModalHeader,
-    Select,
-    SelectItem,
     SortDescriptor,
     Table,
     TableBody,
@@ -34,9 +29,9 @@ import {
     useDisclosure,
 } from "@heroui/react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Lock, Mail, MoreVertical, Search, ShieldCheck, Trash2, User, UserPlus, Users } from "lucide-react"
+import { Copy, Lock, Mail, RotateCcw, Search, ShieldMinus, ShieldPlus, Trash2, UserPlus, Users } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
-import { createInvite, deleteInvite, deleteUser, getInvites, getUsers, updateUserRole } from "./actions"
+import { createInvite, deleteInvite, deleteUser, getInvites, getUsers, restoreUser, updateUserRole } from "./actions"
 
 type AdminUser = {
     id: string
@@ -62,6 +57,11 @@ const roles = [
     { label: "Owner", value: "owner" },
     { label: "Admin", value: "admin" },
     { label: "Member", value: "member" },
+]
+
+const ROLE_CHOICES = [
+    { label: "Member", value: "member", description: "Can browse, upload and comment." },
+    { label: "Admin", value: "admin", description: "Can also manage users and content." },
 ]
 
 const ROLE_FILTERS = [{ label: "All", value: "all" }, ...roles]
@@ -267,43 +267,80 @@ export default function AdminUsersPage() {
         }
     }
 
+
+    const handleRestore = async (userId: string) => {
+        const res = await restoreUser(userId)
+        if (!res.success) showError(res.error || "Failed to restore user")
+        loadData()
+    }
+
+    const copyDiscordId = async (discordId: string) => {
+        try {
+            await navigator.clipboard.writeText(discordId)
+            addToast({ title: "Discord ID copied", color: "success" })
+        } catch {
+            showError("Could not copy the ID")
+        }
+    }
+
     const renderActions = (user: AdminUser) => {
+        const copy = user.discordId ? (
+            <Tooltip content="Copy Discord ID" closeDelay={0}>
+                <Button isIconOnly size="sm" variant="light" aria-label="Copy Discord ID" className="rounded-xl text-muted-foreground hover:text-foreground" onPress={() => copyDiscordId(user.discordId!)}>
+                    <Copy size={16} />
+                </Button>
+            </Tooltip>
+        ) : null
         if (user.role === "owner") {
             return (
-                <Tooltip content="The owner cannot be changed" closeDelay={0}>
-                    <span className="flex h-8 w-8 items-center justify-center text-faint"><Lock size={16} /></span>
-                </Tooltip>
+                <>
+                    {copy}
+                    <Tooltip content="The owner cannot be changed" closeDelay={0}>
+                        <span className="flex h-8 w-8 items-center justify-center text-faint"><Lock size={16} /></span>
+                    </Tooltip>
+                </>
             )
         }
         if (session?.user?.id === user.id) {
-            return <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">You</span>
+            return (
+                <>
+                    {copy}
+                    <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">You</span>
+                </>
+            )
         }
+        const isAdmin = user.role === "admin"
         return (
             <>
-                <Dropdown placement="bottom-end">
-                    <DropdownTrigger>
-                        <Button isIconOnly size="sm" variant="light" aria-label="Change role" className="rounded-xl text-muted-foreground hover:text-foreground">
-                            <MoreVertical size={16} />
-                        </Button>
-                    </DropdownTrigger>
-                    <DropdownMenu aria-label="Role actions" variant="flat">
-                        <DropdownItem key="promote" className={user.role === "admin" ? "hidden" : ""} onPress={() => handleRoleChange(user.id, "admin")} startContent={<ShieldCheck size={14} />}>
-                            Promote to admin
-                        </DropdownItem>
-                        <DropdownItem key="demote" className={user.role === "member" ? "hidden" : ""} onPress={() => handleRoleChange(user.id, "member")} startContent={<User size={14} />}>
-                            Demote to member
-                        </DropdownItem>
-                    </DropdownMenu>
-                </Dropdown>
-                <Tooltip color="danger" content="Remove access" closeDelay={0}>
-                    <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Remove access" className="rounded-xl hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
-                        <Trash2 size={18} />
+                {copy}
+                <Tooltip content={isAdmin ? "Make member" : "Make admin"} closeDelay={0}>
+                    <Button
+                        isIconOnly
+                        size="sm"
+                        variant="light"
+                        aria-label={isAdmin ? "Make member" : "Make admin"}
+                        className="rounded-xl text-muted-foreground hover:text-foreground"
+                        onPress={() => handleRoleChange(user.id, isAdmin ? "member" : "admin")}
+                    >
+                        {isAdmin ? <ShieldMinus size={18} /> : <ShieldPlus size={18} />}
                     </Button>
                 </Tooltip>
+                {user.status === "DISABLED" ? (
+                    <Tooltip content="Restore access" closeDelay={0}>
+                        <Button isIconOnly size="sm" variant="light" aria-label="Restore access" className="rounded-xl text-success hover:bg-success/10" onPress={() => handleRestore(user.id)}>
+                            <RotateCcw size={18} />
+                        </Button>
+                    </Tooltip>
+                ) : (
+                    <Tooltip color="danger" content="Remove access" closeDelay={0}>
+                        <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Remove access" className="rounded-xl hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
+                            <Trash2 size={18} />
+                        </Button>
+                    </Tooltip>
+                )}
             </>
         )
     }
-
     return (
         <div className="w-full">
             <div className="relative z-10 px-4 pt-6 md:px-8">
@@ -479,7 +516,7 @@ export default function AdminUsersPage() {
                 <ModalContent>
                     {(onClose) => (
                         <>
-                            <ModalHeader>Create invite</ModalHeader>
+                            <ModalHeader><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></ModalHeader>
                             <ModalBody className="gap-4 py-6">
                                 {createResult?.success ? (
                                     <div className="rounded-2xl border border-border bg-muted p-8 text-center">
@@ -497,36 +534,58 @@ export default function AdminUsersPage() {
                                         <Input
                                             autoFocus
                                             label="Discord user ID"
+                                            labelPlacement="outside"
                                             placeholder="e.g. 123456789012345678"
                                             variant="bordered"
                                             value={newDiscordId}
                                             onValueChange={setNewDiscordId}
-                                            classNames={{ inputWrapper: "bg-muted border-border h-12 focus-within:border-theme-accent!", input: "font-mono" }}
+                                            classNames={{ ...FIELD_INPUT, input: "font-mono text-foreground placeholder:text-faint" }}
                                             description="Enable Developer Mode in Discord, right-click the user, then Copy ID."
                                         />
                                         <Input
                                             label="Name (optional)"
+                                            labelPlacement="outside"
                                             placeholder="e.g. John"
                                             variant="bordered"
                                             value={newDiscordName}
                                             onValueChange={setNewDiscordName}
-                                            classNames={{ inputWrapper: "bg-muted border-border h-12 focus-within:border-theme-accent!" }}
+                                            classNames={FIELD_INPUT}
                                         />
-                                        <Select
-                                            label="Role"
-                                            variant="bordered"
-                                            selectedKeys={new Set([newRole])}
-                                            onSelectionChange={(keys) => {
-                                                const selected = Array.from(keys)[0] as string
-                                                if (selected) setNewRole(selected)
-                                            }}
-                                            classNames={{ trigger: "bg-muted border-border h-12" }}
-                                        >
-                                            {roles.filter((r) => r.value !== "owner").map((role) => (
-                                                <SelectItem key={role.value} textValue={role.label}>{role.label}</SelectItem>
-                                            ))}
-                                        </Select>
-                                    </>
+                                        <div role="radiogroup" aria-label="Role" className="grid grid-cols-2 gap-3">
+                                            {ROLE_CHOICES.map((r) => {
+                                                const active = newRole === r.value
+                                                return (
+                                                    <button
+                                                        key={r.value}
+                                                        type="button"
+                                                        role="radio"
+                                                        aria-checked={active}
+                                                        onClick={() => setNewRole(r.value)}
+                                                        className={cn(
+                                                            "rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 outline-theme-accent",
+                                                            active ? "border-theme-accent bg-accent-soft" : "border-border hover:border-foreground/30"
+                                                        )}
+                                                    >
+                                                        <span className="block text-sm font-medium text-foreground">{r.label}</span>
+                                                        <span className="mt-0.5 block text-xs text-muted-foreground">{r.description}</span>
+                                                    </button>
+                                                )
+                                            })}
+                                        </div>
+                                        <div className="rounded-xl border border-border bg-muted/50 p-3">
+                                            <p className="mb-2 text-xs text-faint">Preview</p>
+                                            <div className="flex items-center gap-3">
+                                                <UserAvatar name={(newDiscordName || "?")[0]?.toUpperCase()} className="h-9 w-9 shrink-0" />
+                                                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                                                    {newDiscordName || (newDiscordId ? `User ${newDiscordId.slice(-4)}` : "New member")}
+                                                </span>
+                                                <RolePill role={asRole(newRole)} />
+                                                <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                                                    <span className="h-2 w-2 rounded-full bg-warning" />
+                                                    Invited
+                                                </span>
+                                            </div>
+                                        </div>                                    </>
                                 )}
                             </ModalBody>
                             <ModalFooter>

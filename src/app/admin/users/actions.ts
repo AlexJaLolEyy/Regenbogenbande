@@ -245,3 +245,20 @@ export async function deleteUser(userId: string) {
     }
 }
 
+
+export async function restoreUser(userId: string) {
+    await requireAdminOrOwner()
+
+    try {
+        const user = await prisma.user.findUnique({ where: { id: userId }, select: { status: true } })
+        if (!user) return { success: false, error: "User not found" }
+        if (user.status !== "DISABLED") return { success: false, error: "Only disabled users can be restored" }
+
+        await prisma.user.update({ where: { id: userId }, data: { status: "ACTIVE" } })
+        revalidatePath("/admin/users")
+        return { success: true }
+    } catch (error) {
+        console.error("Restore user error:", error)
+        return { success: false, error: "Failed to restore user" }
+    }
+}
