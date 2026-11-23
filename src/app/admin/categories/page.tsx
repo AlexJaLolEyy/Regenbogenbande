@@ -1,7 +1,9 @@
 "use client"
 
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
+import { FIELD_INPUT, MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
+import { ModalHeading } from "@/src/lib/components/ui/modal-heading";
+import { cn } from "@/src/lib/utils";
 import { CategoryBadge } from "@/src/lib/components/ui/category-badge";
 import {
     Button,
@@ -20,7 +22,7 @@ import {
 } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Edit2, MoreVertical, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Edit2, ImagePlus, MoreVertical, Plus, Search, Tags, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
@@ -73,6 +75,7 @@ export default function CategoriesAdminPage() {
         setIconUrl("");
         setSelectedFile(null);
         setPreviewUrl("");
+        setShowUrl(false);
         setError("");
         onOpen();
     };
@@ -83,16 +86,27 @@ export default function CategoriesAdminPage() {
         setIconUrl(category.iconUrl || "");
         setSelectedFile(null);
         setPreviewUrl(category.iconUrl || "");
+        setShowUrl(false);
         setError("");
         onOpen();
     };
 
+    const [isDragging, setIsDragging] = useState(false);
+    const [showUrl, setShowUrl] = useState(false);
+
+    const pickFile = (file: File) => {
+        if (!file.type.startsWith("image/")) {
+            setError("Please choose an image file");
+            return;
+        }
+        setError("");
+        setSelectedFile(file);
+        setPreviewUrl(URL.createObjectURL(file));
+    };
+
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            setSelectedFile(file);
-            setPreviewUrl(URL.createObjectURL(file));
-        }
+        if (file) pickFile(file);
     };
 
     const handleSave = async (onClose: () => void) => {
@@ -266,58 +280,90 @@ export default function CategoriesAdminPage() {
                 <ModalContent>
                     {(onClose) => (
                         <>
-                            <ModalHeader>{editingCategory ? "Edit category" : "New category"}</ModalHeader>
-                            <ModalBody className="gap-4 py-6">
+                            <ModalHeader>
+                                <ModalHeading
+                                    icon={Tags}
+                                    title={editingCategory ? "Edit category" : "New category"}
+                                    description="Shown as a badge on videos and pictures."
+                                />
+                            </ModalHeader>
+                            <ModalBody className="gap-5 py-6">
                                 <div className="flex flex-col gap-2">
-                                    <label className="text-sm font-medium text-muted-foreground">Icon</label>
-                                    <div className="flex items-center gap-4">
-                                        <button
-                                            type="button"
-                                            className="group relative flex h-24 w-24 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-border bg-muted transition-colors hover:border-foreground/30 focus-visible:outline-2 outline-theme-accent"
-                                            onClick={() => document.getElementById("category-icon-upload")?.click()}
-                                            aria-label="Upload icon"
-                                        >
+                                    <span className="text-sm font-medium text-muted-foreground">Icon</span>
+                                    <div
+                                        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                                        onDragLeave={() => setIsDragging(false)}
+                                        onDrop={(e) => {
+                                            e.preventDefault();
+                                            setIsDragging(false);
+                                            const file = e.dataTransfer.files?.[0];
+                                            if (file) pickFile(file);
+                                        }}
+                                        className={cn(
+                                            "flex items-center gap-4 rounded-xl border-2 border-dashed p-3 transition-colors",
+                                            isDragging ? "border-theme-accent bg-accent-soft" : "border-border bg-muted/50"
+                                        )}
+                                    >
+                                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-muted-foreground">
                                             {previewUrl ? (
-                                                <Image src={previewUrl} alt="Icon preview" fill className="object-cover" />
+                                                <Image src={previewUrl} alt="Icon preview" fill unoptimized className="object-cover" />
                                             ) : (
-                                                <>
-                                                    <Plus className="mb-1 text-muted-foreground" size={24} />
-                                                    <span className="text-[11px] font-medium text-muted-foreground">Upload</span>
-                                                </>
-                                            )}
-                                        </button>
-                                        <div className="flex-1 space-y-2">
-                                            <p className="text-xs text-muted-foreground">Upload an image for this category. Square images work best.</p>
-                                            {selectedFile && (
-                                                <span className="inline-block rounded-md bg-muted px-2 py-1 text-[11px] font-medium text-muted-foreground">{selectedFile.name}</span>
+                                                <ImagePlus size={22} />
                                             )}
                                         </div>
+                                        <div className="min-w-0 flex-1">
+                                            <p className="text-sm text-foreground">Drop an image here</p>
+                                            <p className="text-xs text-muted-foreground">Square images work best.</p>
+                                            {selectedFile && <p className="mt-1 truncate text-xs text-muted-foreground">{selectedFile.name}</p>}
+                                        </div>
+                                        <Button size="sm" variant="bordered" className="rounded-lg border-border" onPress={() => document.getElementById("category-icon-upload")?.click()}>
+                                            Browse
+                                        </Button>
                                     </div>
                                     <input id="category-icon-upload" type="file" className="hidden" accept="image/*" onChange={handleFileSelect} />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowUrl((v) => !v)}
+                                        aria-expanded={showUrl}
+                                        className="inline-flex items-center gap-1 self-start text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                                    >
+                                        <ChevronDown size={14} className={cn("transition-transform", showUrl && "rotate-180")} />
+                                        Use URL instead
+                                    </button>
+                                    {showUrl && (
+                                        <Input
+                                            aria-label="Icon URL"
+                                            placeholder="/categories/minecraft.png"
+                                            variant="bordered"
+                                            value={iconUrl}
+                                            onValueChange={(v) => { setIconUrl(v); setSelectedFile(null); setPreviewUrl(v); }}
+                                            classNames={FIELD_INPUT}
+                                        />
+                                    )}
                                 </div>
                                 <Input
                                     label="Name"
+                                    labelPlacement="outside"
                                     placeholder="e.g. Minecraft, Just Chatting"
                                     variant="bordered"
                                     value={name}
                                     onValueChange={setName}
                                     isRequired
-                                    classNames={{ inputWrapper: "bg-muted border-border h-12 focus-within:border-theme-accent!" }}
+                                    classNames={FIELD_INPUT}
                                 />
-                                {editingCategory && (
-                                    <Input
-                                        label="Icon URL"
-                                        placeholder="/categories/minecraft.png"
-                                        variant="bordered"
-                                        value={iconUrl}
-                                        onValueChange={setIconUrl}
-                                        description="Optional: use an existing image path instead of uploading."
-                                        classNames={{ inputWrapper: "bg-muted border-border h-12 focus-within:border-theme-accent!" }}
-                                    />
-                                )}
+                                <div className="flex flex-col gap-2">
+                                    <span className="text-xs text-faint">Preview</span>
+                                    <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-border bg-muted">
+                                        <div className="absolute inset-0 bg-linear-to-br from-muted to-border" />
+                                        <CategoryBadge
+                                            overlay
+                                            className="absolute left-2 top-2"
+                                            category={{ name: name || "Category name", iconUrl: previewUrl || null }}
+                                        />
+                                    </div>
+                                </div>
                                 {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-xs font-medium text-danger">{error}</p>}
-                            </ModalBody>
-                            <ModalFooter>
+                            </ModalBody>                            <ModalFooter>
                                 <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                 <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isLoading={isSubmitting}>
                                     {editingCategory ? "Save changes" : "Create category"}
