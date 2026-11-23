@@ -1,27 +1,42 @@
 "use client";
 
 import { cn } from "@/src/lib/utils";
-import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
-import { formatDate, relativeDate } from "@/src/lib/utils/format";
-import { addToast, AvatarGroup, Button, useDisclosure, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip } from "@heroui/react";
-import { ArrowLeft, Eye, MoreVertical, Pencil, Share2, Star, Trash2 } from "lucide-react";
+import { addToast, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip, useDisclosure } from "@heroui/react";
+import { ArrowLeft, MoreVertical, Pencil, Share2, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { CategoryBadge } from "../ui/category-badge";
-import type { Category, User } from "../../types/types";
 import { ConfirmDeleteModal } from "../ui/confirm-delete-modal";
 import { useDeleteContent } from "../ui/delete-button";
 import { PageShell } from "../ui/page-shell";
 
-const BACK_LABELS: Record<string, string> = {
-    "/videos": "Back to Videos",
-    "/pictures": "Back to Pictures",
-    "/quotes": "Back to Quotes",
+const LIST_LABELS: Record<string, string> = {
+    "/videos": "Videos",
+    "/pictures": "Pictures",
+    "/quotes": "Quotes",
 };
 
-/** Page wrapper shared by all three detail views. Esc goes back to the list. */
-export const ViewPage = ({ backHref, children }: { backHref: string; children: React.ReactNode }) => {
+/**
+ * Page wrapper shared by all three detail views: slim back row, then a split layout.
+ * Mobile order: stage, panel, below. Desktop: stage + below on the left, sticky panel on the right.
+ * Esc goes back to the list.
+ */
+export const ViewPage = ({
+    backHref,
+    title,
+    stage,
+    panel,
+    below,
+    children,
+}: {
+    backHref: string;
+    title: string;
+    stage: React.ReactNode;
+    panel: React.ReactNode;
+    below?: React.ReactNode;
+    /** Modals and other out-of-flow elements. */
+    children?: React.ReactNode;
+}) => {
     const router = useRouter();
     React.useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -36,21 +51,40 @@ export const ViewPage = ({ backHref, children }: { backHref: string; children: R
         return () => window.removeEventListener("keydown", onKey);
     }, [router, backHref]);
 
+    const listLabel = LIST_LABELS[backHref] ?? "Back";
+
     return (
         <PageShell variant="scroll">
-            <div className="w-full px-4 pb-8 pt-6 md:px-8">
+            <div className="w-full px-4 pb-8 pt-4 md:px-8">
                 <div className="mx-auto max-w-450">
-                    <Link
-                        href={backHref}
-                        className="mb-4 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 outline-theme-accent"
-                    >
-                        <ArrowLeft size={16} />
-                        {BACK_LABELS[backHref] ?? "Back"}
-                        <kbd className="ml-1 hidden rounded border border-border px-1 text-[11px] text-faint md:inline">Esc</kbd>
-                    </Link>
-                    <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-4">{children}</div>
+                    <div className="mb-4 flex h-10 items-center gap-3">
+                        <Tooltip content="Back">
+                            <Link
+                                href={backHref}
+                                aria-label={`Back to ${listLabel}`}
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                            >
+                                <ArrowLeft size={16} />
+                            </Link>
+                        </Tooltip>
+                        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                            <Link href={backHref} className="shrink-0 transition-colors hover:text-foreground">
+                                {listLabel}
+                            </Link>
+                            <span aria-hidden>/</span>
+                            <span className="truncate text-foreground">{title}</span>
+                        </nav>
+                        <kbd className="ml-auto hidden rounded border border-border px-1.5 py-0.5 text-[11px] text-faint md:inline">Esc</kbd>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">
+                        <div className="min-w-0 lg:col-start-1 lg:row-start-1">{stage}</div>
+                        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">{panel}</div>
+                        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-2">{below}</div>
+                    </div>
                 </div>
             </div>
+            {children}
         </PageShell>
     );
 };
@@ -59,7 +93,7 @@ export const ViewPage = ({ backHref, children }: { backHref: string; children: R
 export const Stage = ({ className, children }: { className?: string; children: React.ReactNode }) => (
     <div
         className={cn(
-            "group relative w-full overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-sm",
+            "group relative w-full overflow-hidden rounded-2xl border border-border bg-card",
             className
         )}
     >
@@ -67,36 +101,7 @@ export const Stage = ({ className, children }: { className?: string; children: R
     </div>
 );
 
-/** Titled surface used for description, participants, details. */
-export const InfoCard = ({
-    title,
-    className,
-    children,
-}: {
-    title: string;
-    className?: string;
-    children: React.ReactNode;
-}) => (
-    <section className={cn("rounded-2xl border border-border bg-card/70 p-6 backdrop-blur-md", className)}>
-        <h3 className="mb-3 text-sm font-medium text-muted-foreground">{title}</h3>
-        {children}
-    </section>
-);
-
-export const Participants = ({ participants }: { participants: User[] }) =>
-    participants.length === 0 ? (
-        <p className="text-sm text-faint">No participants</p>
-    ) : (
-        <AvatarGroup max={6} size="sm" isGrid className="justify-start">
-            {participants.map((p) => (
-                <Tooltip key={p.id} content={p.username}>
-                    <UserAvatar src={p.profilePicture || undefined} name={p.username} className="border-2 border-border" />
-                </Tooltip>
-            ))}
-        </AvatarGroup>
-    );
-
-/** Rate / Share / (Edit, Delete) bar. Identical for video, picture and quote. */
+/** Rate / Share / overflow (Edit, Delete). All controls share one size. */
 export const ActionBar = ({
     type,
     id,
@@ -121,12 +126,14 @@ export const ActionBar = ({
     const deleteModal = useDisclosure();
     const { allowed: canRemove, isDeleting, remove } = useDeleteContent({ id, type, ownerId, redirectUrl: `/${plural}` });
 
+    const buttonClass = "h-9 rounded-lg border border-border bg-transparent px-3 font-medium text-foreground hover:bg-muted";
+
     return (
-        <div className={cn("flex shrink-0 items-center gap-1 rounded-xl border border-border bg-card/70 p-1", className)}>
+        <div className={cn("flex items-center gap-2", className)}>
             <Button
                 size="sm"
-                variant="light"
-                className="rounded-lg px-3 font-medium"
+                variant="bordered"
+                className={cn(buttonClass, "flex-1")}
                 startContent={<Star size={16} className="text-gold" />}
                 onPress={onRate}
             >
@@ -134,8 +141,8 @@ export const ActionBar = ({
             </Button>
             <Button
                 size="sm"
-                variant="light"
-                className="rounded-lg px-3 font-medium"
+                variant="bordered"
+                className={cn(buttonClass, "flex-1")}
                 startContent={<Share2 size={16} />}
                 onPress={handleShare}
             >
@@ -143,7 +150,7 @@ export const ActionBar = ({
             </Button>
             <Dropdown placement="bottom-end">
                 <DropdownTrigger>
-                    <Button isIconOnly size="sm" variant="light" className="rounded-lg text-muted-foreground" aria-label="More actions">
+                    <Button isIconOnly size="sm" variant="bordered" className={cn(buttonClass, "w-9 min-w-9 px-0 text-muted-foreground")} aria-label="More actions">
                         <MoreVertical size={16} />
                     </Button>
                 </DropdownTrigger>
@@ -168,6 +175,7 @@ export const ActionBar = ({
                     ]}
                 </DropdownMenu>
             </Dropdown>
+            {/* Rendered outside the Dropdown so it survives the menu closing */}
             <ConfirmDeleteModal
                 isOpen={deleteModal.isOpen}
                 onOpenChange={deleteModal.onOpenChange}
@@ -179,71 +187,3 @@ export const ActionBar = ({
         </div>
     );
 };
-
-/** Uploader, category and date, plus view/rating stats. */
-export const MetaRow = ({
-    uploader,
-    category,
-    date,
-    views,
-    rating,
-}: {
-    uploader: User;
-    category?: Category | null;
-    date: Date;
-    views: number;
-    rating?: number;
-}) => (
-    <div className="flex flex-col items-start justify-between gap-6 border-t border-divider pt-6 md:flex-row md:items-end">
-        <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3">
-                <UserAvatar src={uploader.profilePicture || undefined} name={uploader.username?.[0]} size="md" className="border border-border" />
-                <span className="text-base font-medium text-foreground">{uploader.username}</span>
-            </div>
-            <div className="h-4 w-px bg-border" />
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                {category?.name && <CategoryBadge category={category} />}
-                <span className="rounded-lg border border-border px-2.5 py-1" title={formatDate(date)}>{relativeDate(date)}</span>
-            </div>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-8">
-            <Stat label="Views" icon={<Eye size={14} className="text-faint" />} value={views.toLocaleString()} />
-            <div className="h-8 w-px bg-border" />
-            <Stat
-                label="Rating"
-                icon={<Star size={14} className="text-gold" fill="currentColor" />}
-                value={rating ? rating.toFixed(1) : "0.0"}
-                valueClassName="text-gold"
-            />
-        </div>
-    </div>
-);
-
-export const Stat = ({
-    label,
-    value,
-    icon,
-    valueClassName,
-}: {
-    label: string;
-    value: React.ReactNode;
-    icon?: React.ReactNode;
-    valueClassName?: string;
-}) => (
-    <div className="flex flex-col items-end">
-        <span className="mb-1 text-xs text-faint">{label}</span>
-        <div className={cn("flex items-center gap-2 font-mono text-xl font-semibold text-foreground", valueClassName)}>
-            {icon}
-            {value}
-        </div>
-    </div>
-);
-
-/** Title + action bar header row. */
-export const TitleRow = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <h1 className="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-3xl">{title}</h1>
-        {children}
-    </div>
-);

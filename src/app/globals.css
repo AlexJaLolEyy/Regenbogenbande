@@ -368,3 +368,12 @@ html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
 @keyframes aura-drift-b { 0%,100% { transform: translate3d(8%, 4%, 0) scale(1.05); } 50% { transform: translate3d(-10%, -8%, 0) scale(0.95); } }
 @keyframes aura-drift-c { 0%,100% { transform: translate3d(0, 8%, 0) scale(0.95); } 50% { transform: translate3d(6%, -10%, 0) scale(1.1); } }
 
+/* Vidstack player: neutral white controls on the black stage, accent progress when an accent is chosen. */
+.video-player {
+  --video-brand: #fff;
+  --video-border-radius: 1rem;
+  --video-font-family: inherit;
+  --video-controls-color: #fff;
+  background: #000;
+}
+html[data-accent] .video-player { --video-brand: var(--theme-accent); }

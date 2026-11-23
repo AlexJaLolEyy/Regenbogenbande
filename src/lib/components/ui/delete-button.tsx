@@ -30,7 +30,6 @@ export function useDeleteContent({ id, type, ownerId, redirectUrl }: DeleteConte
 
     useEffect(() => {
         // Avoids an SSR/client mismatch: the session is only known on the client.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMounted(true);
     }, []);
 

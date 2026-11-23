@@ -10,13 +10,15 @@ import NextImage from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
 import { ImageLightbox } from '../../shared/image-lightbox';
+import { InfoPanel } from '../../shared/info-panel';
 import { RatingModal } from '../../shared/rating-modal';
 import { RecommendationsSection } from '../../shared/recommendations-section';
-import { ActionBar, InfoCard, MetaRow, Participants, Stage, TitleRow, ViewPage } from '../../shared/view-parts';
+import { ActionBar, Stage, ViewPage } from '../../shared/view-parts';
 
 export default function PictureView({ picture, initialComments = [] }: { picture: Picture, initialComments?: Comment[] }) {
     const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
     const viewIncrementedRef = useRef(false);
 
@@ -31,52 +33,58 @@ export default function PictureView({ picture, initialComments = [] }: { picture
         }
     }, [picture.id, queryClient]);
 
+    const details: { label: string; value: string }[] = [];
+    if (size) details.push({ label: 'Dimensions', value: `${size.width} × ${size.height}` });
+    const format = picture.imageUrl.split('?')[0].split('.').pop()?.toUpperCase();
+    if (format && format.length <= 5) details.push({ label: 'Format', value: format });
+
     return (
-        <ViewPage backHref="/pictures">
-            <div className="space-y-6 xl:col-span-3">
-                <Stage className="flex aspect-video max-h-[75vh] items-center justify-center">
+        <ViewPage
+            backHref="/pictures"
+            title={picture.title}
+            stage={
+                <Stage className="relative h-[min(calc(100svh-9rem),900px)] min-h-80 bg-black">
                     {/* Blurred backdrop fills the stage for any aspect ratio */}
-                    <div className="absolute inset-0 z-0">
-                        <NextImage
-                            src={picture.imageUrl}
-                            fill
-                            sizes="75vw"
-                            className="scale-110 object-cover opacity-20 blur-2xl"
-                            alt=""
-                            aria-hidden="true"
-                        />
-                        <div className="absolute inset-0 bg-black/60" />
-                    </div>
+                    <NextImage
+                        src={picture.imageUrl}
+                        fill
+                        sizes="(min-width:1024px) 70vw, 100vw"
+                        className="scale-110 object-cover opacity-30 blur-2xl"
+                        alt=""
+                        aria-hidden="true"
+                    />
+                    <NextImage
+                        src={picture.imageUrl}
+                        alt={picture.title}
+                        fill
+                        sizes="(min-width:1024px) 70vw, 100vw"
+                        priority
+                        onLoad={(e) => {
+                            const img = e.currentTarget;
+                            setSize({ width: img.naturalWidth, height: img.naturalHeight });
+                        }}
+                        onClick={() => setIsLightboxOpen(true)}
+                        className="cursor-zoom-in object-contain"
+                    />
 
-                    {/* Image keeps its natural size when small (no upscaling) and fits when large or tall */}
-                    <div className="relative z-10 flex h-full w-full items-center justify-center">
-                        <NextImage
-                            src={picture.imageUrl}
-                            alt={picture.title}
-                            width={1920}
-                            height={1080}
-                            priority
-                            onClick={() => setIsLightboxOpen(true)}
-                            className="h-auto max-h-full w-auto max-w-full cursor-zoom-in object-contain"
-                        />
-                    </div>
-
-                    <div className="absolute right-4 top-4 z-20 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                    <div className="absolute right-4 top-4 z-20">
                         <Button
                             isIconOnly
                             size="sm"
                             variant="flat"
                             aria-label="Open fullscreen"
-                            className="rounded-full border border-white/10 bg-black/60 text-white backdrop-blur-md"
+                            className="rounded-lg border border-white/10 bg-black/60 text-white"
                             onPress={() => setIsLightboxOpen(true)}
                         >
                             <Maximize2 size={14} />
                         </Button>
                     </div>
                 </Stage>
-
-                <div className="space-y-6 px-2">
-                    <TitleRow title={picture.title}>
+            }
+            panel={
+                <InfoPanel
+                    title={picture.title}
+                    actions={
                         <ActionBar
                             type="picture"
                             id={picture.id}
@@ -84,37 +92,26 @@ export default function PictureView({ picture, initialComments = [] }: { picture
                             title={picture.title}
                             onRate={() => setIsRatingModalOpen(true)}
                         />
-                    </TitleRow>
-
-                    <MetaRow
-                        uploader={picture.uploadedBy}
-                        category={picture.category}
-                        date={picture.createdAt}
-                        views={picture.views}
-                        rating={picture.averageRating}
-                    />
-
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                        <InfoCard title="Description" className="md:col-span-2">
-                            <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-                                {picture.description || "No description provided."}
-                            </p>
-                        </InfoCard>
-                        <InfoCard title="Participants">
-                            <Participants participants={picture.participants} />
-                        </InfoCard>
-                    </div>
-
-                    <div className="pt-4">
-                        <CommentsSection contentType="picture" contentId={picture.id} initialComments={initialComments} />
-                    </div>
-                </div>
-            </div>
-
-            <div className="w-full xl:col-span-1">
-                <RecommendationsSection contentType="picture" currentId={picture.id} categoryId={picture.category.id} />
-            </div>
-
+                    }
+                    uploader={picture.uploadedBy}
+                    date={picture.createdAt}
+                    uploadedAt={picture.uploadedAt}
+                    views={picture.views}
+                    rating={picture.averageRating}
+                    category={picture.category}
+                    description={picture.description}
+                    participants={picture.participants}
+                    details={details}
+                    isPublic={picture.isPublic}
+                />
+            }
+            below={
+                <>
+                    <RecommendationsSection contentType="picture" currentId={picture.id} categoryId={picture.category.id} />
+                    <CommentsSection contentType="picture" contentId={picture.id} initialComments={initialComments} />
+                </>
+            }
+        >
             <RatingModal
                 contentType="picture"
                 contentId={picture.id}
