@@ -368,7 +368,6 @@ export default function PictureUpload() {
               >
                 <UploadMetaFields
                   control={control}
-                  register={register}
                   errors={errors}
                   session={session}
                   isSessionPending={isSessionPending}

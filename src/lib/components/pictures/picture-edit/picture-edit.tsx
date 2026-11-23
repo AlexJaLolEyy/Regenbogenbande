@@ -1,24 +1,23 @@
-"use client"
-import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PRIMARY_CTA, SECONDARY_CTA, PROGRESS_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
-import { Info, SquarePen, Upload } from "lucide-react";
+"use client";
+import { Calendar, Eye, FileImage, Globe, Info, Lock, Monitor, Star } from "lucide-react";
 
 import { updatePictureElement } from "@/src/app/(content)/pictures/(detail)/[id]/edit/actions";
-import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
-import { getAllCategories, getAllUsers } from "@/src/lib/actions/data-fetching";
 import { useSession } from "@/src/lib/auth-client";
 import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
+import { EditSaveBar, useUnsavedChangesWarning } from "@/src/lib/components/shared/edit-save-bar";
+import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
+import { formatDate } from "@/src/lib/utils/format";
 import { PictureActionInput } from "@/src/lib/utils/picture-utils";
-import { Button, Chip, DateInput, Image, Input, Progress, Select, SelectItem, Textarea } from "@heroui/react";
-import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import NextImage from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { Category, Picture, User } from "../../../types/types";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { Picture } from "../../../types/types";
 
 export default function PictureEdit({ picture }: { picture: Picture }) {
     const { data: session, isPending: isSessionPending } = useSession();
@@ -28,7 +27,7 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
     const {
         handleSubmit,
         control,
-        formState: { errors },
+        formState: { errors, isDirty },
     } = useForm<PictureActionInput>({
         defaultValues: {
             title: picture.title,
@@ -40,16 +39,14 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
             participants: picture.participants,
             categoryId: picture.category.id,
         }
-    })
+    });
 
-    const [users, setUsers] = useState<User[]>([]);
-    const [categories, setCategories] = useState<Category[]>([]);
-    const [manualDateOverride, setManualDateOverride] = useState(false);
-    const [status, setStatus] = useState<{
-        stage: 'idle' | 'saving' | 'done' | 'error';
-        progress?: number;
-        message: string;
-    }>({ stage: 'idle', message: '' });
+    const { participants: users, categories } = useMetaOptions({ allUsers: true });
+    const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    useUnsavedChangesWarning(isDirty && !isSaving);
 
     // Permission checks
     const role = getEffectiveRole(session);
@@ -62,341 +59,110 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
         }
     }, [session, isSessionPending, router]);
 
-    useEffect(() => {
-        getAllUsers().then(setUsers);
-        getAllCategories().then(setCategories);
-    }, []);
-
     const onSubmit: SubmitHandler<PictureActionInput> = async (data) => {
+        setIsSaving(true);
+        setError(null);
         try {
-            setStatus({ stage: 'saving', message: 'Saving changes...', progress: 40 });
             await updatePictureElement(data);
             queryClient.invalidateQueries({ queryKey: queryKeys.pictures.all });
-            setStatus({ stage: 'done', message: 'Changes saved!', progress: 100 });
-        } catch (error) {
-            if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
+        } catch (err) {
+            if (err && typeof err === 'object' && 'digest' in err && typeof err.digest === 'string' && err.digest.startsWith('NEXT_REDIRECT')) {
                 return;
             }
-            console.error('Error saving picture:', error);
-            setStatus({ stage: 'error', message: 'Error saving changes' });
+            console.error('Error saving picture:', err);
+            setError('Could not save changes');
+            setIsSaving(false);
         }
-    }
+    };
+
+    const format = picture.imageUrl.split('?')[0].split('.').pop()?.toUpperCase();
+    const pills: MediaPillItem[] = [];
+    if (size) pills.push({ key: 'dims', icon: Monitor, label: `${size.width} × ${size.height}`, title: 'Dimensions' });
+    if (format && format.length <= 5) pills.push({ key: 'format', icon: FileImage, label: format, title: 'Format' });
+    pills.push({ key: 'uploaded', icon: Calendar, label: formatDate(picture.uploadedAt), title: 'Uploaded' });
+    pills.push({ key: 'views', icon: Eye, label: `${picture.views.toLocaleString()} views` });
+    if (picture.averageRating) pills.push({ key: 'rating', icon: Star, label: picture.averageRating.toFixed(1), title: 'Average rating' });
+    pills.push({ key: 'vis', icon: picture.isPublic ? Globe : Lock, label: picture.isPublic ? 'Public' : 'Private' });
 
     return (
         <PageShell variant="scroll">
-            <div className="w-full px-4 pb-16 pt-8 md:px-12">
-
-                <motion.div
-                    initial={{ scale: 0.95, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="w-full max-w-400 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-2 overflow-hidden shadow-sm relative mx-auto"
-                >
-
-                    <div className="flex flex-col lg:flex-row h-full">
-                        {/* Left Column: Visuals */}
-                        <div className="lg:w-[60%] bg-muted/50 rounded-2xl m-2 relative group overflow-hidden border border-border flex flex-col min-h-72 lg:h-175">
-
-                            <div className="absolute top-6 left-6 right-6 flex justify-between items-start z-30">
-                                <div className="flex gap-2">
-                                    <Chip size="sm" variant="shadow" classNames={{ base: "bg-black/60 backdrop-blur-md border border-border", content: "text-white/80 font-mono text-[11px]" }}>{picture.imageUrl.split("?")[0].split(".").pop()?.toUpperCase() || "IMAGE"}</Chip>
-                                    <Chip size="sm" variant="shadow" classNames={{ base: "bg-black/60 backdrop-blur-md border border-border", content: "text-white/80 font-mono text-[11px]" }}>{picture.category.name}</Chip>
-                                </div>
-                                <Chip size="sm" variant="flat" className="bg-muted text-muted-foreground border border-border">Edit mode</Chip>
+            <div className="mx-auto w-full max-w-400 px-4 pb-12 pt-8 md:px-8">
+                <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
+                    {/* Preview: same stage as the detail page */}
+                    <motion.div
+                        initial={{ x: -20, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        className="w-full xl:sticky xl:top-20 xl:w-[55%]"
+                    >
+                        <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
+                            <div className="relative h-[min(calc(100svh-14rem),720px)] min-h-72 w-full overflow-hidden rounded-xl border border-border bg-black">
+                                <NextImage
+                                    src={picture.imageUrl}
+                                    fill
+                                    sizes="(min-width:1280px) 50vw, 100vw"
+                                    className="scale-110 object-cover opacity-30 blur-2xl"
+                                    alt=""
+                                    aria-hidden="true"
+                                />
+                                <NextImage
+                                    src={picture.imageUrl}
+                                    alt={picture.title}
+                                    fill
+                                    sizes="(min-width:1280px) 50vw, 100vw"
+                                    priority
+                                    onLoad={(e) => setSize({ width: e.currentTarget.naturalWidth, height: e.currentTarget.naturalHeight })}
+                                    className="object-contain"
+                                />
                             </div>
-
-                            <div className="flex-1 flex items-center justify-center p-8 relative">
-                                <div className="w-full h-full flex flex-col items-center justify-center relative">
-                                    <div className="relative w-full h-full flex items-center justify-center group/preview">
-                                        <Image
-                                            src={picture.imageUrl}
-                                            className="max-w-full max-h-150 object-contain shadow-2xl rounded-2xl border border-border"
-                                            alt={picture.title}
-                                        />
-                                    </div>
-                                    <div className="mt-6 text-center">
-                                        <h2 className="text-xl font-bold text-foreground mb-1 truncate max-w-md">{picture.title}</h2>
-                                        <p className="text-muted-foreground text-sm">Editing picture metadata</p>
-                                    </div>
-                                </div>
-                            </div>
+                            <MediaPillRow items={pills} className="mt-5" />
                         </div>
+                    </motion.div>
 
-                        {/* Right Column: Form */}
-                        <div className="lg:w-[40%] p-8 lg:p-10 flex flex-col lg:h-175">
-                            <div className="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-6">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <SquarePen size="1em" className="text-2xl text-muted-foreground" />
-                                    <h2 className="text-2xl font-bold text-foreground">Picture Details</h2>
+                    {/* Form */}
+                    <motion.div
+                        initial={{ x: 20, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        className="w-full xl:w-[45%]"
+                    >
+                        <form
+                            onSubmit={(e) => { e.preventDefault(); void handleSubmit(onSubmit)(); }}
+                            className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 md:p-8"
+                        >
+                            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit picture</h1>
+
+                            {!isSessionPending && !canEdit && (
+                                <div className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger">
+                                    <Info size={16} />
+                                    <p className="text-sm">You do not have permission to edit this picture.</p>
                                 </div>
+                            )}
 
-                                {!isSessionPending && !canEdit && (
-                                    <div className="p-4 bg-danger-500/10 border border-danger-500/20 rounded-xl text-danger-500 flex items-center gap-3">
-                                        <Info size="1em" />
-                                        <p className="text-sm">You do not have permission to edit this picture.</p>
-                                    </div>
-                                )}
+                            <UploadMetaFields
+                                control={control}
+                                errors={errors}
+                                session={{ user: { name: picture.uploadedBy.username, image: picture.uploadedBy.profilePicture } }}
+                                categories={categories}
+                                participants={users}
+                                titlePlaceholder="Name this picture"
+                                descriptionPlaceholder="Tell the story behind this image..."
+                                participantsPlaceholder="Who is in this picture?"
+                                dateVerb="Date taken"
+                                dateSource=""
+                                autoDate={picture.createdAt}
+                            />
 
-                                <motion.form
-                                    variants={{
-                                        hidden: { opacity: 0 },
-                                        show: {
-                                            opacity: 1,
-                                            transition: {
-                                                staggerChildren: 0.1
-                                            }
-                                        }
-                                    }}
-                                    initial="hidden"
-                                    animate="show"
-                                    className="space-y-6"
-                                >
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 10 },
-                                            show: { opacity: 1, y: 0 }
-                                        }}
-                                    >
-                                        <Controller
-                                            name="title"
-                                            control={control}
-                                            rules={{ required: true }}
-                                            render={({ field }) => (
-                                                <Input
-                                                    {...field}
-                                                    label="Title"
-                                                    variant="bordered"
-                                                    labelPlacement="outside"
-                                                    placeholder="Enter picture title"
-                                                    isRequired
-                                                    isInvalid={!!errors.title}
-                                                    errorMessage="Title is required"
-                                                    classNames={FIELD_INPUT}
-                                                />
-                                            )}
-                                        />
-                                    </motion.div>
-
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 10 },
-                                            show: { opacity: 1, y: 0 }
-                                        }}
-                                    >
-                                        <Controller
-                                            name="description"
-                                            control={control}
-                                            render={({ field }) => (
-                                                <Textarea
-                                                    {...field}
-                                                    label="Description"
-                                                    variant="bordered"
-                                                    labelPlacement="outside"
-                                                    placeholder="Tell the story..."
-                                                    minRows={3}
-                                                    classNames={FIELD_TEXTAREA}
-                                                />
-                                            )}
-                                        />
-                                    </motion.div>
-
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 10 },
-                                            show: { opacity: 1, y: 0 }
-                                        }}
-                                        className="grid grid-cols-2 gap-4"
-                                    >
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-medium text-muted-foreground">Uploaded By</label>
-                                            <div className="flex items-center gap-3 p-3 bg-muted border border-border rounded-xl h-12 opacity-50">
-                                                <UserAvatar src={picture.uploadedBy.profilePicture || undefined} size="sm" className="w-6 h-6" />
-                                                <span className="text-sm text-foreground">{picture.uploadedBy.username}</span>
-                                            </div>
-                                        </div>
-
-                                        <Controller
-                                            name="uploadedAt"
-                                            control={control}
-                                            render={({ field }) => (
-                                                <DateInput
-                                                    {...field}
-                                                    label="Uploaded At"
-                                                    variant="bordered"
-                                                    labelPlacement="outside"
-                                                    isRequired
-                                                    isReadOnly
-                                                    classNames={{
-                                                        inputWrapper: "bg-muted border-border h-12 opacity-50",
-                                                        label: "text-muted-foreground"
-                                                    }}
-                                                    value={field.value ? fromDate(new Date(field.value), getLocalTimeZone()) : null}
-                                                />
-                                            )}
-                                        />
-                                    </motion.div>
-
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 10 },
-                                            show: { opacity: 1, y: 0 }
-                                        }}
-                                        className="grid grid-cols-2 gap-4"
-                                    >
-                                        <Controller
-                                            name="categoryId"
-                                            control={control}
-                                            rules={{ required: true }}
-                                            render={({ field }) => (
-                                                <Select
-                                                    {...field}
-                                                    label="Category"
-                                                    variant="bordered"
-                                                    labelPlacement="outside"
-                                                    placeholder="Select Category"
-                                                    isRequired
-                                                    isInvalid={!!errors.categoryId}
-                                                    errorMessage="Category is required"
-                                                    classNames={FIELD_SELECT}
-                                                    items={categories}
-                                                    selectedKeys={field.value ? [field.value] : []}
-                                                    onSelectionChange={(keys) => field.onChange(Array.from(keys)[0])}
-                                                >
-                                                    {(category) => (
-                                                        <SelectItem key={category.id} textValue={category.name}>
-                                                            {category.name}
-                                                        </SelectItem>
-                                                    )}
-                                                </Select>
-                                            )}
-                                        />
-
-                                        <div className="space-y-2">
-                                            <Controller
-                                                name="createdAt"
-                                                control={control}
-                                                rules={{ required: true }}
-                                                render={({ field }) => (
-                                                    <DateInput
-                                                        {...field}
-                                                        label="Created At"
-                                                        variant="bordered"
-                                                        labelPlacement="outside"
-                                                        isRequired
-                                                        isReadOnly={!manualDateOverride}
-                                                        isInvalid={!!errors.createdAt}
-                                                        errorMessage="Date is required"
-                                                        classNames={{
-                                                            inputWrapper: `bg-muted border-border h-12 ${!manualDateOverride ? 'opacity-50' : ''}`,
-                                                            label: "text-muted-foreground"
-                                                        }}
-                                                        value={field.value ? fromDate(new Date(field.value), getLocalTimeZone()) : null}
-                                                        onChange={(date) => field.onChange(date ? date.toDate() : new Date())}
-                                                    />
-                                                )}
-                                            />
-                                            <Button
-                                                size="sm"
-                                                variant="light"
-                                                className="text-[11px] text-muted-foreground h-auto p-0 min-w-0"
-                                                onPress={() => setManualDateOverride(!manualDateOverride)}
-                                            >
-                                                {manualDateOverride ? "Cancel manual override" : "Change original date"}
-                                            </Button>
-                                        </div>
-                                    </motion.div>
-
-                                    <motion.div
-                                        variants={{
-                                            hidden: { opacity: 0, y: 10 },
-                                            show: { opacity: 1, y: 0 }
-                                        }}
-                                    >
-                                        <Controller
-                                            name="participants"
-                                            control={control}
-                                            rules={{ required: true }}
-                                            render={({ field }) => (
-                                                <Select
-                                                    label="Participants"
-                                                    variant="bordered"
-                                                    labelPlacement="outside"
-                                                    placeholder="Who is in this picture?"
-                                                    selectionMode="multiple"
-                                                    isRequired
-                                                    isInvalid={!!errors.participants}
-                                                    errorMessage="At least one participant is required"
-                                                    classNames={FIELD_SELECT}
-                                                    items={users}
-                                                    isMultiline
-                                                    selectedKeys={new Set(field.value?.map(u => u.id) || [])}
-                                                    onSelectionChange={(keys) => {
-                                                        const selectedIds = Array.from(keys) as string[];
-                                                        const selectedUsers = users.filter(u => selectedIds.includes(u.id));
-                                                        field.onChange(selectedUsers);
-                                                    }}
-                                                >
-                                                    {(user) => (
-                                                        <SelectItem key={user.id} textValue={user.username}>
-                                                            <div className="flex items-center gap-2">
-                                                                <UserAvatar src={user.profilePicture || undefined} size="sm" />
-                                                                <span>{user.username}</span>
-                                                            </div>
-                                                        </SelectItem>
-                                                    )}
-                                                </Select>
-                                            )}
-                                        />
-                                    </motion.div>
-                                </motion.form>
-                            </div>
-
-                            {/* Action area fixed at bottom */}
-                            <div className="mt-6 pt-6 border-t border-border space-y-4">
-                                {status.stage !== 'idle' && (
-                                    <div className="space-y-2 p-4 bg-muted rounded-2xl border border-border">
-                                        <div className="flex justify-between text-xs">
-                                            <span className="text-muted-foreground">{status.message}</span>
-                                            {status.progress !== undefined && (
-                                                <span className="text-muted-foreground">{status.progress}%</span>
-                                            )}
-                                        </div>
-                                        <Progress
-                                            aria-label="Action progress"
-                                            value={status.progress}
-                                            isIndeterminate={status.progress === undefined}
-                                            color={status.stage === 'error' ? 'danger' : status.stage === 'done' ? 'success' : 'default'}
- classNames={status.stage === 'error' || status.stage === 'done' ? undefined : PROGRESS_CLASSNAMES}
-                                            size="sm"
-                                        />
-                                    </div>
-                                )}
-                                <div className="flex gap-4">
-                                    <Button
-                                        color="primary"
-                                        size="lg"
-                                        className={PRIMARY_CTA}
-                                        startContent={<Upload size="1em" />}
-                                        onPress={() => handleSubmit(onSubmit)()}
-                                        isDisabled={!canEdit || isSessionPending}
-                                        isLoading={status.stage === 'saving'}
-                                    >
-                                        Save Changes
-                                    </Button>
-                                    <Button
-                                        as={Link}
-                                        href={`/pictures/${picture.id}`}
-                                        variant="bordered"
-                                        size="lg"
-                                        className={SECONDARY_CTA}
-                                    >
-                                        Cancel
-                                    </Button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
+                            <EditSaveBar
+                                isDirty={isDirty}
+                                isSaving={isSaving}
+                                canSave={canEdit && !isSessionPending}
+                                cancelHref={`/pictures/${picture.id}`}
+                                error={error}
+                                onSave={() => void handleSubmit(onSubmit)()}
+                            />
+                        </form>
+                    </motion.div>
+                </div>
             </div>
         </PageShell>
-    )
+    );
 }

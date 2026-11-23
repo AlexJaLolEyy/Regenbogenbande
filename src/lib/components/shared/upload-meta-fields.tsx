@@ -1,5 +1,5 @@
 "use client"
-import { getAllCategories, getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
+import { getAllCategories, getAllSelectableParticipants, getAllUsers } from "@/src/lib/actions/data-fetching";
 import { FIELD_SELECT, FIELD_TEXTAREA } from "@/src/lib/components/ui/form-kit";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { Category, User, VideoUploadForm } from "@/src/lib/types/types";
@@ -8,19 +8,27 @@ import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { format } from "date-fns";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Control, Controller, FieldErrors, UseFormRegister } from "react-hook-form";
+import { Control, Controller, FieldErrors } from "react-hook-form";
 
 /** The subset of fields shared by video and picture forms (and their edit counterparts). */
 export type MetaForm = Pick<VideoUploadForm, "title" | "description" | "participants" | "categoryId" | "createdAt">;
 
-export function useMetaOptions() {
+/** `allUsers`: edit pages list every user so existing participants always resolve. */
+export function useMetaOptions({ allUsers = false }: { allUsers?: boolean } = {}) {
   const [participants, setParticipants] = useState<User[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   useEffect(() => {
-    getAllSelectableParticipants().then(setParticipants);
+    (allUsers ? getAllUsers() : getAllSelectableParticipants()).then(setParticipants);
     getAllCategories().then(setCategories);
-  }, []);
+  }, [allUsers]);
   return { participants, categories };
+}
+
+/** Participants may be stored as User objects or (legacy) ids / a comma separated string. */
+function participantIds(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((v) => (typeof v === "string" ? v : (v as User).id));
+  if (typeof value === "string") return value.split(",").filter(Boolean);
+  return [];
 }
 
 type SessionLike = { user?: { name: string; image?: string | null } | null } | null | undefined;
@@ -105,7 +113,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
       <span>
         {verb}{" "}
         <span className="font-medium text-foreground">{value ? format(value, "d MMM yyyy") : "no date"}</span>
-        {isAuto && <> · {source}</>}
+        {isAuto && source && <> · {source}</>}
       </span>
       <button
         type="button"
@@ -121,7 +129,6 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
 
 type Props<T extends MetaForm> = {
   control: Control<T>;
-  register: UseFormRegister<T>;
   errors: FieldErrors<T>;
   session: SessionLike;
   isSessionPending?: boolean;
@@ -139,7 +146,6 @@ type Props<T extends MetaForm> = {
 export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
   const { session, isSessionPending, categories, participants } = props;
   const control = props.control as unknown as Control<MetaForm>;
-  const register = props.register as unknown as UseFormRegister<MetaForm>;
   const errors = props.errors as unknown as FieldErrors<MetaForm>;
 
   return (
@@ -161,39 +167,47 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         )}
       />
 
-      <Select
-        label="Category"
-        variant="bordered"
-        labelPlacement="outside"
-        placeholder="Select category"
-        isRequired
-        isInvalid={!!errors.categoryId}
-        classNames={FIELD_SELECT}
-        {...register("categoryId", { required: true })}
-        items={categories}
-        renderValue={(items) =>
-          items.map((item) => {
-            const category = categories.find((c) => c.id === item.key);
-            return (
-              <div key={item.key} className="flex items-center gap-2">
-                {category?.iconUrl && <UserAvatar src={category.iconUrl} className="h-5 w-5" />}
-                <span>{item.textValue}</span>
-              </div>
-            );
-          })
-        }
-      >
-        {(category) => (
-          <SelectItem
-            key={category.id}
-            textValue={category.name}
-            startContent={category.iconUrl ? <UserAvatar src={category.iconUrl} alt="" className="h-5 w-5" /> : undefined}
+      <Controller
+        name="categoryId"
+        control={control}
+        rules={{ required: true }}
+        render={({ field }) => (
+          <Select
+            label="Category"
+            variant="bordered"
+            labelPlacement="outside"
+            placeholder="Select category"
+            isRequired
+            isInvalid={!!errors.categoryId}
+            errorMessage="Category is required"
+            classNames={FIELD_SELECT}
+            items={categories}
+            selectedKeys={field.value ? [field.value] : []}
+            onSelectionChange={(keys) => field.onChange(Array.from(keys)[0] ?? "")}
+            renderValue={(items) =>
+              items.map((item) => {
+                const category = categories.find((c) => c.id === item.key);
+                return (
+                  <div key={item.key} className="flex items-center gap-2">
+                    {category?.iconUrl && <UserAvatar src={category.iconUrl} className="h-5 w-5" />}
+                    <span>{item.textValue}</span>
+                  </div>
+                );
+              })
+            }
           >
-            {category.name}
-          </SelectItem>
+            {(category) => (
+              <SelectItem
+                key={category.id}
+                textValue={category.name}
+                startContent={category.iconUrl ? <UserAvatar src={category.iconUrl} alt="" className="h-5 w-5" /> : undefined}
+              >
+                {category.name}
+              </SelectItem>
+            )}
+          </Select>
         )}
-      </Select>
-
+      />
       <Controller
         name="description"
         control={control}
@@ -212,41 +226,52 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
 
       <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
         <UploadedByField session={session} isPending={isSessionPending} />
-        <Select
-          label="Participants"
-          variant="bordered"
-          labelPlacement="outside"
-          placeholder={props.participantsPlaceholder}
-          selectionMode="multiple"
-          isRequired
-          isInvalid={!!errors.participants}
-          classNames={FIELD_SELECT}
-          {...register("participants", { required: true })}
-          items={participants}
-          isMultiline
-          renderValue={(items) => (
-            <div className="flex flex-wrap gap-1 py-1">
-              {items.map((item) => (
-                <Chip key={item.key} size="sm" variant="flat" className="border border-border bg-muted text-xs font-medium text-foreground">
-                  {item.textValue}
-                </Chip>
-              ))}
-            </div>
+        <Controller
+          name="participants"
+          control={control}
+          rules={{ required: true }}
+          render={({ field }) => (
+            <Select
+              label="Participants"
+              variant="bordered"
+              labelPlacement="outside"
+              placeholder={props.participantsPlaceholder}
+              selectionMode="multiple"
+              isRequired
+              isInvalid={!!errors.participants}
+              errorMessage="Pick at least one participant"
+              classNames={FIELD_SELECT}
+              items={participants}
+              isMultiline
+              selectedKeys={new Set(participantIds(field.value))}
+              onSelectionChange={(keys) => {
+                const ids = keys === "all" ? participants.map((p) => p.id) : (Array.from(keys) as string[]);
+                field.onChange(participants.filter((p) => ids.includes(p.id)));
+              }}
+              renderValue={(items) => (
+                <div className="flex flex-wrap gap-1 py-1">
+                  {items.map((item) => (
+                    <Chip key={item.key} size="sm" variant="flat" className="border border-border bg-muted text-xs font-medium text-foreground">
+                      {item.textValue}
+                    </Chip>
+                  ))}
+                </div>
+              )}
+            >
+              {(participant) => (
+                <SelectItem key={participant.id} textValue={participant.username}>
+                  <div className="flex items-center gap-2">
+                    <UserAvatar size="sm" src={participant.profilePicture || undefined} className={participant.status === "INVITED" ? "bg-warning/20" : ""} />
+                    <span className="font-normal">{participant.username}</span>
+                    {participant.status === "INVITED" && (
+                      <Chip size="sm" variant="flat" color="warning" className="ml-auto h-5 text-[11px] font-medium">Pending</Chip>
+                    )}
+                  </div>
+                </SelectItem>
+              )}
+            </Select>
           )}
-        >
-          {(participant) => (
-            <SelectItem key={participant.id} textValue={participant.username}>
-              <div className="flex items-center gap-2">
-                <UserAvatar size="sm" src={participant.profilePicture || undefined} className={participant.status === "INVITED" ? "bg-warning/20" : ""} />
-                <span className="font-normal">{participant.username}</span>
-                {participant.status === "INVITED" && (
-                  <Chip size="sm" variant="flat" color="warning" className="ml-auto h-5 text-[11px] font-medium">Pending</Chip>
-                )}
-              </div>
-            </SelectItem>
-          )}
-        </Select>
-      </div>
+        />      </div>
 
       <div className="mt-auto border-t border-divider pt-4">
         <Controller
