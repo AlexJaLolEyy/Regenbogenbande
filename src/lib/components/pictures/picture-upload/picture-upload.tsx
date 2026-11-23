@@ -1,6 +1,8 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { CircleArrowUp, Crop, Image as ImageIcon, Info, X } from "lucide-react";
+import { CircleArrowUp, Crop, FileImage, HardDrive, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
+import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
 import { createPicture } from "@/src/app/(content)/pictures/(detail)/upload/actions";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
@@ -77,9 +79,7 @@ export default function PictureUpload() {
 
   const [preview, setPreview] = useState<File | null>(null);
   const [creationDate, setCreationDate] = useState<Date | null>(null);
-  const [participants, setParticipants] = useState<User[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [manualDateOverride, setManualDateOverride] = useState(false);
+  const { participants, categories } = useMetaOptions();
   const [qualityMode, setQualityMode] = useState(false);
 
   // Progress tracking
@@ -95,20 +95,13 @@ export default function PictureUpload() {
     format?: string;
   }>({});
 
-  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [isCropOpen, setIsCropOpen] = useState(false);
 
   useEffect(() => {
-    getAllSelectableParticipants().then((p) => {
-      setParticipants(p);
-    });
-    getAllCategories().then((cats) => {
-      setCategories(cats);
-    });
-    if (creationDate && !manualDateOverride) {
+    if (creationDate) {
       setValue('createdAt', creationDate);
     }
-  }, [creationDate, setValue, manualDateOverride]);
+  }, [creationDate, setValue]);
 
 
   const clearFileState = () => {
@@ -223,6 +216,12 @@ export default function PictureUpload() {
     }
   }
 
+  const pillItems: MediaPillItem[] = [
+    { key: "res", icon: Monitor, label: imageMetadata.resolution?.replace("x", " × ") || "...", title: "Resolution" },
+    { key: "size", icon: HardDrive, label: imageMetadata.size || "...", title: "File size" },
+    { key: "format", icon: FileImage, label: imageMetadata.format || "...", title: "Format" },
+  ];
+
   return (
     <PageShell variant="scroll">
       <div className="w-full h-full pt-8 pb-4 md:pb-8 px-4 md:px-8 min-h-screen">
@@ -251,40 +250,6 @@ export default function PictureUpload() {
                       onCancel={() => setIsCropOpen(false)}
                     />
                   )}
-                </ModalBody>
-              </>
-            )}
-          </ModalContent>
-        </Modal>
-
-        {/* Fullscreen Preview Modal */}
-        <Modal
-          isOpen={isPreviewModalOpen}
-          onOpenChange={setIsPreviewModalOpen}
-          size="5xl"
-          backdrop="blur"
-          classNames={{
-            base: "bg-elevated border border-border",
-            header: "border-b border-border",
-            body: "p-0",
-          }}
-        >
-          <ModalContent>
-            {(onClose: () => void) => (
-              <>
-                <ModalHeader className="text-foreground">Image Preview</ModalHeader>
-                <ModalBody>
-                  <div className="bg-black flex items-center justify-center p-4">
-                    {preview && (
-                      <NextImage
-                        src={URL.createObjectURL(preview)}
-                        className="max-w-full max-h-[80vh] object-contain"
-                        alt="Preview"
-                        width={1920}
-                        height={1080}
-                      />
-                    )}
-                  </div>
                 </ModalBody>
               </>
             )}
@@ -326,38 +291,17 @@ export default function PictureUpload() {
                         </button>
                       </div>
 
-                      <div className="mt-6 flex flex-wrap gap-4 justify-center">
-                        <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                          <span className="text-xs text-faint">Size</span>
-                          <span className="text-sm text-foreground font-mono">{imageMetadata.size}</span>
-                        </div>
-                        <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                          <span className="text-xs text-faint">Resolution</span>
-                          <span className="text-sm text-foreground font-mono">{imageMetadata.resolution}</span>
-                        </div>
-                        <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                          <span className="text-xs text-faint">Format</span>
-                          <span className="text-sm text-foreground font-mono">{imageMetadata.format}</span>
-                        </div>
+                      <MediaPillRow items={pillItems} className="mt-5">
                         <Button
                           size="sm"
                           variant="flat"
-                          className="bg-muted text-foreground border border-border px-4 h-9 font-bold"
-                          startContent={<Crop size="1em" />}
+                          className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+                          startContent={<Crop size={14} />}
                           onPress={() => setIsCropOpen(true)}
                         >
                           Adjust / Crop
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          className="bg-muted text-foreground border border-border px-4 h-9 font-bold"
-                          onPress={() => setIsPreviewModalOpen(true)}
-                        >
-                          Fullscreen Preview
-                        </Button>
-                      </div>
-                    </motion.div>
+                      </MediaPillRow>                    </motion.div>
                   ) : (
                     <motion.div
                       key="dropzone"
@@ -411,221 +355,27 @@ export default function PictureUpload() {
           >
             <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-300 flex flex-col">
 
-              <h2 className="text-2xl font-bold text-foreground mb-8 flex items-center gap-2">
-                <ImageIcon size="1em" className="text-muted-foreground text-sm" />
-                Image Metadata
-              </h2>
-
-              <motion.form
-                variants={{
-                  hidden: { opacity: 0 },
-                  show: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.1
-                    }
-                  }
-                }}
-                initial="hidden"
-                animate="show"
-                className="space-y-8 flex-1 flex flex-col"
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="flex flex-1 flex-col gap-8"
               >
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="flex flex-col md:flex-row gap-6"
-                >
-                  <div className="md:w-2/3">
-                    <Controller
-                      name="title"
-                      control={control}
-                      rules={{ required: true }}
-                      render={({ field }) => (
-                        <Input
-                          {...field}
-                          label="Title"
-                          variant="bordered"
-                          labelPlacement="outside"
-                          placeholder="e.g. Sunset over the Horizon"
-                          isRequired
-                          isInvalid={!!errors.title}
-                          errorMessage="Title is required"
-                          classNames={FIELD_INPUT}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className="md:w-1/3">
-                    <Select
-                      label="Category"
-                      variant="bordered"
-                      labelPlacement="outside"
-                      placeholder="Select Category"
-                      isRequired
-                      classNames={FIELD_SELECT}
-                      {...register("categoryId", { required: true })}
-                      items={categories}
-                      renderValue={(items) => {
-                        return items.map((item) => {
-                          const category = categories.find(c => c.id === item.key);
-                          return (
-                            <div key={item.key} className="flex items-center gap-2">
-                              {category?.iconUrl && (
-                                <UserAvatar src={category.iconUrl} className="w-5 h-5" />
-                              )}
-                              <span>{item.textValue}</span>
-                            </div>
-                          );
-                        });
-                      }}
-                    >
-                      {(category) => (
-                        <SelectItem
-                          key={category.id}
-                          textValue={category.name}
-                          startContent={category.iconUrl ? <UserAvatar src={category.iconUrl} alt="" className="w-5 h-5" /> : undefined}
-                        >
-                          {category.name}
-                        </SelectItem>
-                      )}
-                    </Select>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                >
-                  <Controller
-                    name="description"
-                    control={control}
-                    render={({ field }) => (
-                      <Textarea
-                        {...field}
-                        label="Description"
-                        variant="bordered"
-                        labelPlacement="outside"
-                        placeholder="Tell the story behind this image..."
-                        minRows={4}
-                        classNames={FIELD_TEXTAREA}
-                      />
-                    )}
-                  />
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end"
-                >
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Uploaded By</label>
-                    <div className="flex items-center gap-3 p-3 bg-muted border border-border rounded-2xl h-12">
-                      {isSessionPending ? (
-                        <div className="w-4 h-4 border-2 border-theme-accent border-t-transparent rounded-full animate-spin" />
-                      ) : session?.user ? (
-                        <>
-                          <UserAvatar src={session.user.image || undefined} size="sm" className="w-8 h-8 rounded-full border border-border" />
-                          <span className="text-sm text-foreground font-bold truncate">{session.user.name}</span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-muted-foreground italic">Not logged in</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <Select
-                    label="Participants"
-                    variant="bordered"
-                    labelPlacement="outside"
-                    placeholder="Who is in this picture?"
-                    selectionMode="multiple"
-                    isRequired
-                    isInvalid={!!errors.participants}
-                    classNames={FIELD_SELECT}
-                    {...register("participants", { required: true })}
-                    items={participants}
-                    isMultiline
-                    renderValue={(items) => (
-                      <div className="flex flex-wrap gap-1 py-1">
-                        {items.map((item) => (
-                          <Chip key={item.key} size="sm" variant="flat" className="bg-muted text-foreground border border-border text-xs font-medium">
-                            {item.textValue}
-                          </Chip>
-                        ))}
-                      </div>
-                    )}
-                  >
-                    {(participant) => (
-                      <SelectItem key={participant.id} textValue={participant.username}>
-                        <div className="flex items-center gap-2">
-                          <UserAvatar src={participant.profilePicture || undefined} className="w-6 h-6 border border-border" />
-                          <span className="font-normal">{participant.username}</span>
-                          {participant.status === 'INVITED' && (
-                            <Chip size="sm" variant="flat" color="warning" className="ml-auto h-5 text-[11px] font-medium">Pending</Chip>
-                          )}
-                        </div>
-                      </SelectItem>
-                    )}
-                  </Select>
-                </motion.div>
-
-                <div className="flex-1" />
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="space-y-4 pt-4 border-t border-border"
-                >
-                  <Controller
-                    name="createdAt"
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field }) => (
-                      <DateInput
-                        {...field}
-                        label="Date Taken"
-                        variant="bordered"
-                        labelPlacement="outside"
-                        isRequired
-                        isReadOnly={!manualDateOverride}
-                        isInvalid={!!errors.createdAt}
-                        classNames={{
-                          inputWrapper: `bg-muted border-border h-12 transition-all ${!manualDateOverride ? 'opacity-40 cursor-not-allowed' : 'hover:border-foreground/30 focus-within:border-theme-accent!'}`,
-                          label: "text-sm font-medium text-muted-foreground"
-                        }}
-                        value={field.value ? fromDate(field.value, getLocalTimeZone()) : null}
-                        onChange={(date) => field.onChange(date ? (date).toDate() : new Date())}
-                      />
-                    )}
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="light"
-                    className="text-xs text-muted-foreground font-medium h-auto p-0 min-w-0 hover:text-foreground transition-colors"
-                    onPress={() => setManualDateOverride(!manualDateOverride)}
-                  >
-                    {manualDateOverride ? "Reset to Auto-Detection" : "Change manual creation date"}
-                  </Button>
-                </motion.div>
-
+                <UploadMetaFields
+                  control={control}
+                  register={register}
+                  errors={errors}
+                  session={session}
+                  isSessionPending={isSessionPending}
+                  categories={categories}
+                  participants={participants}
+                  titlePlaceholder="Name this picture"
+                  descriptionPlaceholder="Tell the story behind this image..."
+                  participantsPlaceholder="Who is in this picture?"
+                  dateVerb="Taken"
+                  dateSource="from EXIF"
+                  autoDate={creationDate}
+                />
                 {/* Progress & Actions */}
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="space-y-6 pt-6"
-                >
+                <div className="space-y-6">
                   {uploadStatus.stage !== 'idle' && (
                     <motion.div
                       initial={{ scale: 0.9, opacity: 0 }}
@@ -667,8 +417,8 @@ export default function PictureUpload() {
                       Cancel
                     </Button>
                   </div>
-                </motion.div>
-              </motion.form>
+                </div>
+              </form>
             </div>
           </motion.div>
         </div>

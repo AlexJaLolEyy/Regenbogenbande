@@ -1,6 +1,8 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { CloudUpload, Film, Info, Link as LinkIcon, Scissors, X } from "lucide-react";
+import { Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
+import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
 import { createVideo } from "@/src/app/(content)/videos/(detail)/upload/actions";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
@@ -87,9 +89,7 @@ export default function VideoUpload() {
 
   const [preview, setPreview] = useState<File | null>(null);
   const [creationDate, setCreationDate] = useState<Date | null>(null);
-  const [participants, setParticipants] = useState<User[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [manualDateOverride, setManualDateOverride] = useState(false);
+  const { participants, categories } = useMetaOptions();
   const [qualityMode, setQualityMode] = useState(false);
 
   // Progress tracking
@@ -109,23 +109,16 @@ export default function VideoUpload() {
     thumbnailUrl?: string; // For link preview
   }>({});
 
-  const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editorClips, setEditorClips] = useState<VideoClip[]>([]);
   const [editorSegments, setEditorSegments] = useState<EditorSegment[]>([]);
   const [editSpec, setEditSpec] = useState<VideoJobSpec | null>(null);
 
   useEffect(() => {
-    getAllSelectableParticipants().then((p) => {
-      setParticipants(p);
-    });
-    getAllCategories().then((cats) => {
-      setCategories(cats);
-    });
-    if (creationDate && !manualDateOverride) {
+    if (creationDate) {
       setValue('createdAt', creationDate);
     }
-  }, [creationDate, setValue, manualDateOverride]);
+  }, [creationDate, setValue]);
 
 
   const clearFileState = () => {
@@ -337,6 +330,22 @@ export default function VideoUpload() {
     }
   }
 
+  const editedSegments = editSpec?.segments ?? [];
+  const editedDuration = editedSegments.reduce((sum, s) => sum + (s.end - s.start), 0);
+  const pillItems: MediaPillItem[] = [
+    { key: "duration", icon: Clock, label: videoMetadata.duration ? formatDuration(videoMetadata.duration) : "...", title: "Duration" },
+    { key: "size", icon: HardDrive, label: videoMetadata.size || "...", title: "File size" },
+    { key: "res", icon: Monitor, label: videoMetadata.resolution || "...", title: "Resolution" },
+  ];
+  if (editedSegments.length > 0) {
+    pillItems.push({
+      key: "edited",
+      icon: Scissors,
+      label: `Edited · ${editedSegments.length} segment${editedSegments.length !== 1 ? "s" : ""} · ${formatDuration(editedDuration)}`,
+      tone: "success",
+    });
+  }
+
   return (
     <PageShell variant="scroll">
       <div className="w-full h-full pt-8 pb-4 md:pb-8 px-4 md:px-8 min-h-screen">
@@ -390,36 +399,6 @@ export default function VideoUpload() {
                       onCancel={() => setIsEditorOpen(false)}
                     />
                   )}
-                </ModalBody>
-              </>
-            )}
-          </ModalContent>
-        </Modal>
-
-        {/* Fullscreen Preview Modal */}
-        <Modal
-          isOpen={isPreviewModalOpen}
-          onOpenChange={setIsPreviewModalOpen}
-          size="5xl"
-          backdrop="blur"
-          classNames={{
-            base: "bg-elevated border border-border",
-            header: "border-b border-border",
-            body: "p-0",
-          }}
-        >
-          <ModalContent>
-            {(onClose) => (
-              <>
-                <ModalHeader className="text-foreground">Video Preview</ModalHeader>
-                <ModalBody>
-                  <div className="aspect-video bg-black flex items-center justify-center">
-                    <video
-                      src={uploadMode === 'file' && preview ? URL.createObjectURL(preview) : videoMetadata.videoUrl}
-                      controls
-                      className="w-full h-full"
-                    />
-                  </div>
                 </ModalBody>
               </>
             )}
@@ -544,44 +523,21 @@ export default function VideoUpload() {
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
-                    className="mt-6 flex flex-wrap gap-4 justify-center"
+                    className="mt-5"
                   >
-                    <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                      <span className="text-xs text-faint">Size</span>
-                      <span className="text-sm text-foreground font-mono">{videoMetadata.size || '...'}</span>
-                    </div>
-                    <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                      <span className="text-xs text-faint">Resolution</span>
-                      <span className="text-sm text-foreground font-mono">{videoMetadata.resolution || '...'}</span>
-                    </div>
-                    <div className="px-4 py-2 rounded-2xl bg-muted border border-border flex items-center gap-3">
-                      <span className="text-xs text-faint">Duration</span>
-                      <span className="text-sm text-foreground font-mono">{videoMetadata.duration ? formatDuration(videoMetadata.duration) : '...'}</span>
-                    </div>
-                    {uploadMode === 'file' && preview && (
-                      <Button
-                        size="sm"
-                        variant="flat"
-                        className="bg-muted text-foreground border border-border px-4 h-9 font-bold"
-                        startContent={<Scissors size="1em" />}
-                        onPress={() => setIsEditorOpen(true)}
-                      >
-                        Edit / Trim
-                      </Button>
-                    )}
-                    {editSpec && editSpec.segments.length > 0 && (
-                      <Chip size="sm" variant="flat" className="bg-success/15 text-success border border-success/20 text-xs font-medium">
-                        Edited: {editSpec.segments.length} segment{editSpec.segments.length !== 1 ? 's' : ''}
-                      </Chip>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="flat"
-                      className="bg-muted text-foreground border border-border px-4 h-9 font-bold"
-                      onPress={() => setIsPreviewModalOpen(true)}
-                    >
-                      Fullscreen Preview
-                    </Button>
+                    <MediaPillRow items={pillItems}>
+                      {uploadMode === 'file' && preview && (
+                        <Button
+                          size="sm"
+                          variant="flat"
+                          className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+                          startContent={<Scissors size={14} />}
+                          onPress={() => setIsEditorOpen(true)}
+                        >
+                          Edit / Trim
+                        </Button>
+                      )}
+                    </MediaPillRow>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -625,221 +581,27 @@ export default function VideoUpload() {
           >
             <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-300 flex flex-col">
 
-              <h2 className="text-2xl font-bold text-foreground mb-8 flex items-center gap-2">
-                <Film size="1em" className="text-muted-foreground text-sm" />
-                Clip Metadata
-              </h2>
-
-              <motion.form
-                variants={{
-                  hidden: { opacity: 0 },
-                  show: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.1
-                    }
-                  }
-                }}
-                initial="hidden"
-                animate="show"
-                className="space-y-8"
+              <form
+                onSubmit={(e) => e.preventDefault()}
+                className="flex flex-1 flex-col gap-8"
               >
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="flex flex-col md:flex-row gap-6"
-                >
-                  <div className="md:w-2/3">
-                    <Controller
-                      name="title"
-                      control={control}
-                      rules={{ required: true }}
-                      render={({ field }) => (
-                        <Input
-                          {...field}
-                          label="Title"
-                          variant="bordered"
-                          labelPlacement="outside"
-                          placeholder="e.g. The funniest clutch of the night"
-                          isRequired
-                          isInvalid={!!errors.title}
-                          errorMessage="Title is required"
-                          classNames={FIELD_INPUT}
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className="md:w-1/3">
-                    <Select
-                      label="Category"
-                      variant="bordered"
-                      labelPlacement="outside"
-                      placeholder="Select Category"
-                      isRequired
-                      classNames={FIELD_SELECT}
-                      {...register("categoryId", { required: true })}
-                      items={categories}
-                      renderValue={(items) => {
-                        return items.map((item) => {
-                          const category = categories.find(c => c.id === item.key);
-                          return (
-                            <div key={item.key} className="flex items-center gap-2">
-                              {category?.iconUrl && (
-                                <UserAvatar src={category.iconUrl} className="w-5 h-5" />
-                              )}
-                              <span>{item.textValue}</span>
-                            </div>
-                          );
-                        });
-                      }}
-                    >
-                      {(category) => (
-                        <SelectItem
-                          key={category.id}
-                          textValue={category.name}
-                          startContent={category.iconUrl ? <UserAvatar src={category.iconUrl} alt="" className="w-5 h-5" /> : undefined}
-                        > 
-                          {category.name}
-                        </SelectItem>
-                      )}
-                    </Select>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                >
-                  <Controller
-                    name="description"
-                    control={control}
-                    render={({ field }) => (
-                      <Textarea
-                        {...field}
-                        label="Description"
-                        variant="bordered"
-                        labelPlacement="outside"
-                        placeholder="Tell the story behind this clip..."
-                        minRows={4}
-                        classNames={FIELD_TEXTAREA}
-                      />
-                    )}
-                  />
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end"
-                >
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">Uploaded By</label>
-                    <div className="flex items-center gap-3 p-3 bg-muted border border-border rounded-2xl h-12">
-                      {isSessionPending ? (
-                        <div className="w-4 h-4 border-2 border-theme-accent border-t-transparent rounded-full animate-spin" />
-                      ) : session?.user ? (
-                        <>
-                          <UserAvatar src={session.user.image || undefined} size="sm" className="w-8 h-8 rounded-full border border-border" />
-                          <span className="text-sm text-foreground font-bold truncate">{session.user.name}</span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-muted-foreground italic">Not logged in</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <Select
-                    label="Participants"
-                    variant="bordered"
-                    labelPlacement="outside"
-                    placeholder="Involved creators"
-                    selectionMode="multiple"
-                    isRequired
-                    isInvalid={!!errors.participants}
-                    classNames={FIELD_SELECT}
-                    {...register("participants", { required: true })}
-                    items={participants}
-                    isMultiline
-                    renderValue={(items) => (
-                      <div className="flex flex-wrap gap-1 py-1">
-                        {items.map((item) => (
-                          <Chip key={item.key} size="sm" variant="flat" className="bg-muted text-foreground border border-border text-xs font-medium">
-                            {item.textValue}
-                          </Chip>
-                        ))}
-                      </div>
-                    )}
-                  >
-                    {(participant) => (
-                      <SelectItem key={participant.id} textValue={participant.username}>
-                        <div className="flex items-center gap-2">
-                          <UserAvatar size="sm" src={participant.profilePicture || undefined} className={participant.status === 'INVITED' ? 'bg-warning/20' : ''} />
-                          <span className="font-normal">{participant.username}</span>
-                          {participant.status === 'INVITED' && (
-                            <Chip size="sm" variant="flat" color="warning" className="ml-auto h-5 text-[11px] font-medium">Pending</Chip>
-                          )}
-                        </div>
-                      </SelectItem>
-                    )}
-                  </Select>
-                </motion.div>
-
-                <div className="flex-1" />
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="space-y-4 pt-4 border-t border-border"
-                >
-                  <Controller
-                    name="createdAt"
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field }) => (
-                      <DateInput
-                        {...field}
-                        label="Event Date (Recorded At)"
-                        variant="bordered"
-                        labelPlacement="outside"
-                        isRequired
-                        isReadOnly={!manualDateOverride}
-                        isInvalid={!!errors.createdAt}
-                        classNames={{
-                          inputWrapper: `bg-muted border-border h-12 transition-all ${!manualDateOverride ? 'opacity-40 cursor-not-allowed' : 'hover:border-foreground/30 focus-within:border-theme-accent!'}`,
-                          label: "text-sm font-medium text-muted-foreground"
-                        }}
-                        value={field.value ? fromDate(field.value, getLocalTimeZone()) : null}
-                        onChange={(date) => field.onChange(date ? (date).toDate() : new Date())}
-                      />
-                    )}
-                  />
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="light"
-                    className="text-xs text-muted-foreground font-medium h-auto p-0 min-w-0 hover:text-foreground transition-colors"
-                    onPress={() => setManualDateOverride(!manualDateOverride)}
-                  >
-                    {manualDateOverride ? "Reset to Auto-Detection" : "Change manual recorded date"}
-                  </Button>
-                </motion.div>
-
+                <UploadMetaFields
+                  control={control}
+                  register={register}
+                  errors={errors}
+                  session={session}
+                  isSessionPending={isSessionPending}
+                  categories={categories}
+                  participants={participants}
+                  titlePlaceholder="Name this clip"
+                  descriptionPlaceholder="Tell the story behind this clip..."
+                  participantsPlaceholder="Who is in this clip?"
+                  dateVerb="Recorded"
+                  dateSource={uploadMode === "link" ? "from Medal" : "from file"}
+                  autoDate={creationDate}
+                />
                 {/* Progress & Actions */}
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="space-y-6 pt-6"
-                >
+                <div className="space-y-6">
                   {uploadStatus.stage !== 'idle' && (
                     <motion.div
                       initial={{ scale: 0.9, opacity: 0 }}
@@ -881,8 +643,8 @@ export default function VideoUpload() {
                       Cancel
                     </Button>
                   </div>
-                </motion.div>
-              </motion.form>
+                </div>
+              </form>
             </div>
           </motion.div>
         </div>
