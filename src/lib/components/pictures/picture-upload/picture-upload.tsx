@@ -32,7 +32,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import type { Category, PictureUploadForm, User } from "../../../types/types";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
@@ -216,6 +216,13 @@ export default function PictureUpload() {
     }
   }
 
+  const previewUrl = useMemo(() => (preview ? URL.createObjectURL(preview) : null), [preview]);
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
   const pillItems: MediaPillItem[] = [
     { key: "res", icon: Monitor, label: imageMetadata.resolution?.replace("x", " × ") || "...", title: "Resolution" },
     { key: "size", icon: HardDrive, label: imageMetadata.size || "...", title: "File size" },
@@ -277,7 +284,7 @@ export default function PictureUpload() {
                     >
                       <div className="relative w-full h-full flex items-center justify-center">
                         <NextImage
-                          src={URL.createObjectURL(preview)}
+                          src={previewUrl ?? ""}
                           className="max-w-full max-h-125 object-contain shadow-2xl rounded-2xl border border-border"
                           alt="Preview"
                           width={800}
