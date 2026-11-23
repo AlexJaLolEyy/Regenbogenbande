@@ -1,34 +1,24 @@
 "use client";
-import { FIELD_TEXTAREA, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
+import { PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { computeBubbleLayout } from "../bubble-layout";
-import { GripHorizontal, Info, MessageCircleMore, Plus, Quote, Save, Trash2 } from "lucide-react";
+import { Save } from "lucide-react";
 
 import { createQuote } from "@/src/app/(content)/quotes/(detail)/upload/actions";
-import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
 import { useSession } from "@/src/lib/auth-client";
+import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/upload-meta-fields";
+import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import {
-  Button,
-  Chip,
-  DateInput,
-  Progress,
-  Select,
-  SelectItem,
-  Textarea
-} from "@heroui/react";
-import { fromDate, getLocalTimeZone } from "@internationalized/date";
+import { Button, Progress } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion, Reorder } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
 import type { QuoteUploadForm, User } from "../../../types/types";
 import { PageShell } from "../../ui/page-shell";
-
-type Message = QuoteUploadForm['messages'][number];
-
+import { MessageListEditor } from "../message-list-editor";
 
 export default function QuoteUpload() {
   const { data: session, isPending: isSessionPending } = useSession();
@@ -46,16 +36,13 @@ export default function QuoteUpload() {
     defaultValues: {
       uploadedAt: new Date(),
       createdAt: new Date(),
-      messages: [{ id: '1', userId: "", message: "", isContext: false }],
+      messages: [{ id: crypto.randomUUID(), userId: "", message: "", isContext: false }],
       participants: [],
     }
   });
 
-  const messages = useWatch({
-    control,
-    name: "messages",
-    defaultValue: [{ id: '1', userId: "", message: "", isContext: false }]
-  });
+  const watchedMessages = useWatch({ control, name: "messages" });
+  const messages = useMemo(() => watchedMessages ?? [], [watchedMessages]);
 
   // Progress tracking
   const [uploadStatus, setUploadStatus] = useState<{
@@ -81,55 +68,21 @@ export default function QuoteUpload() {
         status: 'ACTIVE',
       };
       setValue('uploadedBy', currentUser);
-
-      // If first message has no user, set to current user
-      if (messages.length === 1 && !messages[0].userId) {
-        const updatedMsgs = [...messages];
-        updatedMsgs[0].userId = currentUser.id;
-        setValue('messages', updatedMsgs);
-      }
     }
-  }, [session, setValue, messages]);
+  }, [session, setValue]);
+
+  // The first message defaults to the uploader as speaker.
+  const sessionUserId = session?.user?.id;
+  const firstMessageEmpty = messages.length === 1 && !messages[0].userId;
+  useEffect(() => {
+    if (sessionUserId && firstMessageEmpty) {
+      setValue('messages', [{ ...messages[0], userId: sessionUserId }]);
+    }
+  }, [sessionUserId, firstMessageEmpty, messages, setValue]);
 
   useEffect(() => {
-    getAllSelectableParticipants().then((p) => {
-      setParticipants(p);
-    });
+    getAllSelectableParticipants().then(setParticipants);
   }, []);
-
-  const addMessage = (isContext = false) => {
-    const currentMsgs = [...messages];
-    const newId = Math.random().toString(36).substr(2, 9);
-
-    // For context messages, default user is uploader
-    let userId = "";
-    if (isContext && session?.user) {
-      userId = session.user.id;
-    } else if (currentMsgs.length > 0) {
-      // Try to alternate users if only 2 users are involved? 
-      // For now just keep empty for regular messages
-    }
-
-    setValue("messages", [
-      ...currentMsgs,
-      { id: newId, userId, message: "", isContext }
-    ]);
-  };
-
-  const removeMessage = (id: string) => {
-    if (messages.length > 1) {
-      setValue("messages", messages.filter(m => m.id !== id));
-    }
-  };
-
-  const updateMessage = (id: string, field: keyof Message, value: string | boolean) => {
-    const updated = messages.map(m => m.id === id ? { ...m, [field]: value } : m);
-    setValue("messages", updated);
-  };
-
-  const handleReorder = (newOrder: QuoteUploadForm['messages']) => {
-    setValue("messages", newOrder);
-  };
 
   const onSubmit: SubmitHandler<QuoteUploadForm> = async (data) => {
     const validMessages = data.messages.filter(msg => (msg.isContext || msg.userId) && msg.message.trim());
@@ -170,385 +123,157 @@ export default function QuoteUpload() {
   };
 
   const getParticipant = (id: string) => participants.find(p => p.id === id);
+  const layout = computeBubbleLayout(messages.map((m) => (m.isContext ? null : m.userId)));
 
   return (
     <PageShell variant="scroll">
-      <div className="fixed inset-x-0 bottom-0 top-12 md:left-(--sidebar-w) pt-4 pb-4 md:pb-8 px-4 md:px-8">
-        <div className="flex flex-col xl:flex-row gap-8 xl:items-stretch max-w-400 mx-auto h-full">
+      <div className="mx-auto w-full max-w-400 px-4 pb-8 pt-8 md:px-8">
+        <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
 
-          {/* Left Box: Preview area */}
+          {/* Left: live preview, sticky on desktop */}
           <motion.div
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[45%] flex flex-col gap-6"
+            className="w-full xl:sticky xl:top-20 xl:w-[45%]"
           >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-8 shadow-sm relative overflow-hidden group transition-all duration-300 flex flex-col">
+            <div className="flex flex-col rounded-2xl border border-border bg-card p-5 md:p-6">
+              <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">Live preview</h2>
 
-              <h2 className="text-2xl font-bold text-foreground mb-8 flex items-center gap-2">
-                <Quote size="1em" className="text-muted-foreground text-sm" />
-                Live Preview
-              </h2>
-
-              <div className="relative flex-1 bg-muted/50 rounded-2xl overflow-hidden border border-border group/preview">
-                <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-8 space-y-6">
+              <div className="relative h-[min(70svh,760px)] overflow-hidden rounded-xl border border-border bg-surface">
+                <div className="custom-scrollbar absolute inset-0 space-y-5 overflow-y-auto p-6">
                   <AnimatePresence initial={false}>
-                    {(() => {
-                      const layout = computeBubbleLayout(messages.map((m) => (m.isContext ? null : m.userId)));
-                      return messages.map((msg, idx) => {
-                        const participant = getParticipant(msg.userId);
+                    {messages.map((msg, idx) => {
+                      const participant = getParticipant(msg.userId);
 
-                        if (msg.isContext) {
-                          return (
-                            <motion.div
-                              key={msg.id}
-                              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.9 }}
-                              className="flex justify-center"
-                            >
-                              <div className="bg-muted backdrop-blur-sm border border-border rounded-2xl px-6 py-2 text-xs text-muted-foreground italic text-center max-w-[90%] leading-relaxed shadow-sm">
-                                {msg.message || "Context description..."}
-                              </div>
-                            </motion.div>
-                          );
-                        }
-
-                        // Side flips only when the speaker changes, so consecutive messages from one user stay together.
-                        const { isRight } = layout[idx];
-                        const displayName = participant ? participant.username : "Selecting author...";
-                        const profilePicture = participant?.profilePicture;
-
+                      if (msg.isContext) {
                         return (
                           <motion.div
                             key={msg.id}
-                            initial={{ opacity: 0, x: !isRight ? -20 : 20, y: 10 }}
-                            animate={{ opacity: 1, x: 0, y: 0 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            className={`flex gap-3 ${isRight ? 'flex-row-reverse' : ''}`}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            className="flex justify-center"
                           >
-                            <UserAvatar
-                              src={profilePicture || undefined}
-                              className={`w-10 h-10 shrink-0 border border-border shadow-lg rounded-full ${participant?.status === 'INVITED' ? 'border-warning/50' : ''}`}
-                              showFallback
-                            />
-                            <div className={`flex flex-col ${isRight ? 'items-end' : 'items-start'} max-w-[85%]`}>
-                              <div className="text-xs font-medium text-faint mb-1 px-1 flex items-center gap-1">
-                                {displayName}
-                                {participant?.status === 'INVITED' && <span className="text-[11px] text-warning/60 italic">(Pending)</span>}
-                              </div>
-                              <div className={`p-4 rounded-2xl text-sm leading-relaxed shadow-2xl border transition-all duration-300 ${isRight
-                                ? 'bg-muted text-foreground border-border rounded-tr-none'
-                                : 'bg-card text-foreground border-border rounded-tl-none'
-                                }`}>
-                                <p className="whitespace-pre-wrap wrap-break-word">
-                                  {msg.message || <span className="italic opacity-20">Type something...</span>}
-                                </p>
-                              </div>
+                            <div className="max-w-[90%] rounded-xl border border-border bg-muted px-5 py-2 text-center text-xs italic leading-relaxed text-muted-foreground">
+                              {msg.message || "Scene description..."}
                             </div>
                           </motion.div>
                         );
-                      });
-                    })()}
-                  </AnimatePresence>
-                </div>
-              </div>
-            </div>
+                      }
 
-            <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl p-6 flex flex-col justify-center h-40 shrink-0">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0 border border-border text-muted-foreground">
-                  <Info size="1em" />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-foreground">Quote Drafting</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    You can reorder messages by dragging the handles. Use &quot;Context&quot; for narrator descriptions or background info to make the quote more readable.
-                  </p>
+                      // Side flips only when the speaker changes, so consecutive messages from one user stay together.
+                      const { isRight } = layout[idx];
+                      const displayName = participant ? participant.username : "Select a speaker";
+
+                      return (
+                        <motion.div
+                          key={msg.id}
+                          initial={{ opacity: 0, x: !isRight ? -16 : 16 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0 }}
+                          className={`flex gap-3 ${isRight ? 'flex-row-reverse' : ''}`}
+                        >
+                          <UserAvatar
+                            src={participant?.profilePicture || undefined}
+                            className={`h-9 w-9 shrink-0 rounded-full border border-border ${participant?.status === 'INVITED' ? 'border-warning/50' : ''}`}
+                            showFallback
+                          />
+                          <div className={`flex max-w-[85%] flex-col ${isRight ? 'items-end' : 'items-start'}`}>
+                            <div className="mb-1 flex items-center gap-1 px-1 text-xs font-medium text-muted-foreground">
+                              {displayName}
+                              {participant?.status === 'INVITED' && <span className="text-[11px] italic text-warning">(Pending)</span>}
+                            </div>
+                            <div className={`rounded-2xl border border-border p-3.5 text-sm leading-relaxed text-foreground ${isRight
+                              ? 'rounded-tr-none bg-muted'
+                              : 'rounded-tl-none bg-card'
+                              }`}>
+                              <p className="whitespace-pre-wrap wrap-break-word">
+                                {msg.message || <span className="italic text-faint">Type something...</span>}
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
           </motion.div>
 
-          {/* Right Box: Builder area */}
+          {/* Right: builder */}
           <motion.div
             initial={{ x: 20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[55%] flex"
+            className="w-full xl:w-[55%]"
           >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-300 flex flex-col">
+            <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 md:p-8">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">New quote</h1>
 
-              <div className="flex justify-between items-center mb-8">
-                <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
-                  <Save size="1em" className="text-muted-foreground text-sm" />
-                  Create quote
-                </h2>
-                <Chip variant="flat" size="sm" className="bg-muted text-foreground border border-border font-bold px-3">
-                  {messages.length} ITEMS
-                </Chip>
-              </div>
-
-              <motion.div
-                variants={{
-                  hidden: { opacity: 0 },
-                  show: {
-                    opacity: 1,
-                    transition: {
-                      staggerChildren: 0.1
-                    }
-                  }
-                }}
-                initial="hidden"
-                animate="show"
-                className="flex flex-col gap-8 flex-1"
-              >
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-4"
-                >
-                  <div className="space-y-1">
-                    <label className="text-sm font-medium text-muted-foreground">Uploaded By</label>
-                    <div className="flex items-center gap-3 p-3 bg-muted border border-border rounded-2xl h-12">
-                      {isSessionPending ? (
-                        <div className="w-3 h-3 border-2 border-theme-accent border-t-transparent rounded-full animate-spin" />
-                      ) : session?.user ? (
-                        <>
-                          <UserAvatar src={session.user.image || undefined} size="sm" className="w-6 h-6 rounded-full border border-border" />
-                          <span className="text-xs text-foreground font-bold truncate">{session.user.name}</span>
-                        </>
-                      ) : (
-                        <span className="text-sm text-muted-foreground italic">Not logged in</span>
-                      )}
-                    </div>
-                  </div>
-
+              <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+                <UploadedByField session={session} isPending={isSessionPending} />
+                <div className="pb-3">
                   <Controller
                     name="createdAt"
                     control={control}
                     rules={{ required: true }}
                     render={({ field }) => (
-                      <DateInput
-                        {...field}
-                        label="Event Date"
-                        variant="bordered"
-                        labelPlacement="outside"
-                        isRequired
+                      <MetaDateField
+                        value={field.value}
+                        onChange={field.onChange}
+                        verb="Said on"
+                        autoDate={null}
                         isInvalid={!!errors.createdAt}
-                        classNames={{
-                          inputWrapper: "bg-muted border-border h-12 hover:border-foreground/30 transition-colors focus-within:border-theme-accent!",
-                          label: "text-sm font-medium text-muted-foreground"
-                        }}
-                        value={field.value ? fromDate(field.value, getLocalTimeZone()) : null}
-                        onChange={(date) => field.onChange(date ? (date).toDate() : new Date())}
                       />
                     )}
                   />
-                </motion.div>
+                </div>
+              </div>
 
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="flex-1 flex flex-col min-h-0"
-                >
-                  <div className="flex justify-between items-center sticky top-0 bg-card/80 backdrop-blur-md py-4 z-20 mb-4 px-4 rounded-2xl border border-border">
-                    <div className="flex flex-col">
-                      <h3 className="text-xs font-medium text-muted-foreground">
-                        Conversation Flow
-                      </h3>
-                      <span className="text-[11px] text-foreground/60 font-medium">Reorder by dragging handles</span>
+              <MessageListEditor
+                messages={messages}
+                participants={participants}
+                onChange={(next) => setValue("messages", next)}
+                defaultSpeakerId={session?.user?.id}
+              />
+
+              <div className="space-y-5 border-t border-divider pt-6">
+                {uploadStatus.stage !== 'idle' && (
+                  <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <span className="text-foreground">{uploadStatus.message}</span>
+                      {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="flat"
-                        className="bg-muted text-foreground font-bold h-8 px-4 rounded-xl border border-border hover:bg-muted transition-all"
-                        startContent={<Plus size="1em" className="text-[10px]" />}
-                        onPress={() => addMessage(false)}
-                      >
-                        Message
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="flat"
-                        className="bg-muted text-muted-foreground font-bold h-8 px-4 rounded-xl border border-border hover:bg-muted hover:text-foreground/60 transition-all"
-                        startContent={<Info size="1em" className="text-[10px]" />}
-                        onPress={() => addMessage(true)}
-                      >
-                        Context
-                      </Button>
-                    </div>
+                    <Progress
+                      aria-label="Save progress"
+                      value={uploadStatus.progress}
+                      isIndeterminate={uploadStatus.progress === undefined}
+                      classNames={PROGRESS_CLASSNAMES}
+                    />
                   </div>
+                )}
 
-                  <div className="flex-1 bg-black/20 border border-border rounded-2xl overflow-hidden flex flex-col relative min-h-0">
-                    <div className="absolute inset-0 overflow-y-auto custom-scrollbar p-4">
-                      <Reorder.Group
-                        axis="y"
-                        values={messages}
-                        onReorder={handleReorder}
-                        className="space-y-3 pb-2"
-                      >
-                        <AnimatePresence initial={false}>
-                          {messages.map((msg) => (
-                            <Reorder.Item
-                              key={msg.id}
-                              value={msg}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.95 }}
-                              className={`flex gap-3 items-start p-3 rounded-2xl border transition-all duration-300 ${msg.isContext
-                                ? 'bg-muted border-border border-dashed'
-                                : 'bg-muted border-border group hover:border-border'
-                                }`}
-                            >
-                              {/* Drag Handle */}
-                              <div className="w-5 flex flex-col items-center justify-center text-faint pt-3 cursor-grab active:cursor-grabbing hover:text-foreground transition-colors">
-                                <GripHorizontal size="1em" className="text-xs" />
-                              </div>
-
-                              <div className="flex-1 space-y-3">
-                                {/* Compact Controls Header */}
-                                <div className="flex items-center justify-between gap-3">
-                                  <div className="flex-1">
-                                    {!msg.isContext ? (
-                                      <Select
-                                        placeholder="Select Speaker"
-                                        size="lg"
-                                        variant="bordered"
-                                        aria-label="Speaker"
-                                        classNames={{
-                                          trigger: "bg-muted text-foreground h-10 border-border hover:border-border transition-all min-w-[140px] max-w-[220px] rounded-xl",
-                                          value: "text-xs font-bold"
-                                        }}
-                                        selectedKeys={msg.userId ? [msg.userId] : []}
-                                        onChange={(e) => updateMessage(msg.id, 'userId', e.target.value)}
-                                        items={participants}
-                                        renderValue={() => {
-                                          const participant = participants.find(p => p.id === msg.userId);
-                                          if (!participant) return null;
-                                          return (
-                                            <div className="flex items-center gap-1.5">
-                                              <UserAvatar src={participant.profilePicture || undefined} size="sm" className="w-3.5 h-3.5 border border-border shadow-sm" />
-                                              <span className="truncate">{participant.username}</span>
-                                            </div>
-                                          );
-                                        }}
-                                      >
-                                        {(p) => (
-                                          <SelectItem
-                                            key={p.id}
-                                            textValue={p.username}
-                                            startContent={
-                                              <UserAvatar src={p.profilePicture || undefined} size="sm" className="w-4 h-4 border border-border" />
-                                            }
-                                          >
-                                            <div className="flex items-center justify-between gap-2 w-full">
-                                              <span className="text-xs font-medium">{p.username}</span>
-                                              {p.status === 'INVITED' && <Chip size="sm" variant="flat" color="warning" className="h-5 text-[11px] font-medium">Pending</Chip>}
-                                            </div>
-                                          </SelectItem>
-                                        )}
-                                      </Select>
-                                    ) : (
-                                      <div className="flex items-center gap-2 text-foreground/60 font-semibold text-[11px]">
-                                        <Info size="1em" className="text-[10px]" />
-                                        Contextual Info
-                                      </div>
-                                    )}
-                                  </div>
-
-                                  <div className="flex items-center gap-1 shrink-0">
-                                    <Button
-                                      isIconOnly
-                                      size="sm"
-                                      variant="flat"
-                                      className={`h-10 w-10 rounded-xl transition-all ${msg.isContext ? 'bg-muted text-foreground border border-border' : 'bg-muted text-faint border border-border hover:bg-muted'}`}
-                                      onPress={() => updateMessage(msg.id, 'isContext', !msg.isContext)}
-                                      title={msg.isContext ? "Switch to Speaker" : "Switch to Context"}
-                                    >
-                                      {msg.isContext ? <MessageCircleMore size="1em" className="text-sm" /> : <Info size="1em" className="text-sm" />}
-                                    </Button>
-                                    <Button
-                                      isIconOnly
-                                      size="sm"
-                                      variant="light"
-                                      color="danger"
-                                      onPress={() => removeMessage(msg.id)}
-                                      className="text-faint hover:text-danger hover:bg-danger/10 transition-all rounded-xl h-10 w-10"
-                                    >
-                                      <Trash2 size="1em" className="text-sm" />
-                                    </Button>
-                                  </div>
-                                </div>
-
-                                <Textarea
-                                  placeholder={msg.isContext ? "Add scene description..." : "Type what was said..."}
-                                  minRows={1}
-                                  maxRows={5}
-                                  variant="bordered"
-                                  classNames={FIELD_TEXTAREA}
-                                  value={msg.message}
-                                  onValueChange={(val) => updateMessage(msg.id, 'message', val)}
-                                />
-                              </div>
-                            </Reorder.Item>
-                          ))}
-                        </AnimatePresence>
-                      </Reorder.Group>
-                    </div>
-                  </div>
-                </motion.div>
-
-                <motion.div
-                  variants={{
-                    hidden: { opacity: 0, y: 10 },
-                    show: { opacity: 1, y: 0 }
-                  }}
-                  className="space-y-6 pt-6 border-t border-border"
-                >
-                  {uploadStatus.stage !== 'idle' && (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="space-y-3 p-5 bg-muted rounded-2xl border border-border"
-                    >
-                      <div className="flex justify-between items-center text-xs font-medium">
-                        <span className="text-foreground">{uploadStatus.message}</span>
-                        {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
-                      </div>
-                      <Progress
-                        value={uploadStatus.progress}
-                        isIndeterminate={uploadStatus.progress === undefined}
-                        classNames={PROGRESS_CLASSNAMES}
-                      />
-                    </motion.div>
-                  )}
-
-                  <div className="flex gap-4">
-                    <Button
-                      size="lg"
-                      className={PRIMARY_CTA}
-                      startContent={<Save size="1em" />}
-                      onPress={() => handleSubmit(onSubmit)()}
-                      isLoading={uploadStatus.stage === 'saving'}
-                    >
-                      Publish Quote
-                    </Button>
-                    <Button
-                      as={Link}
-                      href="/quotes"
-                      variant="bordered"
-                      size="lg"
-                      className={SECONDARY_CTA}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                </motion.div>
-              </motion.div>
+                <div className="flex gap-4">
+                  <Button
+                    size="lg"
+                    className={PRIMARY_CTA}
+                    startContent={<Save size={16} />}
+                    onPress={() => handleSubmit(onSubmit)()}
+                    isLoading={uploadStatus.stage === 'saving'}
+                  >
+                    Publish quote
+                  </Button>
+                  <Button
+                    as={Link}
+                    href="/quotes"
+                    variant="bordered"
+                    size="lg"
+                    className={SECONDARY_CTA}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
