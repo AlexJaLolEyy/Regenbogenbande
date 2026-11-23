@@ -14,12 +14,12 @@ export interface ChartColors {
 }
 
 const FALLBACK: ChartColors = {
-    accent: "#98A1B2",
+    accent: "#A1A1A8",
     success: "#4E9A73",
     warning: "#D09A4C",
-    muted: "#98A1B2",
-    grid: "#2A303D",
-    tick: "#98A1B2",
+    muted: "#A1A1A8",
+    grid: "#2A2A2E",
+    tick: "#A1A1A8",
 };
 
 /**
