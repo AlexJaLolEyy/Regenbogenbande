@@ -9,6 +9,14 @@ interface UseSegmentPlayerOptions {
   onPlayheadChange?: (segmentIndex: number, timeInClip: number) => void;
 }
 
+type FrameVideo = HTMLVideoElement & {
+  requestVideoFrameCallback?: (cb: () => void) => number;
+  cancelVideoFrameCallback?: (handle: number) => void;
+};
+
+/** How early before the segment end we cut, to avoid showing a frame of the cut part. */
+const END_EPSILON = 0.03;
+
 export function useSegmentPlayer(
   videoRef: React.RefObject<HTMLVideoElement | null>,
   { segments, clipUrls, onPlayheadChange }: UseSegmentPlayerOptions
@@ -18,6 +26,14 @@ export function useSegmentPlayer(
   const [playheadTime, setPlayheadTime] = useState(0);
   const segmentIndexRef = useRef(0);
   const isTransitioningRef = useRef(false);
+  /** True once the last segment has finished; guards against re-entering the end handler. */
+  const endedRef = useRef(false);
+  const isPlayingRef = useRef(false);
+
+  const updatePlaying = useCallback((value: boolean) => {
+    isPlayingRef.current = value;
+    setIsPlaying(value);
+  }, []);
 
   const getSegment = useCallback(
     (index: number) => segments[index] ?? null,
@@ -30,6 +46,7 @@ export function useSegmentPlayer(
       const segment = getSegment(index);
       if (!video || !segment) return;
 
+      endedRef.current = false;
       segmentIndexRef.current = index;
       setCurrentSegmentIndex(index);
 
@@ -66,17 +83,22 @@ export function useSegmentPlayer(
     const video = videoRef.current;
     if (!video || segments.length === 0) return;
 
-    await seekToSegment(segmentIndexRef.current, video.currentTime || segments[segmentIndexRef.current]?.start);
+    if (endedRef.current) {
+      // Pressing play after the end restarts from the first segment.
+      await seekToSegment(0);
+    } else {
+      await seekToSegment(segmentIndexRef.current, video.currentTime || segments[segmentIndexRef.current]?.start);
+    }
     await video.play();
-    setIsPlaying(true);
-  }, [seekToSegment, segments, videoRef]);
+    updatePlaying(true);
+  }, [seekToSegment, segments, updatePlaying, videoRef]);
 
   const pause = useCallback(() => {
     const video = videoRef.current;
     if (!video) return;
     video.pause();
-    setIsPlaying(false);
-  }, [videoRef]);
+    updatePlaying(false);
+  }, [updatePlaying, videoRef]);
 
   const togglePlay = useCallback(() => {
     if (isPlaying) {
@@ -86,8 +108,8 @@ export function useSegmentPlayer(
     }
   }, [isPlaying, pause, play]);
 
-  const handleTimeUpdate = useCallback(() => {
-    if (isTransitioningRef.current) return;
+  const tick = useCallback(() => {
+    if (isTransitioningRef.current || endedRef.current) return;
 
     const video = videoRef.current;
     const segment = getSegment(segmentIndexRef.current);
@@ -97,28 +119,55 @@ export function useSegmentPlayer(
     setPlayheadTime(currentTime);
     onPlayheadChange?.(segmentIndexRef.current, currentTime);
 
-    if (currentTime >= segment.end - 0.05) {
-      const nextIndex = segmentIndexRef.current + 1;
-      if (nextIndex < segments.length) {
-        void seekToSegment(nextIndex);
-        if (isPlaying) {
-          void video.play();
-        }
-      } else {
-        video.pause();
-        setIsPlaying(false);
-        video.currentTime = segment.end;
-      }
-    }
-  }, [getSegment, isPlaying, onPlayheadChange, seekToSegment, segments.length, videoRef]);
+    if (!isPlayingRef.current || currentTime < segment.end - END_EPSILON) return;
 
+    const nextIndex = segmentIndexRef.current + 1;
+    if (nextIndex < segments.length) {
+      void seekToSegment(nextIndex).then(() => {
+        if (isPlayingRef.current) void video.play();
+      });
+    } else {
+      endedRef.current = true;
+      video.pause();
+      updatePlaying(false);
+      setPlayheadTime(segment.end);
+    }
+  }, [getSegment, onPlayheadChange, seekToSegment, segments.length, updatePlaying, videoRef]);
+
+  // Check boundaries per rendered frame (rVFC, falling back to rAF) instead of the ~4Hz timeupdate event.
+  useEffect(() => {
+    const video = videoRef.current as FrameVideo | null;
+    if (!video || !isPlaying) return;
+
+    let cancelled = false;
+    let handle = 0;
+    const useVfc = typeof video.requestVideoFrameCallback === "function";
+
+    const loop = () => {
+      if (cancelled) return;
+      tick();
+      handle = useVfc ? video.requestVideoFrameCallback!(loop) : requestAnimationFrame(loop);
+    };
+    handle = useVfc ? video.requestVideoFrameCallback!(loop) : requestAnimationFrame(loop);
+
+    return () => {
+      cancelled = true;
+      if (useVfc) video.cancelVideoFrameCallback?.(handle);
+      else cancelAnimationFrame(handle);
+    };
+  }, [isPlaying, tick, videoRef]);
+
+  // Keep the playhead in sync while paused and seeking (scrubbing from outside).
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    video.addEventListener("timeupdate", handleTimeUpdate);
-    return () => video.removeEventListener("timeupdate", handleTimeUpdate);
-  }, [handleTimeUpdate, videoRef]);
+    const onTimeUpdate = () => {
+      if (isPlayingRef.current || isTransitioningRef.current) return;
+      setPlayheadTime(video.currentTime);
+    };
+    video.addEventListener("timeupdate", onTimeUpdate);
+    return () => video.removeEventListener("timeupdate", onTimeUpdate);
+  }, [videoRef]);
 
   // Re-sync the <video> element whenever the segment list changes (external system)
   /* eslint-disable react-hooks/set-state-in-effect */

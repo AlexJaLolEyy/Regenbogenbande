@@ -54,6 +54,11 @@ export async function scrapeMedalClip(url: string) {
             }
         }
 
+        const widthStr = getMeta("og:video:width") || getMeta("twitter:player:width");
+        const heightStr = getMeta("og:video:height") || getMeta("twitter:player:height");
+        const width = widthStr ? parseInt(widthStr, 10) : NaN;
+        const height = heightStr ? parseInt(heightStr, 10) : NaN;
+
         const videoType = getMeta("og:video:type");
         const siteName = getMeta("og:site_name");
 
@@ -139,7 +144,9 @@ export async function scrapeMedalClip(url: string) {
                 originalUrl: url,
                 datePublished,
                 duration: durationSec,
-                fileSize: fileSizeStr
+                fileSize: fileSizeStr,
+                width: Number.isFinite(width) && width > 0 ? width : null,
+                height: Number.isFinite(height) && height > 0 ? height : null,
             }
         };
 

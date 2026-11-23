@@ -5,6 +5,7 @@
 
 import { guardApi } from '@/src/lib/api-auth';
 import { uploadFile } from '@/src/lib/storage-adapter';
+import { buildEditGraph, parseJobSpec, type ClipProbe, type EditGraph } from '@/src/lib/video/job-spec';
 import { execFile } from 'child_process';
 import { promises as fs } from 'fs';
 import { NextResponse } from 'next/server';
@@ -22,12 +23,61 @@ const QUALITY_CRF = 20;
 const TARGET_SIZE_MB = 60;
 const MAX_UPLOAD_MB = 500;
 
-// Helper function to compress with specific CRF
+interface EditPlan {
+  inputPaths: string[];
+  graph: EditGraph;
+}
+
+async function probeClip(key: string, filePath: string): Promise<ClipProbe & { fps: number }> {
+  const { stdout } = await execFileAsync('ffprobe', [
+    '-v', 'error',
+    '-show_entries', 'stream=codec_type,width,height,r_frame_rate:format=duration',
+    '-of', 'json',
+    filePath,
+  ]);
+  const info = JSON.parse(stdout) as {
+    streams?: { codec_type: string; width?: number; height?: number; r_frame_rate?: string }[];
+    format?: { duration?: string };
+  };
+  const videoStream = info.streams?.find((s) => s.codec_type === 'video');
+  const [num, den] = (videoStream?.r_frame_rate ?? '30/1').split('/').map(Number);
+  return {
+    key,
+    duration: Number(info.format?.duration ?? 0),
+    width: videoStream?.width ?? 1920,
+    height: videoStream?.height ?? 1080,
+    hasAudio: !!info.streams?.some((s) => s.codec_type === 'audio'),
+    fps: den ? num / den : 30,
+  };
+}
+
+// Helper function to compress with specific CRF.
+// With an edit plan, trimming + concat happen in the same single encode pass.
 async function compressWithCRF(
   inputPath: string,
   outputPath: string,
-  crf: number
+  crf: number,
+  edit?: EditPlan
 ): Promise<{ buffer: Buffer; size: number }> {
+  if (edit) {
+    await execFileAsync('ffmpeg', [
+      ...edit.inputPaths.flatMap((p) => ['-i', p]),
+      '-filter_complex', edit.graph.filterComplex,
+      '-map', edit.graph.videoLabel,
+      '-map', edit.graph.audioLabel,
+      '-c:v', 'libx264',
+      '-preset', 'medium',
+      '-crf', String(crf),
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-movflags', '+faststart',
+      '-y',
+      outputPath,
+    ], { maxBuffer: 16 * 1024 * 1024 });
+    const editedBuffer = await fs.readFile(outputPath);
+    return { buffer: editedBuffer, size: editedBuffer.length };
+  }
+
   // Get source FPS and cap at 60
   let capFps = false;
   try {
@@ -68,20 +118,48 @@ export async function POST(req: Request) {
 
   try {
     const formData = await req.formData();
-    const video = formData.get('video') as File;
+    const rawVideo = formData.get('video');
+    const clipFiles = formData.getAll('clips').filter((f): f is File => f instanceof File);
+    const rawSpec = formData.get('editSpec');
     const title = formData.get('title') as string | null;
     const qualityMode = formData.get('qualityMode') === 'true';
 
+    // Edited uploads send every clip file plus the spec; plain uploads send a single ideo.
+    let spec: ReturnType<typeof parseJobSpec> | null = null;
+    if (typeof rawSpec === 'string' && rawSpec) {
+      try {
+        spec = parseJobSpec(JSON.parse(rawSpec));
+      } catch {
+        spec = { ok: false, error: 'editSpec is not valid JSON' };
+      }
+      if (!spec.ok) {
+        return NextResponse.json({ error: spec.error }, { status: 400 });
+      }
+      if (clipFiles.length !== spec.spec.clips.length) {
+        return NextResponse.json({ error: 'Clip files do not match editSpec.clips' }, { status: 400 });
+      }
+    }
+    const editSpec = spec && spec.ok ? spec.spec : null;
+
+    const video = editSpec ? clipFiles[0] : rawVideo;
     if (!(video instanceof File)) {
       return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
     }
 
-    const extension = path.extname(video.name).toLowerCase() || '.mp4';
+    const allFiles = editSpec ? clipFiles : [video];
+    for (const file of allFiles) {
+      if (!ALLOWED_EXTENSIONS.has(path.extname(file.name).toLowerCase() || '.mp4')) {
+        return NextResponse.json({ error: 'Unsupported video format' }, { status: 400 });
+      }
+    }
+
+    // The edited output is always H.264/AAC in an mp4 container.
+    const extension = editSpec ? '.mp4' : (path.extname(video.name).toLowerCase() || '.mp4');
     if (!ALLOWED_EXTENSIONS.has(extension)) {
       return NextResponse.json({ error: 'Unsupported video format' }, { status: 400 });
     }
 
-    const originalSize = video.size;
+    const originalSize = allFiles.reduce((sum, f) => sum + f.size, 0);
     const originalSizeMB = originalSize / (1024 * 1024);
 
     // Reject files that are too large
@@ -124,6 +202,23 @@ export async function POST(req: Request) {
 
     await fs.writeFile(tempInput, buffer);
 
+    // With an edit spec: write every clip, probe them and build the single-pass filter graph.
+    let editPlan: EditPlan | undefined;
+    const editInputPaths: string[] = [];
+    if (editSpec) {
+      const probes: (ClipProbe & { fps: number })[] = [];
+      for (let i = 0; i < clipFiles.length; i++) {
+        const clipPath = path.join(tempDir, `clip-${uniqueId}-${i}${path.extname(clipFiles[i].name).toLowerCase() || '.mp4'}`);
+        await fs.writeFile(clipPath, Buffer.from(await clipFiles[i].arrayBuffer()));
+        editInputPaths.push(clipPath);
+        probes.push(await probeClip(editSpec.clips[i], clipPath));
+      }
+      const graph = buildEditGraph(editSpec, probes, probes[0].fps);
+      editPlan = { inputPaths: editInputPaths, graph };
+    }
+    // An edited result must never fall back to the unedited original.
+    const inflationLimit = editSpec ? Number.POSITIVE_INFINITY : originalSize;
+
     // Track compression attempts
     const attempts: Array<{
       crf: number | 'original';
@@ -140,17 +235,17 @@ export async function POST(req: Request) {
     if (qualityMode) {
       // Quality mode: Use CRF 20, no fallback
       console.log(`[Compress] Quality mode - using CRF ${QUALITY_CRF}`);
-      const result = await compressWithCRF(tempInput, tempOutput, QUALITY_CRF);
+      const result = await compressWithCRF(tempInput, tempOutput, QUALITY_CRF, editPlan);
 
       attempts.push({
         crf: QUALITY_CRF,
         size: result.size,
         sizeMB: result.size / (1024 * 1024),
         reduction: ((1 - result.size / originalSize) * 100),
-        status: result.size > originalSize ? 'inflated' : 'success',
+        status: result.size > inflationLimit ? 'inflated' : 'success',
       });
 
-      if (result.size > originalSize) {
+      if (result.size > inflationLimit) {
         // Quality mode but inflated - use original
         finalBuffer = buffer;
         finalCRF = 'original';
@@ -163,7 +258,7 @@ export async function POST(req: Request) {
     } else {
       // Standard mode: Try CRF 24 first
       console.log(`[Compress] Trying CRF ${DEFAULT_CRF}`);
-      const firstResult = await compressWithCRF(tempInput, tempOutput, DEFAULT_CRF);
+      const firstResult = await compressWithCRF(tempInput, tempOutput, DEFAULT_CRF, editPlan);
       const firstSizeMB = firstResult.size / (1024 * 1024);
 
       attempts.push({
@@ -171,16 +266,16 @@ export async function POST(req: Request) {
         size: firstResult.size,
         sizeMB: firstSizeMB,
         reduction: ((1 - firstResult.size / originalSize) * 100),
-        status: firstResult.size > originalSize ? 'inflated' :
+        status: firstResult.size > inflationLimit ? 'inflated' :
           firstSizeMB > TARGET_SIZE_MB ? 'too_large' : 'success',
       });
 
       // Check if we need fallback
-      const needsFallback = firstResult.size > originalSize || firstSizeMB > TARGET_SIZE_MB;
+      const needsFallback = firstResult.size > inflationLimit || firstSizeMB > TARGET_SIZE_MB;
 
       if (needsFallback) {
-        console.log(`[Compress] First attempt ${firstResult.size > originalSize ? 'inflated' : 'too large'}, trying CRF ${FALLBACK_CRF}`);
-        const secondResult = await compressWithCRF(tempInput, tempOutput, FALLBACK_CRF);
+        console.log(`[Compress] First attempt ${firstResult.size > inflationLimit ? 'inflated' : 'too large'}, trying CRF ${FALLBACK_CRF}`);
+        const secondResult = await compressWithCRF(tempInput, tempOutput, FALLBACK_CRF, editPlan);
         const secondSizeMB = secondResult.size / (1024 * 1024);
 
         attempts.push({
@@ -188,15 +283,15 @@ export async function POST(req: Request) {
           size: secondResult.size,
           sizeMB: secondSizeMB,
           reduction: ((1 - secondResult.size / originalSize) * 100),
-          status: secondResult.size > originalSize ? 'inflated' : 'success',
+          status: secondResult.size > inflationLimit ? 'inflated' : 'success',
         });
 
-        if (secondResult.size > originalSize) {
+        if (secondResult.size > inflationLimit) {
           // Even CRF 26 inflates - use original
           finalBuffer = buffer;
           finalCRF = 'original';
           usedMethod = `CRF ${DEFAULT_CRF} → CRF ${FALLBACK_CRF} both inflated → using original`;
-        } else if (firstResult.size <= originalSize && firstResult.size <= secondResult.size) {
+        } else if (firstResult.size <= inflationLimit && firstResult.size <= secondResult.size) {
           // First result was valid and smaller - use it
           finalBuffer = firstResult.buffer;
           finalCRF = DEFAULT_CRF;
@@ -242,10 +337,11 @@ export async function POST(req: Request) {
 
     // Upload final video
     const videoKey = `videos/${fileName}`;
-    const videoUrl = await uploadFile(finalBuffer, videoKey, video.type);
+    const videoUrl = await uploadFile(finalBuffer, videoKey, editSpec ? 'video/mp4' : video.type);
 
     // Clean up temp files
     await fs.unlink(tempInput).catch(() => { });
+    await Promise.all(editInputPaths.map((p) => fs.unlink(p).catch(() => { })));
     await fs.unlink(tempOutput).catch(() => { });
     await fs.unlink(tempThumbnail).catch(() => { });
 

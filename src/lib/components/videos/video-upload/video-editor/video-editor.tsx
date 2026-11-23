@@ -176,7 +176,7 @@ export function VideoEditor({
     onSave({
       clips,
       segments,
-      spec: buildJobSpec(segments),
+      spec: buildJobSpec(segments, clips),
     });
   }, [clips, onSave, segments]);
 

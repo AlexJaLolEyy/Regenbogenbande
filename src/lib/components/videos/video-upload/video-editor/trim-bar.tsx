@@ -1,7 +1,7 @@
 "use client";
 
 import { formatDuration } from "@/src/lib/utils/format";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { EditorSegment } from "./types";
 import { MIN_SEGMENT_DURATION } from "./types";
 
@@ -15,7 +15,13 @@ interface TrimBarProps {
   onSplitAtPlayhead: () => void;
 }
 
-type DragHandle = "start" | "end" | "playhead" | null;
+type DragHandle = "start" | "end" | "move" | null;
+
+interface MoveOrigin {
+  pointerTime: number;
+  start: number;
+  end: number;
+}
 
 export function TrimBar({
   duration,
@@ -28,6 +34,8 @@ export function TrimBar({
 }: TrimBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragHandle>(null);
+  const moveOriginRef = useRef<MoveOrigin | null>(null);
+  const [isMoving, setIsMoving] = useState(false);
 
   const timeToPercent = useCallback(
     (time: number) => (duration > 0 ? (time / duration) * 100 : 0),
@@ -62,6 +70,24 @@ export function TrimBar({
     [onSelectSegment]
   );
 
+  const handleBandPointerDown = useCallback(
+    (seg: EditorSegment) => (e: React.PointerEvent) => {
+      e.preventDefault();
+      const wasSelected = seg.id === selectedSegmentId;
+      onSelectSegment(seg.id);
+      if (!wasSelected) return;
+      dragRef.current = "move";
+      moveOriginRef.current = {
+        pointerTime: getTimeFromPointer(e.clientX),
+        start: seg.start,
+        end: seg.end,
+      };
+      setIsMoving(true);
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    },
+    [getTimeFromPointer, onSelectSegment, selectedSegmentId]
+  );
+
   const handlePointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!dragRef.current || !selectedSegment) return;
@@ -74,13 +100,22 @@ export function TrimBar({
       } else if (dragRef.current === "end") {
         const newEnd = Math.max(time, selectedSegment.start + MIN_SEGMENT_DURATION);
         onUpdateSegment(selectedSegment.id, selectedSegment.start, newEnd);
+      } else if (dragRef.current === "move" && moveOriginRef.current) {
+        const origin = moveOriginRef.current;
+        const length = origin.end - origin.start;
+        // Shift both ends together, keeping the length and staying inside [0, duration].
+        const delta = time - origin.pointerTime;
+        const newStart = Math.max(0, Math.min(duration - length, origin.start + delta));
+        onUpdateSegment(selectedSegment.id, newStart, newStart + length);
       }
     },
-    [getTimeFromPointer, onUpdateSegment, selectedSegment]
+    [duration, getTimeFromPointer, onUpdateSegment, selectedSegment]
   );
 
   const handlePointerUp = useCallback(() => {
     dragRef.current = null;
+    moveOriginRef.current = null;
+    setIsMoving(false);
   }, []);
 
   const canSplit =
@@ -113,13 +148,16 @@ export function TrimBar({
             <button
               key={seg.id}
               type="button"
-              className={`absolute top-1 bottom-1 rounded-md transition-colors ${
+              className={`absolute top-1 bottom-1 rounded-md ${isSelected && isMoving ? "" : "transition-colors"} ${
                 isSelected
-                  ? "bg-theme-accent/30 border border-theme-accent"
-                  : "bg-muted border border-border hover:bg-foreground/10"
+                  ? `bg-theme-accent/30 border border-theme-accent ${isMoving ? "cursor-grabbing" : "cursor-grab"}`
+                  : "bg-muted border border-border hover:bg-foreground/10 cursor-pointer"
               }`}
               style={{ left: `${left}%`, width: `${width}%` }}
-              onClick={() => onSelectSegment(seg.id)}
+              onPointerDown={handleBandPointerDown(seg)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") onSelectSegment(seg.id);
+              }}
             />
           );
         })}

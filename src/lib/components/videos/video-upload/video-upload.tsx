@@ -36,12 +36,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { createFile } from 'mp4box';
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
 import { PageShell } from "../../ui/page-shell";
 import type { EditorSegment, VideoClip, VideoEditorResult, VideoJobSpec } from "./video-editor/types";
 import { VideoEditor } from "./video-editor/video-editor";
+import { ImportProgress } from "./import-progress";
+import { SegmentPreviewPlayer } from "./video-editor/segment-preview-player";
+import { postFormWithProgress } from "@/src/lib/utils/upload-xhr";
 
 export default function VideoUpload() {
   const { data: session, isPending: isSessionPending } = useSession();
@@ -86,6 +89,7 @@ export default function VideoUpload() {
   const [uploadMode, setUploadMode] = useState<"file" | "link">("file");
   const [linkUrl, setLinkUrl] = useState("");
   const [isScraping, setIsScraping] = useState(false);
+  const [importStep, setImportStep] = useState(0);
 
   const [preview, setPreview] = useState<File | null>(null);
   const [creationDate, setCreationDate] = useState<Date | null>(null);
@@ -113,6 +117,13 @@ export default function VideoUpload() {
   const [editorClips, setEditorClips] = useState<VideoClip[]>([]);
   const [editorSegments, setEditorSegments] = useState<EditorSegment[]>([]);
   const [editSpec, setEditSpec] = useState<VideoJobSpec | null>(null);
+
+  const previewUrl = useMemo(() => (preview ? URL.createObjectURL(preview) : null), [preview]);
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   useEffect(() => {
     if (creationDate) {
@@ -207,11 +218,13 @@ export default function VideoUpload() {
   const handleImportLink = async () => {
     if (!linkUrl) return;
     setIsScraping(true);
+    setImportStep(0);
 
     try {
       const result = await scrapeMedalClip(linkUrl);
+      setImportStep(1);
       if (result.success && result.data) {
-        const { title, description, image, videoUrl, datePublished, fileSize, duration } = result.data;
+        const { title, description, image, videoUrl, datePublished, fileSize, duration, width, height } = result.data;
 
         if (!videoUrl) {
           setErrorMessage("Could not extract video file! This link might be a Cloud Storage link or unsupported.");
@@ -240,9 +253,32 @@ export default function VideoUpload() {
           videoUrl: videoUrl,
           thumbnailUrl: image || undefined,
           size: fileSize || "External",
-          duration: duration ? Math.round(duration) : undefined
+          duration: duration ? Math.round(duration) : undefined,
+          resolution: width && height ? `${width}x${height}` : undefined,
         }));
 
+        // Fallback: read the resolution from the video's own metadata.
+        if (!(width && height)) {
+          await new Promise<void>((resolve) => {
+            const probe = document.createElement("video");
+            probe.preload = "metadata";
+            const finish = () => {
+              probe.removeAttribute("src");
+              resolve();
+            };
+            probe.onloadedmetadata = () => {
+              if (probe.videoWidth && probe.videoHeight) {
+                setVideoMetadata(prev => ({ ...prev, resolution: `${probe.videoWidth}x${probe.videoHeight}` }));
+              }
+              finish();
+            };
+            probe.onerror = finish;
+            window.setTimeout(finish, 6000);
+            probe.src = videoUrl;
+          });
+        }
+
+        setImportStep(3);
         setPreview(null);
       } else {
         setErrorMessage("Failed to import link. Please check if it's valid.");
@@ -265,34 +301,34 @@ export default function VideoUpload() {
       let thumbnailPath = "";
 
       if (uploadMode === "file" && preview) {
-        setUploadStatus({ stage: 'compressing', message: 'Compressing video...' });
+        setUploadStatus({ stage: 'uploading', message: 'Uploading...', progress: 0 });
 
         const formData = new FormData();
-        formData.append('video', preview);
         formData.append('title', data.title);
         formData.append('compress', "true");
         formData.append('qualityMode', qualityMode.toString());
-        if (editSpec) {
+        if (editSpec && editSpec.segments.length > 0) {
+          // Edited upload: every clip file plus the spec; the server trims and concatenates in one pass.
+          editorClips.forEach((clip) => formData.append('clips', clip.file, clip.name));
           formData.append('editSpec', JSON.stringify(editSpec));
+        } else {
+          formData.append('video', preview);
         }
 
-        const uploadResponse = await fetch('/api/compress', {
-          method: 'POST',
-          body: formData,
-        });
+        const uploadResponse = await postFormWithProgress<{ path: string; thumbnailPath: string }>(
+          '/api/compress',
+          formData,
+          (percent) => setUploadStatus({ stage: 'uploading', message: 'Uploading...', progress: percent }),
+          () => setUploadStatus({ stage: 'compressing', message: 'Processing video...' })
+        );
 
-        if (!uploadResponse.ok) {
+        if (!uploadResponse.ok || !uploadResponse.data) {
           setUploadStatus({ stage: 'error', message: 'File upload failed' });
           return;
         }
 
-        setUploadStatus({ stage: 'uploading', message: 'Uploading to server...', progress: 50 });
-
-        const uploadResult = await uploadResponse.json();
-
-        videoPath = uploadResult.path;
-        thumbnailPath = uploadResult.thumbnailPath;
-      } else if (uploadMode === "link") {
+        videoPath = uploadResponse.data.path;
+        thumbnailPath = uploadResponse.data.thumbnailPath;      } else if (uploadMode === "link") {
         setUploadStatus({ stage: 'uploading', message: 'Importing to storage (R2)...', progress: 30 });
 
         const importResponse = await fetch('/api/upload-from-url', {
@@ -451,7 +487,13 @@ export default function VideoUpload() {
                     >
                       {preview ? (
                         <div className="w-full h-full relative flex items-center justify-center">
-                          <video src={URL.createObjectURL(preview)} controls className="max-w-full max-h-full object-contain" />
+                          {editSpec && editSpec.segments.length > 0 ? (
+                            <div className="h-full w-full min-h-80">
+                              <SegmentPreviewPlayer clips={editorClips} segments={editorSegments} />
+                            </div>
+                          ) : (
+                            <video src={previewUrl ?? undefined} controls className="max-w-full max-h-full object-contain" />
+                          )}
                           <button
                             onClick={clearFileState}
                             className="absolute top-4 right-4 w-10 h-10 bg-black/60 hover:bg-danger text-white rounded-full flex items-center justify-center transition-all z-50 backdrop-blur-md border border-border opacity-0 group-hover/preview:opacity-100"
@@ -487,6 +529,9 @@ export default function VideoUpload() {
                           </button>
                         </div>
                       ) : (
+                        isScraping ? (
+                          <ImportProgress step={importStep} />
+                        ) : (
                         <div className="w-full max-w-sm space-y-6 text-center">
                           <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4 border border-border">
                             <LinkIcon size="1em" className="text-3xl text-foreground" />
@@ -511,6 +556,7 @@ export default function VideoUpload() {
                             </Button>
                           </div>
                         </div>
+                        )
                       )}
                     </motion.div>
                   )}

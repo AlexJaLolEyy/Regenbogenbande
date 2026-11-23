@@ -13,10 +13,9 @@ export interface EditorSegment {
   end: number;
 }
 
-export interface VideoJobSpec {
-  segments: { key: string; start: number; end: number }[];
-  order: string[];
-}
+import type { VideoJobSpec } from "@/src/lib/video/job-spec";
+
+export type { VideoJobSpec };
 
 export interface VideoEditorResult {
   clips: VideoClip[];
