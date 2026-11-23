@@ -74,7 +74,7 @@ export default function VideoView({ video, initialComments = [] }: { video: Vide
             }
             below={
                 <>
-                    <RecommendationsSection contentType="video" currentId={video.id} categoryId={video.category.id} />
+                    <RecommendationsSection contentType="video" currentId={video.id} categoryId={video.category.id} participantIds={video.participants.map((p) => p.id)} />
                     <CommentsSection contentType="video" contentId={video.id} initialComments={initialComments} />
                 </>
             }

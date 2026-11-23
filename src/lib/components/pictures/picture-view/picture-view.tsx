@@ -107,7 +107,7 @@ export default function PictureView({ picture, initialComments = [] }: { picture
             }
             below={
                 <>
-                    <RecommendationsSection contentType="picture" currentId={picture.id} categoryId={picture.category.id} />
+                    <RecommendationsSection contentType="picture" currentId={picture.id} categoryId={picture.category.id} participantIds={picture.participants.map((p) => p.id)} />
                     <CommentsSection contentType="picture" contentId={picture.id} initialComments={initialComments} />
                 </>
             }

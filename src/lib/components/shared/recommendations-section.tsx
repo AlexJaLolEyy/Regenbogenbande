@@ -1,134 +1,109 @@
 "use client";
 
-import { getPictureRecommendations, getVideoRecommendations } from '@/src/lib/actions/recommendations';
+import { getPictureRecommendations, getVideoRecommendations, type RecommendationItem } from '@/src/lib/actions/recommendations';
 import { Button } from "@heroui/react";
-import { MediaPill } from '../ui/media-card';
 import NextImage from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { VideoCompactCard } from '../videos/video-compact-card';
 
 interface RecommendationsSectionProps {
   contentType: 'video' | 'picture';
   currentId: string;
   categoryId: string;
+  participantIds?: string[];
 }
 
-interface RecommendationItem {
-  id: string;
-  title: string;
-  thumbnailUrl?: string;
-  imageUrl?: string;
-  views: number;
-  uploadedBy: {
-    username: string;
-  };
-}
+const GRID = "grid grid-cols-2 gap-4 md:grid-cols-4";
 
-export const RecommendationsSection = ({ contentType, currentId, categoryId }: RecommendationsSectionProps) => {
-  const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
+export const RecommendationsSection = ({ contentType, currentId, categoryId, participantIds = [] }: RecommendationsSectionProps) => {
+  const [items, setItems] = useState<RecommendationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showAll, setShowAll] = useState(false);
+
+  // Stable dependency for the participant list
+  const participantKey = participantIds.join(',');
 
   useEffect(() => {
-    const fetchRecs = async () => {
-      if (!currentId) return;
+    if (!currentId) return;
+    let cancelled = false;
+    const ids = participantKey ? participantKey.split(',') : [];
 
-      setIsLoading(true);
-      try {
-        if (contentType === 'video') {
-          const recs = await getVideoRecommendations(currentId, categoryId);
-          setRecommendations(recs);
-        } else {
-          const recs = await getPictureRecommendations(currentId, categoryId);
-          setRecommendations(recs);
-        }
-      } catch (error) {
-        console.error("Failed to fetch recommendations:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    const load = contentType === 'video'
+      ? getVideoRecommendations(currentId, categoryId, ids)
+      : getPictureRecommendations(currentId, categoryId, ids);
 
-    fetchRecs();
-  }, [contentType, currentId, categoryId]);
+    load
+      .then((recs) => { if (!cancelled) setItems(recs); })
+      .catch((error) => console.error("Failed to fetch recommendations:", error))
+      .finally(() => { if (!cancelled) setIsLoading(false); });
 
-  // Don't return null immediately, let it render the container
-  // Only hide if we are NOT loading and still have no recommendations after fallback
-  if (!isLoading && recommendations.length === 0) {
+    return () => { cancelled = true; };
+  }, [contentType, currentId, categoryId, participantKey]);
+
+  if (isLoading) {
     return (
-      <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl p-6 sticky top-16">
-        <h3 className="font-bold text-foreground mb-6 text-lg">
-          {contentType === 'video' ? 'Up Next' : 'Recommended'}
-        </h3>
-        <p className="text-faint text-sm italic">No other {contentType === 'video' ? 'videos' : 'pictures'} found.</p>
-      </div>
+      <section aria-busy="true">
+        <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">More like this</h2>
+        <div className={GRID}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="animate-pulse">
+              <div className={`${contentType === 'video' ? 'aspect-video' : 'aspect-[4/3]'} rounded-xl bg-muted`} />
+              <div className="mt-2 h-3 w-3/4 rounded bg-muted" />
+              <div className="mt-1.5 h-2.5 w-1/2 rounded bg-muted" />
+            </div>
+          ))}
+        </div>
+      </section>
     );
   }
 
-  return (
-    <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl p-6 sticky top-16 min-h-50">
-      <h3 className="font-bold text-foreground mb-6 text-lg">
-        {contentType === 'video' ? 'Up Next' : 'Recommended'}
-      </h3>
+  // Nothing to recommend: hide the whole section.
+  if (items.length === 0) return null;
 
-      <div className="space-y-4">
-        {isLoading ? (
-          Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex gap-3 animate-pulse">
-              <div className="w-32 aspect-video bg-muted rounded-lg shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 bg-muted rounded w-full" />
-                <div className="h-2 bg-muted rounded w-2/3" />
-              </div>
-            </div>
-          ))
-        ) : (
-          recommendations.map((item) => (
-            <Link
+  const visible = showAll ? items : items.slice(0, 4);
+
+  return (
+    <section>
+      <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">More like this</h2>
+      <div className={GRID}>
+        {visible.map((item) =>
+          contentType === 'video' ? (
+            <VideoCompactCard
               key={item.id}
-              href={`/${contentType === 'video' ? 'videos' : 'pictures'}/${item.id}`}
-              className="flex gap-3 group cursor-pointer hover:bg-muted p-2 rounded-xl transition border border-transparent hover:border-border"
-            >
-              <div className="w-32 aspect-video bg-muted rounded-lg overflow-hidden relative shrink-0">
-                {(item.thumbnailUrl || item.imageUrl) ? (
-                  <NextImage
-                    alt={item.title}
-                    src={(item.thumbnailUrl || item.imageUrl)!}
-                    fill
-                    className="object-cover group-hover:scale-105 transition duration-500"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-muted">
-                    <span className="text-[11px] text-faint">No image</span>
-                  </div>
-                )}
-                <MediaPill className="absolute bottom-1 right-1 z-10 px-1.5 py-0.5">
-                  {contentType === 'video' ? 'Video' : 'Image'}
-                </MediaPill>
+              id={item.id}
+              title={item.title}
+              thumbnailUrl={item.thumbnailUrl}
+              createdAt={item.createdAt}
+              subline={item.reason}
+            />
+          ) : (
+            <Link key={item.id} href={`/pictures/${item.id}`} className="group block rounded-xl focus-visible:outline-2 outline-theme-accent">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted">
+                <NextImage
+                  src={item.thumbnailUrl || item.imageUrl || '/bg-1.jpg'}
+                  alt=""
+                  fill
+                  sizes="(min-width:768px) 20vw, 50vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
               </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-sm text-foreground leading-tight mb-1 truncate group-hover:text-foreground max-w-full">
-                  {item.title}
-                </h4>
-                <p className="text-xs text-muted-foreground">{item.uploadedBy.username || 'Anonymous'}</p>
-                <div className="flex items-center gap-2 mt-1">
-                  <p className="text-[11px] text-faint">{item.views} views</p>
-                </div>
-              </div>
+              <p className="mt-2 truncate text-sm font-medium" title={item.title}>{item.title}</p>
+              <p className="text-xs text-muted-foreground">{item.reason}</p>
             </Link>
-          ))
+          )
         )}
       </div>
-
-      {!isLoading && recommendations.length >= 5 && (
+      {items.length > 4 && (
         <Button
-          as={Link}
-          href={`/${contentType === 'video' ? 'videos' : 'pictures'}`}
-          className="w-full mt-6 bg-muted text-foreground font-bold hover:bg-muted rounded-xl"
           size="sm"
+          variant="bordered"
+          className="mt-4 h-9 rounded-lg border-border font-medium text-foreground"
+          onPress={() => setShowAll((v) => !v)}
         >
-          View More
+          {showAll ? 'Show less' : 'Show more'}
         </Button>
       )}
-    </div>
+    </section>
   );
 };
