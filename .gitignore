@@ -52,9 +52,7 @@ next-env.d.ts
 /src/generated
 
 # alt designs
-/src/lib/components/backgrounds
 /src/app/new-design-approach/
 
 /components*
-/src/lib/components/home
 !.env.example
