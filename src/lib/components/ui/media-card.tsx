@@ -102,44 +102,61 @@ export const ParticipantStack = ({ participants, max = 3, tone = "overlay" }: { 
     );
 };
 
-/** Card title: 15px, 2 lines reserved so grid rows stay aligned. */
-export const CardTitle = ({ children, title }: { children: React.ReactNode; title?: string }) => (
-    <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug text-foreground" title={title}>
-        {children}
-    </h3>
-);
-
 /** Thumbnail image classes: zooms inside its overflow-hidden parent on card hover. */
 export const THUMB_ZOOM = "transition-transform duration-500 ease-out group-hover:scale-[1.04]";
 
 /** Overlay that shows on hover, and always on touch devices. */
 export const HOVER_REVEAL = "opacity-0 transition duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100";
 
-/** One-line footer meta shared by video/picture/quote cards: avatar, name, relative date | views, rating. */
-export const CardMeta = ({
+/**
+ * Footer shared by video/picture/quote cards.
+ * Row 1: title (truncated) left, views + rating right.
+ * Row 2: avatar + username left, relative date right.
+ * Without a title (quotes) views + rating move to row 2's line below the user row.
+ */
+export const CardFooter = ({
+    title,
     user,
     date,
     views,
     rating,
+    className,
 }: {
+    title?: string;
     user?: User | null;
     date?: Date | string;
     views?: number;
     rating?: number | null;
+    className?: string;
 }) => (
-    <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-            <UserChip user={user} className="min-w-0" />
-            {date && (
-                <>
-                    <span aria-hidden>·</span>
-                    <span className="shrink-0 whitespace-nowrap" title={formatDate(date)}>{relativeDate(date)}</span>
-                </>
+    <div className={cn("shrink-0 space-y-2.5 border-t border-divider p-3", className)}>
+        <div className="flex items-center justify-between gap-3">
+            {title !== undefined ? (
+                <h3 className="min-w-0 truncate text-[15px] font-semibold leading-snug text-foreground" title={title}>
+                    {title}
+                </h3>
+            ) : (
+                <span />
             )}
+            <div className="flex shrink-0 items-center gap-3">
+                <Views count={views} />
+                <Rating value={rating} />
+            </div>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-            <Views count={views} />
-            <Rating value={rating} />
+        <div className="flex items-center justify-between gap-3">
+            <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                <UserAvatar
+                    src={user?.profilePicture || undefined}
+                    name={user?.username?.[0]?.toUpperCase() || "?"}
+                    className="h-6 w-6 shrink-0 text-[11px]"
+                />
+                <span className="truncate">{user?.username || "Unknown"}</span>
+            </span>
+            {date && (
+                <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground" title={formatDate(date)}>
+                    {relativeDate(date)}
+                </span>
+            )}
         </div>
     </div>
 );

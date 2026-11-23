@@ -5,21 +5,36 @@ import { PICTURES_PER_PAGE, usePictures } from "@/src/lib/queries/use-pictures";
 import { staggerDelay } from "@/src/lib/motion";
 import { FilterState } from '@/src/lib/types/filters';
 import { useUrlFilters } from '@/src/lib/hooks/use-url-filters';
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useSession } from "@/src/lib/auth-client";
+import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
+import { SegmentedControl } from "../../ui/segmented-control";
+import { JustifiedGrid } from "./justified-grid";
 import { PictureListItem } from "../../../types/types";
-import { AnimatedMasonryItem } from "../../motion/animated-grid-item";
+import { AnimatedGridItem } from "../../motion/animated-grid-item";
 import { FilterBar } from "../../navigation/filter-bar";
 import { ListPagination } from '../../ui/list-pagination';
-import { CardSkeleton, EmptyState, LIST_MASONRY, ListPanel } from '../../ui/media-card';
+import { CardSkeleton, EmptyState, LIST_GRID, ListPanel } from '../../ui/media-card';
 import { PageShell } from '../../ui/page-shell';
 import PictureComponent from "../picture/picture";
 
-const MASONRY_SKELETON_RATIOS = ['aspect-3/4', 'aspect-square', 'aspect-video'];
+
 
 export default function PictureList({ initial, categories, people }: { people: { id: string; name: string }[], initial: PagedList<PictureListItem>, categories: { id: string; name: string, iconUrl?: string | null }[] }) {
   const [filters, setFilters] = useUrlFilters();
   const [page, setPage] = useState(1);
-
+  // Temporary A/B toggle for picture layouts (?layout=uniform|justified). Dev/admin only.
+  const { data: session } = useSession();
+  const role = getEffectiveRole(session);
+  const canToggleLayout = process.env.NODE_ENV !== "production" || role === "admin" || role === "owner";
+  const searchParams = useSearchParams();
+  const layout: "uniform" | "justified" = searchParams.get("layout") === "justified" ? "justified" : "uniform";
+  const changeLayout = (key: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("layout", key);
+    window.history.replaceState(null, "", url);
+  };
   const { data, isFetching, isLoading: isInitialLoading } = usePictures(filters, page, initial);
 
   const pictures = data?.items ?? [];
@@ -44,29 +59,34 @@ export default function PictureList({ initial, categories, people }: { people: {
         <ListPanel
           scrollResetKey={page}
           title="Pictures"
+          headerRight={canToggleLayout ? (
+            <SegmentedControl
+              aria-label="Picture layout"
+              value={layout}
+              onChange={changeLayout}
+              items={[{ key: "uniform", label: "Uniform" }, { key: "justified", label: "Justified" }]}
+            />
+          ) : undefined}
           subtitle={data ? `${total} ${total === 1 ? "picture" : "pictures"}` : undefined}
           footer={total > PICTURES_PER_PAGE && <ListPagination page={page} total={total} pageSize={PICTURES_PER_PAGE} onChange={setPage} />}
         >
           {loading && pictures.length === 0 ? (
-            <div className={LIST_MASONRY}>
-              {Array.from({ length: 15 }).map((_, i) => (
-                <CardSkeleton
-                  key={i}
-                  className="mb-6 break-inside-avoid"
-                  media={MASONRY_SKELETON_RATIOS[i % 3]}
-                />
+            <div className={LIST_GRID}>
+              {Array.from({ length: 12 }).map((_, i) => (
+                <CardSkeleton key={i} media="aspect-[4/3]" />
               ))}
             </div>
+          ) : layout === "justified" ? (
+            <JustifiedGrid pictures={pictures} />
           ) : (
-            <div className={LIST_MASONRY}>
+            <div className={LIST_GRID}>
               {pictures.map((picture, idx) => (
-                <AnimatedMasonryItem key={picture.id} delay={staggerDelay(idx)} className="break-inside-avoid">
-                  <PictureComponent picture={picture} mode="masonry" />
-                </AnimatedMasonryItem>
+                <AnimatedGridItem key={picture.id} delay={staggerDelay(idx)}>
+                  <PictureComponent picture={picture} mode="grid" />
+                </AnimatedGridItem>
               ))}
             </div>
           )}
-
           {!loading && pictures.length === 0 && (
             <EmptyState title="No pictures found" hint="Try adjusting your filters" />
           )}

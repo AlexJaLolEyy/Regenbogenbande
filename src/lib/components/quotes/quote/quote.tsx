@@ -3,10 +3,9 @@
 import { computeBubbleLayout } from "../bubble-layout";
 import { cn } from '@/src/lib/utils';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
-import { Quote as QuoteIcon } from 'lucide-react';
 import Link from 'next/link';
 import { QuoteListItem } from '../../../types/types';
-import { CardMeta, MediaCard, ParticipantStack } from '../../ui/media-card';
+import { CardFooter, MediaCard, ParticipantStack } from '../../ui/media-card';
 
 const MAX_PREVIEW = 4;
 
@@ -21,16 +20,20 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
   return (
     <Link href={`/quotes/${quote.id}`} className="mb-6 block h-full rounded-2xl focus-visible:outline-2 outline-theme-accent">
       <MediaCard isNew={quote.isSeen === false} className="flex break-inside-avoid flex-col">
-        <div className="flex items-center justify-between px-5 pb-2 pt-5">
+        <div className="flex items-center justify-between bg-surface px-5 pb-2 pt-5">
           {quote.participants?.length > 0 ? (
             <ParticipantStack participants={quote.participants} max={4} tone="card" />
           ) : (
             <span />
           )}
-          <QuoteIcon size={18} className="text-faint" />
+          {remaining > 0 && (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground" title={`${quote.messages.length} messages`}>
+              +{remaining}
+            </span>
+          )}
         </div>
 
-        <div className="flex-1 space-y-3 px-5 pb-4">
+        <div className="flex-1 space-y-3 bg-surface px-5 pb-4">
           {displayMessages.map((msg, idx) => {
             if (msg.isContext) {
               return (
@@ -67,23 +70,15 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
               </div>
             );
           })}
-          {remaining > 0 && (
-            <div className="flex justify-center pt-1">
-              <span className="rounded-full border border-border bg-muted px-3 py-1 text-[11px] font-medium text-muted-foreground">
-                +{remaining} more
-              </span>
-            </div>
-          )}
         </div>
 
-        <div className="border-t border-divider p-3">
-          <CardMeta
-            user={quote.uploadedBy}
-            date={quote.createdAt}
-            views={quote.views}
-            rating={quote.averageRating}
-          />
-        </div>
+        <CardFooter
+          className="bg-card"
+          user={quote.uploadedBy}
+          date={quote.createdAt}
+          views={quote.views}
+          rating={quote.averageRating}
+        />
       </MediaCard>
     </Link>
   );

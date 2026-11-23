@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { PictureListItem } from "../../../types/types";
 import { CategoryBadge } from '../../ui/category-badge';
-import { CardMeta, CardTitle, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } from '../../ui/media-card';
+import { CardFooter, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } from '../../ui/media-card';
 
 export default function PictureComponent({ picture, mode = 'grid' }: { picture: PictureListItem, mode?: 'grid' | 'masonry' }) {
   const thumb = picture.thumbnailUrl || '/bg-1.jpg';
@@ -14,7 +14,7 @@ export default function PictureComponent({ picture, mode = 'grid' }: { picture: 
         <div
           className={cn(
             "relative w-full overflow-hidden bg-black",
-            mode === 'grid' ? "aspect-video" : "min-h-40 max-h-[70vh]"
+            mode === 'grid' ? "aspect-[4/3]" : "min-h-40 max-h-[70vh]"
           )}
         >
           {/* Blurred backdrop for odd aspect ratios */}
@@ -35,7 +35,7 @@ export default function PictureComponent({ picture, mode = 'grid' }: { picture: 
             className={cn(
               "relative z-10 w-full",
               THUMB_ZOOM,
-              mode === 'grid' ? "h-full object-contain" : "block h-auto min-h-40 max-h-[70vh] object-contain"
+              mode === 'grid' ? "h-full object-cover" : "block h-auto min-h-40 max-h-[70vh] object-contain"
             )}
             loading="lazy"
           />
@@ -51,11 +51,7 @@ export default function PictureComponent({ picture, mode = 'grid' }: { picture: 
           )}
         </div>
 
-        {/* Footer */}
-        <div className="shrink-0 space-y-2 border-t border-divider p-3">
-          <CardTitle title={picture.title}>{picture.title || 'Untitled'}</CardTitle>
-          <CardMeta user={picture.uploadedBy} date={picture.createdAt} views={picture.views} rating={picture.averageRating} />
-        </div>
+        <CardFooter title={picture.title || 'Untitled'} user={picture.uploadedBy} date={picture.createdAt} views={picture.views} rating={picture.averageRating} />
       </MediaCard>
     </Link>
   );

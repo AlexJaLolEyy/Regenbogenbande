@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Play } from 'lucide-react';
 import type { VideoListItem } from "../../../types/types";
 import { CategoryBadge } from '../../ui/category-badge';
-import { CardMeta, CardTitle, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } from '../../ui/media-card';
+import { CardFooter, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } from '../../ui/media-card';
 
 export default function VideoComponent({ video }: { video: VideoListItem }) {
   return (
@@ -36,11 +36,7 @@ export default function VideoComponent({ video }: { video: VideoListItem }) {
           )}
         </div>
 
-        {/* Footer */}
-        <div className="space-y-2 border-t border-divider p-3">
-          <CardTitle title={video.title}>{video.title}</CardTitle>
-          <CardMeta user={video.uploadedBy} date={video.createdAt} views={video.views} rating={video.averageRating} />
-        </div>
+        <CardFooter title={video.title} user={video.uploadedBy} date={video.createdAt} views={video.views} rating={video.averageRating} />
       </MediaCard>
     </Link>
   );
