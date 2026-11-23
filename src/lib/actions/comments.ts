@@ -50,6 +50,7 @@ export async function getComments(contentType: ContentType, contentId: string) {
         },
       },
       replies: {
+        orderBy: { createdAt: 'asc' },
         include: {
           user: {
             select: {
@@ -127,6 +128,20 @@ export async function addComment(
   const trimmed = content?.trim();
   if (!trimmed || trimmed.length > 2000) {
     throw new Error("Invalid comment");
+  }
+
+  // One reply level only: a reply may not itself be replied to.
+  if (parentId) {
+    const parent = await prisma.comment.findUnique({
+      where: { id: parentId },
+      select: { parentId: true, videoId: true, pictureId: true, quoteId: true },
+    });
+    if (!parent || parent[contentKey(contentType)] !== contentId) {
+      throw new Error("Parent comment not found");
+    }
+    if (parent.parentId) {
+      throw new Error("Replies cannot be nested");
+    }
   }
 
   const comment = await prisma.comment.create({
