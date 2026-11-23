@@ -66,7 +66,7 @@ function AppearanceRow() {
               aria-pressed={active}
               onClick={() => setAccent(a.id)}
               className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-full text-white outline-offset-2 transition-transform hover:scale-110",
+                "flex h-5 w-5 items-center justify-center rounded-full bg-(--swatch) text-white outline-offset-2 transition-transform hover:scale-110",
                 active && "ring-2 ring-foreground/60 ring-offset-2 ring-offset-popover"
               )}
             >

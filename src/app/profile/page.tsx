@@ -22,22 +22,29 @@ const THEME_OPTIONS = [
     { id: "system", label: "System" },
 ] as const
 
+/** Fixed preview colors, independent of the active theme (same values as globals.css). */
+const PREVIEW_PALETTE = {
+    light: { bg: "#E7E5E0", surface: "#F4F3EF", line: "#D9D6CF", ink: "#1F1F22" },
+    dark: { bg: "#111113", surface: "#1B1B1E", line: "#2A2A2E", ink: "#EDEDEF" },
+} as const
+
 /** Tiny window mock: sidebar + content lines, in fixed preview colors. */
 function WindowMock({ mode }: { mode: "light" | "dark" }) {
+    const c = PREVIEW_PALETTE[mode]
+    const box = { background: c.surface, border: `1px solid ${c.line}` }
     return (
-        <div data-preview={mode} className="flex h-full w-full gap-1.5 p-2" style={{ background: "var(--pv-bg)" }}>
-            <div className="w-1/4 rounded-sm" style={{ background: "var(--pv-surface)", border: "1px solid var(--pv-line)" }} />
+        <div className="flex h-full w-full gap-1.5 p-2" style={{ background: c.bg }}>
+            <div className="w-1/4 rounded-sm" style={box} />
             <div className="flex flex-1 flex-col gap-1.5">
-                <div className="h-2 w-2/3 rounded-sm" style={{ background: "var(--pv-ink)", opacity: 0.7 }} />
+                <div className="h-2 w-2/3 rounded-sm" style={{ background: c.ink, opacity: 0.7 }} />
                 <div className="flex flex-1 gap-1.5">
-                    <div className="flex-1 rounded-sm" style={{ background: "var(--pv-surface)", border: "1px solid var(--pv-line)" }} />
-                    <div className="flex-1 rounded-sm" style={{ background: "var(--pv-surface)", border: "1px solid var(--pv-line)" }} />
+                    <div className="flex-1 rounded-sm" style={box} />
+                    <div className="flex-1 rounded-sm" style={box} />
                 </div>
             </div>
         </div>
     )
 }
-
 function ThemePreview({ id }: { id: (typeof THEME_OPTIONS)[number]["id"] }) {
     if (id === "system") {
         return (
@@ -227,22 +234,25 @@ export default function ProfilePage() {
                         </div>
 
                         <p className="mb-3 text-sm font-medium">Accent color</p>
-                        <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Accent color">
+                        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Accent color">
                             {ACCENT_OPTIONS.map((a) => {
                                 const active = mounted && activeAccent === a.id
                                 return (
                                     <button
                                         key={a.id}
+                                        data-swatch={a.id}
                                         type="button"
                                         role="radio"
                                         aria-checked={active}
                                         onClick={() => setAccent(a.id)}
                                         className={cn(
                                             "flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline-2 outline-theme-accent",
-                                            active ? "border-foreground/40 bg-muted font-medium" : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+                                            active
+                                                ? "border-(--swatch) bg-[color-mix(in_srgb,var(--swatch)_10%,transparent)] font-medium text-foreground ring-1 ring-(--swatch)"
+                                                : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground"
                                         )}
                                     >
-                                        <span data-swatch={a.id} className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white">
+                                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-(--swatch) text-white">
                                             {active && <Check size={12} className={a.id === "neutral" ? "text-background" : ""} />}
                                         </span>
                                         {a.label}
@@ -251,7 +261,7 @@ export default function ProfilePage() {
                             })}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/50 p-3">
+                        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
                             <span className="text-xs text-faint">Preview · {accentLabel}</span>
                             <span className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-sm">
                                 <span className="h-4 w-0.5 rounded-full bg-theme-accent" />

@@ -349,19 +349,22 @@ html[data-accent] {
     animation: none;
     mix-blend-mode: normal;
 }
-/* Swatch dots for accent pickers (no inline hex in components). */
-[data-swatch="neutral"] { background: var(--foreground); }
-[data-swatch="ocean"]   { background: #3877B8; }
-[data-swatch="forest"]  { background: #3A7455; }
-[data-swatch="teal"]    { background: #2A8383; }
-[data-swatch="wine"]    { background: #913644; }
-[data-swatch="pink"]    { background: #B8607F; }
-[data-swatch="violet"]  { background: #6E5EBA; }
-
+/* Accent swatches in Settings: sets --swatch (light shades; dark overrides below). */
+[data-swatch="neutral"] { --swatch: #1F1F22; }
+[data-swatch="ocean"]   { --swatch: #3877B8; }
+[data-swatch="forest"]  { --swatch: #3A7455; }
+[data-swatch="teal"]    { --swatch: #2A8383; }
+[data-swatch="wine"]    { --swatch: #913644; }
+[data-swatch="pink"]    { --swatch: #B8607F; }
+[data-swatch="violet"]  { --swatch: #6E5EBA; }
+html.dark [data-swatch="neutral"] { --swatch: #EDEDEF; }
+html.dark [data-swatch="ocean"]   { --swatch: #5B9BDB; }
+html.dark [data-swatch="forest"]  { --swatch: #54A07A; }
+html.dark [data-swatch="teal"]    { --swatch: #44AFAF; }
+html.dark [data-swatch="wine"]    { --swatch: #C25A69; }
+html.dark [data-swatch="pink"]    { --swatch: #DB86A6; }
+html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
 @keyframes aura-drift-a { 0%,100% { transform: translate3d(-8%, -6%, 0) scale(1); } 50% { transform: translate3d(10%, 8%, 0) scale(1.12); } }
 @keyframes aura-drift-b { 0%,100% { transform: translate3d(8%, 4%, 0) scale(1.05); } 50% { transform: translate3d(-10%, -8%, 0) scale(0.95); } }
 @keyframes aura-drift-c { 0%,100% { transform: translate3d(0, 8%, 0) scale(0.95); } 50% { transform: translate3d(6%, -10%, 0) scale(1.1); } }
 
-/* Theme preview cards in Settings (fixed colors, independent of current theme). */
-[data-preview="light"] { --pv-bg: #E7E5E0; --pv-surface: #F4F3EF; --pv-line: #D9D6CF; --pv-ink: #1F1F22; }
-[data-preview="dark"]  { --pv-bg: #111113; --pv-surface: #1B1B1E; --pv-line: #2A2A2E; --pv-ink: #EDEDEF; }
