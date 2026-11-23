@@ -121,9 +121,9 @@ export default function ContentAdminPage() {
                     <p className="text-sm text-muted-foreground">Choose which items are visible to guests. Everything else stays members-only.</p>
                 </motion.div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Left: Published List */}
-                    <div className="lg:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    {/* Left: published list */}
+                    <div className="space-y-4 lg:col-span-2">
                         <SegmentedControl
                             aria-label="Content type"
                             value={activeTab}
@@ -131,6 +131,7 @@ export default function ContentAdminPage() {
                                 setActiveTab(key as ContentType);
                                 setPage(1);
                                 setPreviewItem(null);
+                                setNotFound(false);
                             }}
                             items={[
                                 { key: "video", label: "Videos" },
@@ -139,9 +140,9 @@ export default function ContentAdminPage() {
                             ]}
                         />
 
-                        <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl overflow-x-auto shadow-sm p-6">
-                            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                <h3 className="text-lg font-semibold text-foreground">Public {activeTab}s <span className="font-normal text-muted-foreground">({total})</span></h3>
+                        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                            <div className="flex flex-col gap-3 border-b border-divider px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                                <h2 className="text-base font-semibold text-foreground">Public {activeTab}s <span className="font-normal text-muted-foreground">({total})</span></h2>
                                 <Input
                                     isClearable
                                     aria-label="Filter by title"
@@ -152,56 +153,51 @@ export default function ContentAdminPage() {
                                     onClear={() => setTitleFilter("")}
                                     variant="bordered"
                                     className="sm:max-w-64"
-                                    classNames={{ inputWrapper: "bg-muted border-border h-10 rounded-xl focus-within:border-theme-accent!" }}
+                                    classNames={{ inputWrapper: "bg-muted border-border h-10 rounded-lg focus-within:border-theme-accent!" }}
                                 />
                             </div>
 
                             {isLoading ? (
-                                <div className="space-y-3 p-2">
-                                    {[1, 2, 3].map(i => <div key={i} className="h-20 bg-muted rounded-2xl animate-pulse" />)}
+                                <div className="divide-y divide-divider">
+                                    {[1, 2, 3].map((i) => <div key={i} className="h-[72px] animate-pulse bg-muted/50" />)}
                                 </div>
                             ) : items.length > 0 ? (
-                                <div className="space-y-2">
+                                <ul className="divide-y divide-divider">
                                     {items.map((item) => (
-                                        <div key={item.id} className="flex items-center gap-4 p-4 rounded-2xl hover:bg-muted transition-colors border border-transparent hover:border-border group">
-                                            <div className="relative w-20 h-12 rounded-xl overflow-hidden bg-black/40 shrink-0 border border-border group-hover:border-border transition-all shadow-lg">
-                                                {activeTab === 'quote' ? (
-                                                    <div className="flex items-center justify-center h-full text-[11px] text-muted-foreground font-semibold">Quote</div>
+                                        <li key={item.id} className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-muted/50">
+                                            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                                                {activeTab === "quote" ? (
+                                                    <div className="flex h-full items-center justify-center text-[11px] font-medium text-muted-foreground">Quote</div>
                                                 ) : (
-                                                    <Image
-                                                        src={(item as VideoListItem | PictureListItem).thumbnailUrl}
-                                                        alt=""
-                                                        fill
-                                                        className="object-cover"
-                                                    />
+                                                    <Image src={(item as VideoListItem | PictureListItem).thumbnailUrl} alt="" fill className="object-cover" />
                                                 )}
                                             </div>
-                                            <div className="grow min-w-0">
-                                                <p className="truncate font-medium text-foreground">{titleOf(item)}</p>
-                                                <p className="text-xs text-muted-foreground">by {item.uploadedBy?.username} · {item.publishedAt ? formatDate(item.publishedAt) : 'N/A'}</p>
+                                            <div className="min-w-0 grow">
+                                                <p className="truncate text-sm font-medium text-foreground">{titleOf(item)}</p>
+                                                <p className="text-xs text-muted-foreground">by {item.uploadedBy?.username} · {item.publishedAt ? formatDate(item.publishedAt) : "N/A"}</p>
                                             </div>
                                             <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>
                                             <Button
                                                 size="sm"
                                                 color="danger"
                                                 variant="flat"
-                                                className="rounded-xl font-medium"
+                                                className="rounded-lg font-medium"
                                                 startContent={<EyeOff size={14} />}
                                                 onPress={() => handleToggle(item.id, true)}
                                             >
                                                 Unpublish
                                             </Button>
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
+                                </ul>
                             ) : (
-                                <div className="py-20 text-center">
+                                <div className="py-16 text-center">
                                     <p className="text-sm text-muted-foreground">{titleFilter ? "No items on this page match your filter." : "Nothing is public yet."}</p>
                                 </div>
                             )}
 
                             {total > 20 && (
-                                <div className="flex justify-center mt-8">
+                                <div className="flex justify-center border-t border-divider p-4">
                                     <Pagination
                                         total={Math.ceil(total / 20)}
                                         page={page}
@@ -212,7 +208,7 @@ export default function ContentAdminPage() {
                                             cursor: "bg-accent-soft rounded-xl shadow-none",
                                             item: "rounded-xl font-medium data-[active=true]:text-theme-accent",
                                             prev: "rounded-xl",
-                                            next: "rounded-xl"
+                                            next: "rounded-xl",
                                         }}
                                     />
                                 </div>
@@ -220,29 +216,38 @@ export default function ContentAdminPage() {
                         </div>
                     </div>
 
-                    {/* Right: Publish by ID */}
-                    <div className="space-y-6">
-                        <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl overflow-x-auto shadow-sm p-6">
-                            <h3 className="text-lg font-semibold text-foreground mb-6">Publish by ID</h3>
-                            <div className="flex flex-col gap-6">
-                                <Input
-                                    label="Item ID"
-                                    placeholder="Paste ID here..."
-                                    variant="bordered"
-                                    value={searchId}
-                                    onValueChange={setSearchId}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                                    classNames={{
-                                        inputWrapper: "bg-muted h-12 rounded-xl border border-border hover:border-foreground/30 focus-within:border-theme-accent!",
-                                        label: "text-muted-foreground",
-                                        input: "font-mono"
-                                    }}
-                                    endContent={
-                                        <Button isIconOnly size="sm" variant="light" aria-label="Find item" className="hover:bg-muted rounded-xl transition-all" onPress={handleSearch} isLoading={isSearching}>
-                                            <Search size={18} className="text-muted-foreground" />
-                                        </Button>
-                                    }
-                                />
+                    {/* Right: publish by ID */}
+                    <div className="lg:pt-[52px]">
+                        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                            <div className="border-b border-divider px-5 py-4">
+                                <h2 className="text-base font-semibold text-foreground">Publish by ID</h2>
+                                <p className="text-xs text-muted-foreground">Find a {activeTab} by its ID and change its visibility.</p>
+                            </div>
+                            <div className="space-y-4 p-5">
+                                <form
+                                    className="flex"
+                                    onSubmit={(e) => { e.preventDefault(); handleSearch(); }}
+                                >
+                                    <div className="relative min-w-0 flex-1">
+                                        <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+                                        <input
+                                            aria-label="Item ID"
+                                            placeholder="Paste an ID"
+                                            value={searchId}
+                                            onChange={(e) => setSearchId(e.target.value)}
+                                            className="h-11 w-full rounded-l-lg border border-r-0 border-border bg-muted pl-9 pr-3 font-mono text-sm text-foreground placeholder:font-sans placeholder:text-faint focus:border-theme-accent focus:outline-none"
+                                        />
+                                    </div>
+                                    <Button type="submit" isLoading={isSearching} isDisabled={!searchId.trim()} className="h-11 rounded-l-none rounded-r-lg bg-primary px-5 font-medium text-primary-foreground">
+                                        Find
+                                    </Button>
+                                </form>
+
+                                {!previewItem && !notFound && (
+                                    <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                                        The result shows up here. Copy an ID from the address bar of an item page.
+                                    </p>
+                                )}
 
                                 {notFound && (
                                     <p role="alert" className="rounded-xl border border-border bg-muted p-4 text-center text-sm text-muted-foreground">
@@ -251,47 +256,41 @@ export default function ContentAdminPage() {
                                 )}
 
                                 {previewItem && (
-                                    <motion.div
-                                        initial={{ opacity: 0, scale: 0.95 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        className="p-4 rounded-2xl bg-muted border border-border"
-                                    >
-                                        <p className="mb-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">Preview {previewItem.isPublic && <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>}</p>
-                                        <div className="relative aspect-video rounded-2xl overflow-hidden mb-4 bg-black/40 border border-border">
-                                            {(activeTab === 'video' || activeTab === 'picture') && (
-                                                <Image
-                                                    src={(previewItem as Video | Picture).thumbnailUrl}
-                                                    alt=""
-                                                    fill
-                                                    className="object-cover"
-                                                />
+                                    <div className="overflow-hidden rounded-xl border border-border">
+                                        <div className="relative aspect-video bg-muted">
+                                            {(activeTab === "video" || activeTab === "picture") && (
+                                                <Image src={(previewItem as Video | Picture).thumbnailUrl} alt="" fill className="object-cover" />
                                             )}
-                                            {activeTab === 'quote' && (
-                                                <div className="p-4 text-xs italic h-full flex items-center justify-center text-center text-muted-foreground">
+                                            {activeTab === "quote" && (
+                                                <div className="flex h-full items-center justify-center p-4 text-center text-xs italic text-muted-foreground">
                                                     &quot;{"messages" in previewItem ? renderQuotePreview(previewItem) : ""}&quot;
                                                 </div>
                                             )}
                                         </div>
-                                        <p className="truncate text-base font-semibold text-foreground">{"title" in previewItem ? previewItem.title : "Quote"}</p>
-                                        <p className="mb-6 text-xs text-muted-foreground">Uploaded by {previewItem.uploadedBy?.username}</p>
-
-                                        <Button
-                                            fullWidth
-                                            color={previewItem.isPublic ? "danger" : "primary"}
-                                            className={`h-12 rounded-xl font-medium ${previewItem.isPublic ? 'bg-danger/10 text-danger hover:bg-danger/20' : 'bg-primary text-primary-foreground'}`}
-                                            startContent={previewItem.isPublic ? <EyeOff size={18} /> : <Eye size={18} />}
-                                            onPress={() => handleToggle(previewItem.id, previewItem.isPublic)}
-                                            isLoading={isPublishing}
-                                        >
-                                            {previewItem.isPublic ? "Unpublish" : "Publish"}
-                                        </Button>
-                                    </motion.div>
+                                        <div className="space-y-3 p-4">
+                                            <div>
+                                                <p className="flex items-center gap-2 truncate text-sm font-semibold text-foreground">
+                                                    <span className="truncate">{"title" in previewItem ? previewItem.title : "Quote"}</span>
+                                                    {previewItem.isPublic && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">Uploaded by {previewItem.uploadedBy?.username}</p>
+                                            </div>
+                                            <Button
+                                                fullWidth
+                                                className={`h-11 rounded-lg font-medium ${previewItem.isPublic ? "bg-danger/10 text-danger hover:bg-danger/20" : "bg-primary text-primary-foreground"}`}
+                                                startContent={previewItem.isPublic ? <EyeOff size={18} /> : <Eye size={18} />}
+                                                onPress={() => handleToggle(previewItem.id, previewItem.isPublic)}
+                                                isLoading={isPublishing}
+                                            >
+                                                {previewItem.isPublic ? "Unpublish" : "Publish"}
+                                            </Button>
+                                        </div>
+                                    </div>
                                 )}
                             </div>
                         </div>
                     </div>
                 </div>
-
                 {/* Unpublish Confirmation Modal */}
                 <Modal
                     isOpen={isUnpublishOpen}
