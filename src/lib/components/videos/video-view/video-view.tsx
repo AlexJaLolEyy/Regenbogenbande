@@ -70,6 +70,7 @@ export default function VideoView({ video, initialComments = [] }: { video: Vide
                             type="video"
                             id={video.id}
                             ownerId={video.uploadedBy.id}
+                            title={video.title}
                             onRate={() => setIsRatingModalOpen(true)}
                         />
                     </TitleRow>

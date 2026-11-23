@@ -3,14 +3,15 @@
 import { cn } from "@/src/lib/utils";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { formatDate, relativeDate } from "@/src/lib/utils/format";
-import { addToast, AvatarGroup, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip } from "@heroui/react";
-import { ArrowLeft, Eye, MoreVertical, Pencil, Share2, Star } from "lucide-react";
+import { addToast, AvatarGroup, Button, useDisclosure, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip } from "@heroui/react";
+import { ArrowLeft, Eye, MoreVertical, Pencil, Share2, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { CategoryBadge } from "../ui/category-badge";
 import type { Category, User } from "../../types/types";
-import { DeleteButton } from "../ui/delete-button";
+import { ConfirmDeleteModal } from "../ui/confirm-delete-modal";
+import { useDeleteContent } from "../ui/delete-button";
 import { PageShell } from "../ui/page-shell";
 
 const BACK_LABELS: Record<string, string> = {
@@ -100,12 +101,14 @@ export const ActionBar = ({
     type,
     id,
     ownerId,
+    title,
     onRate,
     className,
 }: {
     type: "video" | "picture" | "quote";
     id: string;
     ownerId: string;
+    title: string;
     onRate: () => void;
     className?: string;
 }) => {
@@ -115,6 +118,8 @@ export const ActionBar = ({
     };
     const plural = `${type}s`;
     const label = type.charAt(0).toUpperCase() + type.slice(1);
+    const deleteModal = useDisclosure();
+    const { allowed: canRemove, isDeleting, remove } = useDeleteContent({ id, type, ownerId, redirectUrl: `/${plural}` });
 
     return (
         <div className={cn("flex shrink-0 items-center gap-1 rounded-xl border border-border bg-card/70 p-1", className)}>
@@ -142,21 +147,35 @@ export const ActionBar = ({
                         <MoreVertical size={16} />
                     </Button>
                 </DropdownTrigger>
-                <DropdownMenu aria-label="Actions" className="p-2">
-                    <DropdownItem key="edit" href={`/${plural}/${id}/edit`} as={Link} startContent={<Pencil size={14} />}>
-                        Edit {label}
-                    </DropdownItem>
-                    <DropdownItem
-                        key="delete"
-                        className="text-danger"
-                        color="danger"
-                        variant="flat"
-                        onClick={(e: React.MouseEvent) => e.stopPropagation()}
-                    >
-                        <DeleteButton id={id} type={type} ownerId={ownerId} redirectUrl={`/${plural}`} />
-                    </DropdownItem>
+                <DropdownMenu
+                    aria-label="Actions"
+                    className="p-2"
+                    onAction={(key) => {
+                        if (key === "delete") deleteModal.onOpen();
+                    }}
+                >
+                    {[
+                        <DropdownItem key="edit" href={`/${plural}/${id}/edit`} as={Link} startContent={<Pencil size={14} />}>
+                            Edit {label}
+                        </DropdownItem>,
+                        ...(canRemove
+                            ? [
+                                <DropdownItem key="delete" color="danger" className="text-danger" startContent={<Trash2 size={14} />}>
+                                    Delete {label}
+                                </DropdownItem>,
+                            ]
+                            : []),
+                    ]}
                 </DropdownMenu>
             </Dropdown>
+            <ConfirmDeleteModal
+                isOpen={deleteModal.isOpen}
+                onOpenChange={deleteModal.onOpenChange}
+                title={`Delete ${type}?`}
+                description={`Delete "${title}"? This removes it for everyone and cannot be undone.`}
+                onConfirm={remove}
+                isLoading={isDeleting}
+            />
         </div>
     );
 };

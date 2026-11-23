@@ -81,6 +81,7 @@ export default function PictureView({ picture, initialComments = [] }: { picture
                             type="picture"
                             id={picture.id}
                             ownerId={picture.uploadedBy.id}
+                            title={picture.title}
                             onRate={() => setIsRatingModalOpen(true)}
                         />
                     </TitleRow>

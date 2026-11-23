@@ -2,55 +2,42 @@
 
 import { deletePicture, deleteQuote, deleteVideo } from '@/src/lib/actions/delete-actions';
 import { useSession } from '@/src/lib/auth-client';
-import {
-    addToast,
-    Button,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    useDisclosure
-} from "@heroui/react";
+import { addToast, useDisclosure } from "@heroui/react";
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { canDelete, getEffectiveRole } from '../../auth-utils-shared';
 import { queryKeys } from '../../queries/query-keys';
+import { ConfirmDeleteModal } from './confirm-delete-modal';
 
-interface DeleteButtonProps {
+type ContentType = 'video' | 'picture' | 'quote';
+
+interface DeleteContentOptions {
     id: string;
-    type: 'video' | 'picture' | 'quote';
+    type: ContentType;
     ownerId: string;
     redirectUrl: string;
 }
 
-export function DeleteButton({ id, type, ownerId, redirectUrl }: DeleteButtonProps) {
+/** Delete action, query invalidation and redirect for one content item. */
+export function useDeleteContent({ id, type, ownerId, redirectUrl }: DeleteContentOptions) {
     const { data: session } = useSession();
     const router = useRouter();
-    const { isOpen, onOpen, onOpenChange } = useDisclosure();
+    const queryClient = useQueryClient();
     const [isDeleting, setIsDeleting] = useState(false);
     const [mounted, setMounted] = useState(false);
-    const role = getEffectiveRole(session);
-    const queryClient = useQueryClient();
 
     useEffect(() => {
+        // Avoids an SSR/client mismatch: the session is only known on the client.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMounted(true);
     }, []);
 
     // Same rule as the server (owner/admin anything, members only their own)
-    const allowed = canDelete(role, session?.user?.id === ownerId);
+    const allowed = mounted && canDelete(getEffectiveRole(session), session?.user?.id === ownerId);
 
-    if (!mounted) {
-        return null;
-    }
-
-    if (!allowed) {
-        return null;
-    }
-
-    const handleDelete = async () => {
+    const remove = useCallback(async () => {
         setIsDeleting(true);
         try {
             if (type === 'video') {
@@ -65,7 +52,6 @@ export function DeleteButton({ id, type, ownerId, redirectUrl }: DeleteButtonPro
                 await deleteQuote(id);
                 queryClient.invalidateQueries({ queryKey: queryKeys.quotes.all });
             }
-
             router.push(redirectUrl);
             router.refresh();
         } catch (error) {
@@ -74,41 +60,41 @@ export function DeleteButton({ id, type, ownerId, redirectUrl }: DeleteButtonPro
         } finally {
             setIsDeleting(false);
         }
-    };
+    }, [id, queryClient, redirectUrl, router, type]);
+
+    return { allowed, isDeleting, remove };
+}
+
+interface DeleteButtonProps extends DeleteContentOptions {
+    title?: string;
+}
+
+/** Thin icon-button wrapper around the shared hook and modal. */
+export function DeleteButton({ title, ...options }: DeleteButtonProps) {
+    const { isOpen, onOpen, onOpenChange } = useDisclosure();
+    const { allowed, isDeleting, remove } = useDeleteContent(options);
+
+    if (!allowed) return null;
 
     return (
         <>
             <button
                 onClick={onOpen}
                 disabled={isDeleting}
-                className="p-2 text-danger hover:bg-danger/10 rounded-full transition-colors disabled:opacity-50"
-                title="Delete Item"
+                className="rounded-lg p-2 text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+                title={`Delete ${options.type}`}
+                aria-label={`Delete ${options.type}`}
             >
-                <Trash2 size={20} />
+                <Trash2 size={16} />
             </button>
-
-            <Modal isOpen={isOpen} onOpenChange={onOpenChange}>
-                <ModalContent>
-                    {(onClose) => (
-                        <>
-                            <ModalHeader className="flex flex-col gap-1">Confirm Deletion</ModalHeader>
-                            <ModalBody>
-                                <p>
-                                    Are you sure you want to delete this {type}? This action cannot be undone and will remove all associated files.
-                                </p>
-                            </ModalBody>
-                            <ModalFooter>
-                                <Button color="default" variant="light" onPress={onClose}>
-                                    Cancel
-                                </Button>
-                                <Button color="danger" onPress={handleDelete} isLoading={isDeleting}>
-                                    Delete
-                                </Button>
-                            </ModalFooter>
-                        </>
-                    )}
-                </ModalContent>
-            </Modal>
+            <ConfirmDeleteModal
+                isOpen={isOpen}
+                onOpenChange={onOpenChange}
+                title={`Delete ${options.type}?`}
+                description={`Delete "${title ?? `this ${options.type}`}"? This removes it for everyone and cannot be undone.`}
+                onConfirm={remove}
+                isLoading={isDeleting}
+            />
         </>
     );
 }

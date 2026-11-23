@@ -92,6 +92,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                             type="quote"
                             id={quote.id}
                             ownerId={quote.uploadedBy.id}
+                            title={`Quote by ${quote.uploadedBy.username}`}
                             onRate={() => setIsRatingModalOpen(true)}
                         />
                     </TitleRow>
