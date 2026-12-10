@@ -13,21 +13,15 @@ interface PageShellProps {
 export const PageShell = ({ children, variant = "default", className }: PageShellProps) => {
     if (variant === "scroll") {
         return (
-            <div className={cn("relative min-h-[calc(100vh-3rem)] w-full bg-background text-foreground", className)}>
+            <div className={cn("relative w-full bg-background text-foreground p-4 md:p-6", className)}>
                 {children}
             </div>
         );
     }
 
     return (
-        <div className={cn(
-            "h-screen w-full relative flex flex-col overflow-hidden",
-            "bg-background text-foreground",
-            className
-        )}>
-            <div className="relative z-10 flex-1 w-full h-full">
-                {children}
-            </div>
+        <div className={cn("flex h-full min-h-0 flex-col gap-4 p-4 md:p-6 bg-background text-foreground", className)}>
+            {children}
         </div>
     );
 };

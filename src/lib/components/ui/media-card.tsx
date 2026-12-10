@@ -183,7 +183,7 @@ export const ListPanel = ({
     scrollResetKey,
     children,
 }: {
-    title: string;
+    title?: string;
     subtitle?: string;
     headerRight?: React.ReactNode;
     footer?: React.ReactNode;
@@ -199,17 +199,21 @@ export const ListPanel = ({
     return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-sm">
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 scrollbar-hide md:p-6">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pl-1">
-                <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{title}</h1>
-                    {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+            {(title || subtitle || headerRight) && (
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pl-1">
+                    {(title || subtitle) && (
+                        <div>
+                            {title && <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>}
+                            {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+                        </div>
+                    )}
+                    {headerRight}
                 </div>
-                {headerRight}
-            </div>
+            )}
             {children}
         </div>
         {footer && (
-            <div className="z-10 flex shrink-0 justify-center border-t border-divider bg-surface/90 p-4 backdrop-blur-md">
+            <div className="z-10 flex shrink-0 justify-center border-t border-divider py-2">
                 {footer}
             </div>
         )}
