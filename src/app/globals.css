@@ -90,6 +90,7 @@ body {
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-shell: var(--shell);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -165,11 +166,12 @@ body {
 :root {
   --radius: 0.75rem;
 
-  --background: #E7E5E0;
+  --shell: #DEDBD4;
+  --background: #EAE8E3;
   --surface: #EEECE8;
-  --card: #F4F3EF;
-  --elevated: #F9F8F6;
-  --popover: #F9F8F6;
+  --card: #F2F0EC;
+  --elevated: #F6F5F2;
+  --popover: #F6F5F2;
 
   --foreground: #1F1F22;
   --card-foreground: #1F1F22;
@@ -177,16 +179,16 @@ body {
   --muted-foreground: #66635C;
   --faint: #8C887F;
 
-  --border: #D9D6CF;
-  --divider: #E2DFD9;
-  --input: #D9D6CF;
+  --border: #D7D3CB;
+  --divider: #E0DDD6;
+  --input: #D7D3CB;
 
   --primary: #1F1F22;
   --primary-foreground: #EEECE8;
-  --secondary: #E2DFD9;
+  --secondary: #E3E0DA;
   --secondary-foreground: #1F1F22;
-  --muted: #E2DFD9;
-  --accent: #E2DFD9;
+  --muted: #E3E0DA;
+  --accent: #E3E0DA;
   --accent-foreground: #1F1F22;
 
   --success: #3F7D5B;
@@ -221,6 +223,7 @@ body {
 }
 
 .dark {
+  --shell: #0B0B0D;
   --background: #111113;
   --surface: #161618;
   --card: #1B1B1E;
