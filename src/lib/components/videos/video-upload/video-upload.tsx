@@ -34,6 +34,7 @@ import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { createFile } from 'mp4box';
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -41,9 +42,13 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
 import { PageShell } from "../../ui/page-shell";
 import type { EditorSegment, VideoClip, VideoEditorResult, VideoJobSpec } from "./video-editor/types";
-import { VideoEditor } from "./video-editor/video-editor";
 import { ImportProgress } from "./import-progress";
 import { SegmentPreviewPlayer } from "./video-editor/segment-preview-player";
+
+const VideoEditor = dynamic(
+  () => import("./video-editor/video-editor").then((m) => ({ default: m.VideoEditor })),
+  { ssr: false, loading: () => <div className="min-h-[240px] animate-pulse rounded-xl bg-muted" /> }
+);
 import { postFormWithProgress } from "@/src/lib/utils/upload-xhr";
 
 export default function VideoUpload() {

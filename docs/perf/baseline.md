@@ -26,7 +26,7 @@ Compile time ~7.7s; TypeScript check ~6.7s; static generation 26 pages ~1.5s.
 
 ## Bundle / Lighthouse
 
-Full **Turbopack analyze**, **unlighthouse**, and **network report** are recorded in Phase 3 tooling setup. Re-run those commands against this commit’s parent on `feature/design-elevation` if byte-level before/after comparison is needed.
+Phase 3 added [`bundle.md`](bundle.md), [`lighthouse.md`](lighthouse.md), [`network.md`](network.md), and [`renders.md`](renders.md). Re-run `bun run analyze:output`, `bun run audit:pages`, and `bun run perf:network` after meaningful perf changes.
 
 ## Notes
 

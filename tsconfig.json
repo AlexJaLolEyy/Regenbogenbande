@@ -39,6 +39,7 @@
   "exclude": [
     "node_modules",
     "components/**",
-    "src/app/test/**"
+    "src/app/test/**",
+    "scripts/**"
   ]
 }

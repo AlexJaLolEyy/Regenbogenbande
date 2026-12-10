@@ -29,6 +29,7 @@ import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';
 import { AnimatePresence, motion } from "motion/react";
+import dynamic from "next/dynamic";
 import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,7 +38,10 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import type { Category, PictureUploadForm, User } from "../../../types/types";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
 import { PageShell } from "../../ui/page-shell";
-import { ImageCropper } from "./image-cropper";
+const ImageCropper = dynamic(
+  () => import("./image-cropper").then((m) => ({ default: m.ImageCropper })),
+  { ssr: false, loading: () => <div className="min-h-[320px] animate-pulse rounded-xl bg-muted" /> }
+);
 
 export default function PictureUpload() {
   const { data: session, isPending: isSessionPending } = useSession();
