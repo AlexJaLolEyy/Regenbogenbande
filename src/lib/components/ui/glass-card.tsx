@@ -19,7 +19,7 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
             <div
                 ref={ref}
                 className={cn(
-                    "rounded-2xl border border-border text-card-foreground backdrop-blur-md shadow-sm transition-all duration-200",
+                    "rounded-2xl border border-border text-card-foreground backdrop-blur-md shadow-sm transition-[background-color,border-color,box-shadow] duration-200",
                     variant === "elevated" ? "bg-elevated/90" : "bg-card/70",
                     variant === "interactive" && "cursor-pointer",
                     (hoverEffect || variant === "interactive") &&

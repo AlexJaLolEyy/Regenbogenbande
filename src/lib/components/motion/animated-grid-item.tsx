@@ -8,14 +8,16 @@ interface AnimatedGridItemProps {
     children: ReactNode;
     delay?: number;
     className?: string;
+    /** When false, skip entrance motion (keeps the same wrapper to avoid remount flicker). */
+    fromHidden?: boolean;
 }
 
-export function AnimatedGridItem({ children, delay = 0, className }: AnimatedGridItemProps) {
+export function AnimatedGridItem({ children, delay = 0, className, fromHidden = true }: AnimatedGridItemProps) {
     return (
         <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={fromHidden ? { opacity: 0, scale: 0.9 } : false}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay }}
+            transition={{ delay: fromHidden ? delay : 0 }}
             className={className}
         >
             {children}
@@ -23,14 +25,14 @@ export function AnimatedGridItem({ children, delay = 0, className }: AnimatedGri
     );
 }
 
-export function AnimatedMasonryItem({ children, delay = 0, className }: AnimatedGridItemProps) {
+export function AnimatedMasonryItem({ children, delay = 0, className, fromHidden = true }: AnimatedGridItemProps) {
     return (
         <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={fromHidden ? { opacity: 0, y: 15 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{
                 duration: DURATION.slow,
-                delay,
+                delay: fromHidden ? delay : 0,
                 ease: EASE,
             }}
             className={className}

@@ -160,7 +160,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
               {...field}
               aria-label="Title"
               placeholder={props.titlePlaceholder}
-              className="h-12 w-full border-0 border-b border-transparent bg-transparent text-2xl font-semibold tracking-tight text-foreground outline-none transition-colors duration-150 placeholder:text-faint focus:border-border"
+              className="h-12 w-full border-0 border-b border-transparent bg-transparent text-2xl font-semibold tracking-tight text-foreground outline-none transition-colors duration-150 placeholder:text-faint focus:border-border focus-visible:outline-2 focus-visible:outline-theme-accent focus-visible:outline-offset-2"
             />
             {errors.title && <p className="mt-1 text-xs text-danger">Title is required</p>}
           </div>

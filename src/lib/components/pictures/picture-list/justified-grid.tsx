@@ -41,14 +41,11 @@ export function buildJustifiedRows(
   let bucket: PictureListItem[] = [];
   let sumRatios = 0;
 
-  const flush = (forceHeight?: number) => {
+  const flush = () => {
     if (bucket.length === 0) return;
     const gaps = gap * (bucket.length - 1);
     const avail = containerWidth - gaps;
-    let rowHeight =
-      forceHeight ??
-      Math.min(MAX_ROW_HEIGHT, Math.max(TARGET_ROW_HEIGHT * 0.85, avail / sumRatios));
-    rowHeight = Math.min(MAX_ROW_HEIGHT, rowHeight);
+    const rowHeight = Math.min(MAX_ROW_HEIGHT, avail / sumRatios);
     const items = bucket.map((picture) => {
       const r = ratioFor(picture);
       return { picture, width: r * rowHeight };
@@ -69,7 +66,7 @@ export function buildJustifiedRows(
       flush();
     }
   }
-  flush(TARGET_ROW_HEIGHT);
+  flush();
 
   return rows;
 }
@@ -112,7 +109,7 @@ export function JustifiedGrid({ pictures }: { pictures: PictureListItem[] }) {
             <div key={picture.id} className="relative">
               {!picture.width && !picture.height && !ratioOverrides[picture.id] && (
                 <RatioProbe
-                  src={picture.imageUrl || picture.thumbnailUrl}
+                  src={picture.thumbnailUrl || picture.imageUrl}
                   onSize={(nw, nh) => registerRatio(picture.id, nw, nh)}
                 />
               )}

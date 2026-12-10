@@ -17,13 +17,17 @@ export function ListStaggerItem({
   className?: string;
   children: ReactNode;
 }) {
-  if (!enabled) return <>{children}</>;
+  const delay = enabled ? staggerDelay(index) : 0;
   if (masonry) {
     return (
-      <AnimatedMasonryItem delay={staggerDelay(index)} className={className}>
+      <AnimatedMasonryItem delay={delay} fromHidden={enabled} className={className}>
         {children}
       </AnimatedMasonryItem>
     );
   }
-  return <AnimatedGridItem delay={staggerDelay(index)} className={className}>{children}</AnimatedGridItem>;
+  return (
+    <AnimatedGridItem delay={delay} fromHidden={enabled} className={className}>
+      {children}
+    </AnimatedGridItem>
+  );
 }

@@ -178,7 +178,7 @@ export async function POST(req: Request) {
     const thumbnailFileName = `${baseName}-${uniqueId}-thumb.webp`;
     const thumbnailKey = `thumbnails/${thumbnailFileName}`;
 
-    const { width: storedWidth, height: storedHeight } = await sharp(finalBuffer).metadata();
+    const { width: storedWidth, height: storedHeight } = await sharp(finalBuffer).rotate().metadata();
 
     // Upload main image using storage adapter
     const imageUrl = await uploadFile(finalBuffer, imageKey, finalContentType);

@@ -53,6 +53,7 @@ export async function getPublicHeroThumbnails(): Promise<string[]> {
   cacheLife("minutes")
   cacheTag("videos")
   cacheTag("pictures")
+  cacheTag("analytics")
   const [videos, pictures] = await Promise.all([
     prisma.video.findMany({
       where: { isPublic: true, thumbnailUrl: { not: "" } },

@@ -32,7 +32,7 @@ async function main() {
       console.warn(`skip ${row.id}: could not load ${row.imageUrl}`);
       continue;
     }
-    const meta = await sharp(buf).metadata();
+    const meta = await sharp(buf).rotate().metadata();
     if (!meta.width || !meta.height) continue;
     await prisma.picture.update({
       where: { id: row.id },

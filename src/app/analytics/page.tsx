@@ -6,7 +6,6 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { ChartNoAxesColumn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AnalyticsTabPanels } from "./analytics-tab-panels";
 import { GroupSections } from "./group-sections";
 import { MeSections } from "./me-sections";
 import { SectionSkeleton } from "./parts";
@@ -68,37 +67,33 @@ export default async function AnalyticsPage({
                 View charts only count views recorded since detailed view tracking was introduced; lifetime view totals include older views.
             </p>
 
-            <AnalyticsTabPanels
-                tab={tab}
-                me={
-                    <Suspense
-                        key={`me-${rangeKey}`}
-                        fallback={
-                            <div className="grid gap-6">
-                                <SectionSkeleton height="h-28" />
-                                <SectionSkeleton />
-                                <SectionSkeleton />
-                            </div>
-                        }
-                    >
-                        <MeSections userId={session.user.id} range={range} />
-                    </Suspense>
-                }
-                group={
-                    <Suspense
-                        key={`group-${rangeKey}`}
-                        fallback={
-                            <div className="grid gap-6">
-                                <SectionSkeleton height="h-28" />
-                                <SectionSkeleton />
-                                <SectionSkeleton />
-                            </div>
-                        }
-                    >
-                        <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
-                    </Suspense>
-                }
-            />
+            {tab === "me" ? (
+                <Suspense
+                    key={`me-${rangeKey}`}
+                    fallback={
+                        <div className="grid gap-6">
+                            <SectionSkeleton height="h-28" />
+                            <SectionSkeleton />
+                            <SectionSkeleton />
+                        </div>
+                    }
+                >
+                    <MeSections userId={session.user.id} range={range} />
+                </Suspense>
+            ) : (
+                <Suspense
+                    key={`group-${rangeKey}`}
+                    fallback={
+                        <div className="grid gap-6">
+                            <SectionSkeleton height="h-28" />
+                            <SectionSkeleton />
+                            <SectionSkeleton />
+                        </div>
+                    }
+                >
+                    <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
+                </Suspense>
+            )}
         </PageShell>
     );
 }

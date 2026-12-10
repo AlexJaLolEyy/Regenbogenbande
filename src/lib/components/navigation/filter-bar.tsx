@@ -230,7 +230,7 @@ export const FilterBar = ({
                         type="text"
                         placeholder="Search..."
                         aria-label="Search"
-                        className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none"
+                        className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-theme-accent"
                         value={localSearch}
                         onChange={(e) => setLocalSearch(e.target.value)}
                         onFocus={() => setSearchFocused(true)}

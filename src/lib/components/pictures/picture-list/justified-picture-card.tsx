@@ -18,7 +18,7 @@ export function JustifiedPictureCard({
   width: number;
   height: number;
 }) {
-  const src = picture.imageUrl || picture.thumbnailUrl || "/bg-1.jpg";
+  const src = picture.thumbnailUrl || picture.imageUrl || "/bg-1.jpg";
   const pixelW = Math.ceil(width);
 
   return (
