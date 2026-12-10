@@ -261,7 +261,7 @@ export function MainSidebar() {
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-40 hidden border-r border-sidebar-border bg-sidebar backdrop-blur-md md:block",
-          "transition-[width] duration-300 ease-out",
+          "transition-[width] duration-200 ease-out",
           collapsed ? "w-[72px]" : "w-64"
         )}
       >

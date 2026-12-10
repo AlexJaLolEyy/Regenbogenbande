@@ -20,7 +20,7 @@ export function VideoCompactCard({ id, title, thumbnailUrl, createdAt, subline }
                     alt=""
                     fill
                     sizes="(min-width:768px) 25vw, 50vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                 />
             </div>
             <p className="mt-2 truncate text-sm font-medium" title={title}>{title}</p>

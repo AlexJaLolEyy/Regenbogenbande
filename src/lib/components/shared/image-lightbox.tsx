@@ -1,7 +1,8 @@
 "use client";
 import { Download, X } from "lucide-react";
 
-import React from 'react';
+import { DURATION } from "@/src/lib/motion";
+import React from "react";
 import { Modal, ModalContent, Button } from "@/src/lib/heroui";
 import NextImage from 'next/image';
 
@@ -47,7 +48,7 @@ export const ImageLightbox = ({ imageUrl, title, isOpen, onOpenChange }: ImageLi
             y: 0,
             opacity: 1,
             transition: {
-              duration: 0.3,
+              duration: DURATION.slow,
               ease: "easeOut",
             },
           },
@@ -98,7 +99,7 @@ export const ImageLightbox = ({ imageUrl, title, isOpen, onOpenChange }: ImageLi
             <div className="w-full h-full flex items-center justify-center relative">
               <NextImage 
                 src={imageUrl} 
-                className="max-w-full max-h-full object-contain shadow-2xl animate-in zoom-in-95 duration-300"
+                className="max-w-full max-h-full object-contain shadow-2xl animate-in zoom-in-95 duration-150"
                 alt={title}
                 fill
                 priority

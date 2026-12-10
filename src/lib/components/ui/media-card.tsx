@@ -103,10 +103,10 @@ export const ParticipantStack = ({ participants, max = 3, tone = "overlay" }: { 
 };
 
 /** Thumbnail image classes: zooms inside its overflow-hidden parent on card hover. */
-export const THUMB_ZOOM = "transition-transform duration-500 ease-out group-hover:scale-[1.04]";
+export const THUMB_ZOOM = "transition-transform duration-200 ease-out group-hover:scale-[1.04]";
 
 /** Overlay that shows on hover, and always on touch devices. */
-export const HOVER_REVEAL = "opacity-0 transition duration-300 group-hover:opacity-100 [@media(hover:none)]:opacity-100";
+export const HOVER_REVEAL = "opacity-0 transition duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100";
 
 /**
  * Footer shared by video/picture/quote cards.

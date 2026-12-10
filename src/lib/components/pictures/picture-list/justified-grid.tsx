@@ -79,7 +79,7 @@ export function JustifiedGrid({ pictures }: { pictures: PictureListItem[] }) {
                                 alt={picture.title || "Picture"}
                                 fill
                                 sizes={`${Math.ceil(w)}px`}
-                                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                                 onLoad={(e) => {
                                     const img = e.currentTarget;
                                     if (!img.naturalWidth || !img.naturalHeight) return;

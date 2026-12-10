@@ -1,5 +1,6 @@
 "use client";
 
+import { DURATION, EASE } from "@/src/lib/motion";
 import { motion } from "motion/react";
 import { ReactNode } from "react";
 
@@ -28,9 +29,9 @@ export function AnimatedMasonryItem({ children, delay = 0, className }: Animated
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-                duration: 0.5,
+                duration: DURATION.slow,
                 delay,
-                ease: [0.23, 1, 0.32, 1]
+                ease: EASE,
             }}
             className={className}
         >

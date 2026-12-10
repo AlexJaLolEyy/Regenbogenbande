@@ -66,7 +66,7 @@ export function AppShellChrome({ children }: { children: React.ReactNode }) {
       <MainSidebar />
       <div
         style={{ "--sidebar-w": collapsed ? "72px" : "16rem" } as React.CSSProperties}
-        className={cn("min-h-screen transition-[padding] duration-300 ease-out md:pl-(--sidebar-w)")}
+        className={cn("min-h-screen transition-[padding] duration-200 ease-out md:pl-(--sidebar-w)")}
       >
         <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md">
           <button

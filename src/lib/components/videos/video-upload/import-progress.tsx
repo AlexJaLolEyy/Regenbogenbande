@@ -24,7 +24,7 @@ export function ImportProgress({ step }: { step: number }) {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={circumference * (1 - Math.max(fraction, 0.08))}
-            className={`stroke-theme-accent transition-[stroke-dashoffset] duration-500 ${done ? "" : "animate-pulse"}`}
+            className={`stroke-theme-accent transition-[stroke-dashoffset] duration-200 ${done ? "" : "animate-pulse"}`}
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center text-xs font-medium text-foreground">

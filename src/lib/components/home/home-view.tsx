@@ -8,12 +8,12 @@ import { VideoCompactCard } from "@/src/lib/components/videos/video-compact-card
 import { AnimatedGridItem } from "@/src/lib/components/motion/animated-grid-item";
 import { DURATION, EASE, staggerDelay } from "@/src/lib/motion";
 import type { HomeClip, HomeStats } from "@/src/lib/home/stats";
-import { animate, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Bomb, Crown, Diamond, Flame, Frown, Heart, HeartCrack, Mic, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import NextImage from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 const KEYWORDS = [
     { text: "Wieso hat der ne lilane RPG?", icon: Bomb },
     { text: "dAs IsT RaGeBaIt", icon: Flame },
@@ -84,27 +84,19 @@ export interface HomeViewProps {
     isGuest: boolean;
 }
 
-function CountUp({ value }: { value: number }) {
+function StatValue({ value }: { value: number }) {
     const reduce = useReducedMotion();
-    const ref = useRef<HTMLSpanElement>(null);
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
-        if (reduce) {
-            el.textContent = fmt(value);
-            return;
-        }
-        const controls = animate(0, value, {
-            duration: 1.2,
-            ease: "easeOut",
-            onUpdate: (n) => {
-                el.textContent = fmt(n);
-            },
-        });
-        return () => controls.stop();
-    }, [value, reduce]);
-    return <span ref={ref}>{value.toLocaleString("en-US")}</span>;
+    const formatted = value.toLocaleString("en-US");
+    return (
+        <motion.span
+            key={formatted}
+            initial={{ opacity: reduce ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduce ? 0 : 0.15, ease: EASE }}
+        >
+            {formatted}
+        </motion.span>
+    );
 }
 
 function StatsRow({ stats }: { stats: HomeStats }) {
@@ -119,7 +111,7 @@ function StatsRow({ stats }: { stats: HomeStats }) {
             {items.map((s) => (
                 <div key={s.label} className="px-4 text-center">
                     <dd className="text-3xl font-semibold tracking-tight tabular-nums">
-                        <CountUp value={s.value} />
+                        <StatValue value={s.value} />
                     </dd>
                     <dt className="mt-1 text-xs text-muted-foreground">{s.label}</dt>
                 </div>

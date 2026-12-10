@@ -87,7 +87,7 @@ export function GlassDropZone({
                 className="hidden"
             />
 
-            <div className="w-16 h-16 rounded-full flex items-center justify-center border border-border bg-card text-muted-foreground transition-transform duration-300 group-hover:scale-105">
+            <div className="w-16 h-16 rounded-full flex items-center justify-center border border-border bg-card text-muted-foreground transition-transform duration-200 group-hover:scale-105">
                 <Icon size={24} />
             </div>
 

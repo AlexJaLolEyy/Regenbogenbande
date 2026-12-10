@@ -274,7 +274,7 @@ export default function PictureUpload() {
             animate={{ x: 0, opacity: 1 }}
             className="w-full xl:w-[55%] flex flex-col gap-6"
           >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-8 shadow-sm relative overflow-hidden group transition-all duration-300 flex flex-col">
+            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-8 shadow-sm relative overflow-hidden group transition-all duration-200 flex flex-col">
 
               <div className="relative flex-1 bg-muted/50 rounded-2xl overflow-hidden border border-border group/preview flex flex-col min-h-125">
                 <AnimatePresence mode="wait">
@@ -364,7 +364,7 @@ export default function PictureUpload() {
             animate={{ x: 0, opacity: 1 }}
             className="w-full xl:w-[45%] flex"
           >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-300 flex flex-col">
+            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-200 flex flex-col">
 
               <form
                 onSubmit={(e) => e.preventDefault()}
