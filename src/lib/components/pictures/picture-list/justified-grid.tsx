@@ -1,99 +1,140 @@
 "use client";
 
-import { cn } from "@/src/lib/utils";
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
 import type { PictureListItem } from "@/src/lib/types/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { JustifiedPictureCard } from "./justified-picture-card";
 
 const GAP = 12;
-const TARGET_ROW_HEIGHT = 220;
+const TARGET_ROW_HEIGHT = 240;
+const MAX_ROW_HEIGHT = 300;
+const MIN_RATIO = 0.66;
+const MAX_RATIO = 1.9;
 
-interface Row {
-    items: { picture: PictureListItem; width: number }[];
-    height: number;
+export function clampRatio(width: number, height: number): number {
+  const raw = width / height;
+  return Math.min(MAX_RATIO, Math.max(MIN_RATIO, raw));
 }
 
-/** Pure row computation: fill each row to the container width, keep ratios (no crop). */
-export function computeJustifiedRows(ratios: number[], width: number, target = TARGET_ROW_HEIGHT, gap = GAP): { indices: number[]; widths: number[]; height: number }[] {
-    const rows: { indices: number[]; widths: number[]; height: number }[] = [];
-    let cur: number[] = [];
-    let sum = 0;
-    const flush = (full: boolean) => {
-        if (!cur.length) return;
-        const avail = width - gap * (cur.length - 1);
-        const h = full || sum * target > avail * 0.7 ? Math.min(avail / sum, target * 1.6) : target;
-        rows.push({ indices: cur, widths: cur.map((i) => ratios[i] * h), height: h });
-        cur = [];
-        sum = 0;
-    };
-    ratios.forEach((r, i) => {
-        cur.push(i);
-        sum += r;
-        const avail = width - gap * (cur.length - 1);
-        if (sum * target >= avail) flush(true);
+export function maxItemsPerRow(containerWidth: number): number {
+  if (containerWidth >= 1280) return 5;
+  if (containerWidth >= 1024) return 4;
+  if (containerWidth >= 640) return 3;
+  return 2;
+}
+
+interface LayoutRow {
+  height: number;
+  items: { picture: PictureListItem; width: number }[];
+}
+
+/** Layout rows with capped height and max items per row. */
+export function buildJustifiedRows(
+  pictures: PictureListItem[],
+  containerWidth: number,
+  ratioFor: (p: PictureListItem) => number,
+  gap = GAP
+): LayoutRow[] {
+  if (!containerWidth || pictures.length === 0) return [];
+
+  const maxPerRow = maxItemsPerRow(containerWidth);
+  const rows: LayoutRow[] = [];
+  let bucket: PictureListItem[] = [];
+  let sumRatios = 0;
+
+  const flush = (forceHeight?: number) => {
+    if (bucket.length === 0) return;
+    const gaps = gap * (bucket.length - 1);
+    const avail = containerWidth - gaps;
+    let rowHeight =
+      forceHeight ??
+      Math.min(MAX_ROW_HEIGHT, Math.max(TARGET_ROW_HEIGHT * 0.85, avail / sumRatios));
+    rowHeight = Math.min(MAX_ROW_HEIGHT, rowHeight);
+    const items = bucket.map((picture) => {
+      const r = ratioFor(picture);
+      return { picture, width: r * rowHeight };
     });
-    flush(false);
-    return rows;
+    rows.push({ height: rowHeight, items });
+    bucket = [];
+    sumRatios = 0;
+  };
+
+  for (const picture of pictures) {
+    const r = ratioFor(picture);
+    bucket.push(picture);
+    sumRatios += r;
+    const gaps = gap * (bucket.length - 1);
+    const avail = containerWidth - gaps;
+    const filled = sumRatios * TARGET_ROW_HEIGHT >= avail;
+    if (bucket.length >= maxPerRow || filled) {
+      flush();
+    }
+  }
+  flush(TARGET_ROW_HEIGHT);
+
+  return rows;
 }
 
-/** Justified picture grid (A/B candidate): rows of equal height, original aspect ratios. */
 export function JustifiedGrid({ pictures }: { pictures: PictureListItem[] }) {
-    const ref = useRef<HTMLDivElement>(null);
-    const [width, setWidth] = useState(0);
-    const [ratios, setRatios] = useState<Record<string, number>>({});
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [ratioOverrides, setRatioOverrides] = useState<Record<string, number>>({});
 
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const ro = new ResizeObserver(([e]) => setWidth(Math.floor(e.contentRect.width)));
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-    const rows: Row[] = useMemo(() => {
-        if (!width) return [];
-        const list = pictures.map((p) => ratios[p.id] ?? 4 / 3);
-        return computeJustifiedRows(list, width).map((r) => ({
-            height: r.height,
-            items: r.indices.map((i, k) => ({ picture: pictures[i], width: r.widths[k] })),
-        }));
-    }, [pictures, ratios, width]);
+  const ratioFor = (picture: PictureListItem) => {
+    if (picture.width && picture.height) return clampRatio(picture.width, picture.height);
+    if (ratioOverrides[picture.id]) return ratioOverrides[picture.id];
+    return 4 / 3;
+  };
 
-    return (
-        <div ref={ref} className="flex w-full flex-col" style={{ gap: GAP }}>
-            {rows.map((row, ri) => (
-                <div key={ri} className="flex" style={{ gap: GAP, height: row.height }}>
-                    {row.items.map(({ picture, width: w }) => (
-                        <Link
-                            key={picture.id}
-                            href={`/pictures/${picture.id}`}
-                            title={picture.title}
-                            className={cn(
-                                "group relative block shrink-0 overflow-hidden rounded-xl border border-border bg-muted focus-visible:outline-2 outline-theme-accent"
-                            )}
-                            style={{ width: w, height: row.height }}
-                        >
-                            <Image
-                                src={picture.thumbnailUrl || "/bg-1.jpg"}
-                                alt={picture.title || "Picture"}
-                                fill
-                                sizes={`${Math.ceil(w)}px`}
-                                className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
-                                onLoad={(e) => {
-                                    const img = e.currentTarget;
-                                    if (!img.naturalWidth || !img.naturalHeight) return;
-                                    const r = img.naturalWidth / img.naturalHeight;
-                                    setRatios((prev) => (prev[picture.id] === r ? prev : { ...prev, [picture.id]: r }));
-                                }}
-                            />
-                            <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-                                {picture.title || "Untitled"}
-                            </span>
-                        </Link>
-                    ))}
-                </div>
-            ))}
+  const rows = useMemo(
+    () => buildJustifiedRows(pictures, width, ratioFor),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ratioOverrides drives ratioFor
+    [pictures, width, ratioOverrides]
+  );
+
+  const registerRatio = (id: string, w: number, h: number) => {
+    const r = clampRatio(w, h);
+    setRatioOverrides((prev) => (prev[id] === r ? prev : { ...prev, [id]: r }));
+  };
+
+  return (
+    <div ref={ref} className="flex w-full flex-col" style={{ gap: GAP }}>
+      {rows.map((row, ri) => (
+        <div key={ri} className="flex" style={{ gap: GAP }}>
+          {row.items.map(({ picture, width: w }) => (
+            <div key={picture.id} className="relative">
+              {!picture.width && !picture.height && !ratioOverrides[picture.id] && (
+                <RatioProbe
+                  src={picture.imageUrl || picture.thumbnailUrl}
+                  onSize={(nw, nh) => registerRatio(picture.id, nw, nh)}
+                />
+              )}
+              <JustifiedPictureCard picture={picture} width={w} height={row.height} />
+            </div>
+          ))}
         </div>
-    );
+      ))}
+    </div>
+  );
+}
+
+function RatioProbe({ src, onSize }: { src: string; onSize: (w: number, h: number) => void }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      className="pointer-events-none absolute h-0 w-0 opacity-0"
+      onLoad={(e) => {
+        const img = e.currentTarget;
+        if (img.naturalWidth && img.naturalHeight) onSize(img.naturalWidth, img.naturalHeight);
+      }}
+    />
+  );
 }
