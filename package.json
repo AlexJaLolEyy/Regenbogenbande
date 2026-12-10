@@ -56,6 +56,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "@typescript/typescript6": "6.0.2",
     "autoprefixer": "^10.5.2",
+    "babel-plugin-react-compiler": "^1.0.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.1",
     "postcss": "^8.5.16",

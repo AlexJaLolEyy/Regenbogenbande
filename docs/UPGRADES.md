@@ -21,7 +21,9 @@
 | `@heroui/react` v3 | 3.2.9 | Requires compound-component migration (~32 files); stay on 2.8.7 until incremental migration commits |
 | `better-auth` 1.7.x | latest | 1.7.30 failed build with `zod` / Turbopack; remain on 1.6.23 |
 | `tailwindcss` 4.3.5+ | latest 4.3 | Re-test HeroUI `@plugin './hero'` after HeroUI v3 CSS migration |
-| React Compiler, `cacheComponents`, `typedRoutes` | Phase 2 | See `docs/RENDERING.md` (to be added) |
+| React Compiler | enabled in `next.config.ts` | |
+| `cacheComponents` | skipped for now | Build fails: `usePathname` in `AppShell` blocks prerender; needs Suspense split first |
+| `typedRoutes` | skipped for now | ~15 dynamic `Link`/`redirect` sites need `Route` typing |
 
 ## Editor note (TypeScript 7)
 
