@@ -12,6 +12,8 @@
 | `lucide-react` | 1.24.x | 1.89.0 | |
 | `chart.js` | 4.5.x | 4.6.x | |
 | `vitest` | 5.1.0 | 5.1.2 | |
+| `better-auth` | 1.6.23 | 1.7.30 | Requires explicit `zod@^4` (Better Auth 1.7 + Turbopack) |
+| `zod` | (transitive) | 4.6.7 | Direct dep for Better Auth peer resolution |
 | `tailwindcss` / `@tailwindcss/postcss` | 4.3.2 | 4.3.2 | Held at 4.3.2; 4.3.5 broke `@plugin` loading for HeroUI `hero.ts` |
 
 ## Pending (this branch)
@@ -19,7 +21,6 @@
 | Item | Target | Reason deferred |
 | --- | --- | --- |
 | `@heroui/react` v3 | 3.2.9 | Requires compound-component migration (~32 files); stay on 2.8.7 until incremental migration commits |
-| `better-auth` 1.7.x | latest | 1.7.30 failed build with `zod` / Turbopack; remain on 1.6.23 |
 | `tailwindcss` 4.3.5+ | latest 4.3 | Re-test HeroUI `@plugin './hero'` after HeroUI v3 CSS migration |
 | React Compiler | enabled in `next.config.ts` | |
 | `cacheComponents` | skipped for now | Build fails: `usePathname` in `AppShell` blocks prerender; needs Suspense split first |

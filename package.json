@@ -22,7 +22,7 @@
     "@tailwindcss/postcss": "4.3.2",
     "@tanstack/react-query": "^5.101.2",
     "@vidstack/react": "^1.15.7",
-    "better-auth": "1.6.23",
+    "better-auth": "1.7.30",
     "chart.js": "^4.6.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -45,7 +45,8 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.81.0",
     "sharp": "^0.35.3",
-    "tailwind-merge": "^3.6.0"
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.20",
