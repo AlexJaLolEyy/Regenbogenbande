@@ -18,10 +18,9 @@ function r2Patterns() {
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  // TODO(phase 2): enable after dynamic hrefs use Route/typed helpers
-  typedRoutes: false,
-  // TODO(phase 2): re-enable after AppShell pathname is under Suspense / use cache on stats
-  cacheComponents: false,
+  typedRoutes: true,
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     proxyClientMaxBodySize: "500mb",
   },

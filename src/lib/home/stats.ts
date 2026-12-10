@@ -1,5 +1,5 @@
 import { prisma } from "@/src/lib/prisma"
-import { unstable_cache } from "next/cache"
+import { cacheLife, cacheTag } from "next/cache"
 
 export interface HomeStats {
   media: number
@@ -39,26 +39,29 @@ async function computeHomeStats(scope: "public" | "all"): Promise<HomeStats> {
   }
 }
 
-/** Cached home counters (10 min, tag "analytics"). Guests must use the "public" scope. */
-export const getHomeStats = (scope: "public" | "all"): Promise<HomeStats> =>
-  unstable_cache(() => computeHomeStats(scope), ["home-stats", scope], { tags: ["analytics"], revalidate: 600 })()
+export async function getHomeStats(scope: "public" | "all"): Promise<HomeStats> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("analytics")
+  cacheTag("home-stats")
+  return computeHomeStats(scope)
+}
 
-/** Latest public clips, public for everyone (members included). Cached. */
-export const getLatestPublicClips = unstable_cache(
-  async (): Promise<HomeClip[]> => {
-    const rows = await prisma.video.findMany({
-      where: { isPublic: true },
-      take: 4,
-      orderBy: { createdAt: "desc" },
-      select: { id: true, title: true, thumbnailUrl: true, createdAt: true },
-    })
-    return rows.map((r) => ({
-      id: r.id,
-      title: r.title || "",
-      thumbnailUrl: r.thumbnailUrl || "",
-      createdAt: r.createdAt.toISOString(),
-    }))
-  },
-  ["home-latest-clips"],
-  { tags: ["analytics", "videos"], revalidate: 600 }
-)
+export async function getLatestPublicClips(): Promise<HomeClip[]> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("analytics")
+  cacheTag("videos")
+  const rows = await prisma.video.findMany({
+    where: { isPublic: true },
+    take: 4,
+    orderBy: { createdAt: "desc" },
+    select: { id: true, title: true, thumbnailUrl: true, createdAt: true },
+  })
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title || "",
+    thumbnailUrl: r.thumbnailUrl || "",
+    createdAt: r.createdAt.toISOString(),
+  }))
+}

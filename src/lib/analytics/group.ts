@@ -1,6 +1,6 @@
 import { Prisma } from "@/src/generated/prisma"
 import { prisma } from "@/src/lib/prisma"
-import { unstable_cache } from "next/cache"
+import { cacheLife, cacheTag } from "next/cache"
 import { bucketSql, fillSeries, parseRangeKey, resolveRange, type RangeKey, type SeriesPoint } from "./range"
 
 export interface PersonStat {
@@ -268,13 +268,10 @@ async function computeGroupAnalytics(rangeKey: RangeKey, includeAdmin: boolean):
   }
 }
 
-const cachedGroupAnalytics = unstable_cache(
-  async (rangeKey: string, includeAdmin: boolean) => computeGroupAnalytics(parseRangeKey(rangeKey), includeAdmin),
-  ["analytics-group"],
-  { tags: ["analytics"], revalidate: 300 }
-)
-
 /** Group-wide analytics, cached for 5 minutes (tag: "analytics"). */
-export function getGroupAnalytics(rangeKey: RangeKey, includeAdmin: boolean): Promise<GroupAnalytics> {
-  return cachedGroupAnalytics(rangeKey, includeAdmin)
+export async function getGroupAnalytics(rangeKey: RangeKey, includeAdmin: boolean): Promise<GroupAnalytics> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("analytics")
+  return computeGroupAnalytics(parseRangeKey(rangeKey), includeAdmin)
 }
