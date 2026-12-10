@@ -175,20 +175,22 @@ export async function POST(req: Request) {
 
     const fileName = `${baseName}-${uniqueId}${extension}`;
     const imageKey = `pictures/${fileName}`;
-    const thumbnailFileName = `${baseName}-${uniqueId}-thumb.jpg`;
+    const thumbnailFileName = `${baseName}-${uniqueId}-thumb.webp`;
     const thumbnailKey = `thumbnails/${thumbnailFileName}`;
+
+    const { width: storedWidth, height: storedHeight } = await sharp(finalBuffer).metadata();
 
     // Upload main image using storage adapter
     const imageUrl = await uploadFile(finalBuffer, imageKey, finalContentType);
 
-    // Generate thumbnail (400px width for list views)
+    // List/grid thumbnail (800px wide webp)
     let thumbnailUrl = '';
     try {
       const thumbnailBuffer = await sharp(finalBuffer)
-        .resize(400, null, { fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: 80 })
+        .resize(800, null, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 80 })
         .toBuffer();
-      thumbnailUrl = await uploadFile(thumbnailBuffer, thumbnailKey, 'image/jpeg');
+      thumbnailUrl = await uploadFile(thumbnailBuffer, thumbnailKey, 'image/webp');
       console.log('[Picture Upload] Thumbnail generated successfully');
     } catch (thumbError) {
       console.warn('[Picture Upload] Thumbnail generation failed:', thumbError);
@@ -202,6 +204,8 @@ export async function POST(req: Request) {
       message: 'Image uploaded successfully!',
       path: imageUrl,
       thumbnailPath: thumbnailUrl,
+      width: storedWidth ?? null,
+      height: storedHeight ?? null,
       originalSize: optimizationStats.originalSize,
       finalSize: optimizationStats.finalSize,
       sizeReduction: optimizationStats.sizeReduction,

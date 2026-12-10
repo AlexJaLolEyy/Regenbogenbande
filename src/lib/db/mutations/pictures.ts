@@ -20,6 +20,8 @@ export async function addPicture(picture: Picture): Promise<Picture> {
                     description: picture.description || null,
                     imageUrl: picture.imageUrl,
                     thumbnailUrl: picture.thumbnailUrl,
+                    width: picture.width ?? null,
+                    height: picture.height ?? null,
                     // Always the signed-in user, never a client-supplied ID
                     uploadedById: session.user.id,
                     categoryId: picture.category.id,

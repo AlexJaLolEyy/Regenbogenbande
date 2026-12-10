@@ -66,6 +66,8 @@ export interface Picture {
   isPublic: boolean;
   publishedAt: Date | null;
   averageRating?: number;
+  width?: number | null;
+  height?: number | null;
 }
 
 export interface QuoteMessage {
@@ -112,6 +114,9 @@ export interface PictureListItem {
   id: string;
   title: string;
   thumbnailUrl: string;
+  imageUrl: string;
+  width?: number | null;
+  height?: number | null;
   createdAt: Date;
   uploadedAt: Date;
   category: Category;

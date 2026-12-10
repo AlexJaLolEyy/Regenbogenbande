@@ -207,7 +207,12 @@ export default function PictureUpload() {
       setUploadStatus({ stage: 'saving', message: 'Saving metadata...', progress: 80 });
 
       const { img: _img, ...metadata } = data;
-      const pictureData = { ...metadata, id: "" };
+      const pictureData = {
+        ...metadata,
+        id: "",
+        width: typeof uploadResult.width === "number" ? uploadResult.width : null,
+        height: typeof uploadResult.height === "number" ? uploadResult.height : null,
+      };
 
       await createPicture(pictureData, imagePath, thumbnailPath);
 

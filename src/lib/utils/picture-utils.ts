@@ -9,6 +9,8 @@ export type PictureActionInput = Omit<PictureUploadForm, 'img'> & {
     views?: number;
     isPublic?: boolean;
     publishedAt?: Date | null;
+    width?: number | null;
+    height?: number | null;
 };
 
 /**
@@ -58,6 +60,8 @@ export async function parsePictureActionToBackend(
         category: { id: input.categoryId, name: "", iconUrl: null },
         isPublic: input.isPublic ?? false,
         publishedAt: input.publishedAt || null,
+        width: input.width ?? null,
+        height: input.height ?? null,
     };
 
     return pictureData;

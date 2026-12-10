@@ -187,6 +187,8 @@ model Picture {
   description  String?
   imageUrl     String
   thumbnailUrl String
+  width        Int?
+  height       Int?
 
   uploadedById String
   uploadedBy   User   @relation("PictureUploader", fields: [uploadedById], references: [id])
