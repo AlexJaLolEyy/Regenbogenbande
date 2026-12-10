@@ -1,7 +1,8 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
-import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { LAYOUT } from "@/src/lib/motion";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
 import { createPicture } from "@/src/app/(content)/pictures/(detail)/upload/actions";
@@ -240,18 +241,15 @@ export default function PictureUpload() {
   ];
 
   return (
-    <PageShell variant="scroll">
+    <PageShell variant="default">
       <PageHeader icon={Images} title="Upload picture" subtitle="Add a new photo to the archive" />
-      <div className="w-full pb-8 pt-4">
 
-        {/* Image Crop Modal */}
         <Modal
           isOpen={isCropOpen}
           onOpenChange={setIsCropOpen}
-          size="3xl"
           backdrop="blur"
           classNames={{
-            base: "bg-elevated border border-border",
+            base: "bg-elevated border border-border max-w-[min(1000px,94vw)]",
             header: "border-b border-border",
             body: "p-4",
           }}
@@ -274,16 +272,9 @@ export default function PictureUpload() {
           </ModalContent>
         </Modal>
 
-        <div className="flex flex-col xl:flex-row gap-8 xl:items-stretch max-w-400 mx-auto">
-          {/* Left Box: Upload & Preview */}
-          <motion.div
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[55%] flex flex-col gap-6"
-          >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-8 shadow-sm relative overflow-hidden group transition-all duration-200 flex flex-col">
-
-              <div className="relative flex-1 bg-muted/50 rounded-2xl overflow-hidden border border-border group/preview flex flex-col min-h-125">
+        <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex min-h-0 flex-col gap-4">
+              <div className="relative h-[min(60dvh,640px)] w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {preview ? (
                     <motion.div
@@ -291,25 +282,52 @@ export default function PictureUpload() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="w-full h-full flex flex-col items-center justify-center relative p-4"
+                      transition={{ duration: 0.18 }}
+                      className="absolute inset-0"
                     >
-                      <div className="relative w-full h-full flex items-center justify-center">
-                        <NextImage
-                          src={previewUrl ?? ""}
-                          className="max-w-full max-h-125 object-contain shadow-2xl rounded-2xl border border-border"
-                          alt="Preview"
-                          width={800}
-                          height={800}
-                        />
-                        <button
-                          onClick={clearFileState}
-                          className="absolute top-4 right-4 w-10 h-10 bg-black/60 hover:bg-danger text-white rounded-full flex items-center justify-center transition z-50 backdrop-blur-md border border-border opacity-0 group-hover/preview:opacity-100"
-                        >
-                          <X size="1em" />
-                        </button>
-                      </div>
+                      <NextImage
+                        src={previewUrl ?? ""}
+                        fill
+                        sizes="(min-width: 1280px) 55vw, 100vw"
+                        className="scale-110 object-cover opacity-30 blur-2xl"
+                        alt=""
+                        aria-hidden
+                      />
+                      <NextImage
+                        src={previewUrl ?? ""}
+                        fill
+                        sizes="(min-width: 1280px) 55vw, 100vw"
+                        className="object-contain"
+                        alt="Preview"
+                      />
+                      <button
+                        type="button"
+                        onClick={clearFileState}
+                        className="absolute right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-black/60 text-white opacity-0 transition-opacity duration-150 group-hover/preview:opacity-100 hover:bg-danger"
+                      >
+                        <X size={16} />
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="dropzone" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <GlassDropZone
+                        onFileSelect={handleFileChange}
+                        accept="image/*"
+                        title="Upload Picture"
+                        subtitle="PNG, JPEG, WebP (Max 20MB)"
+                        icon={ImageIcon}
+                        className="h-full min-h-0 rounded-2xl border-none bg-muted/40"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-                      <MediaPillRow items={pillItems} className="mt-5">
+              <motion.div layout transition={LAYOUT} className="min-h-8">
+                <AnimatePresence mode="wait">
+                  {preview ? (
+                    <motion.div key="pills" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                      <MediaPillRow items={pillItems}>
                         <Button
                           size="sm"
                           variant="flat"
@@ -319,27 +337,17 @@ export default function PictureUpload() {
                         >
                           Adjust / Crop
                         </Button>
-                      </MediaPillRow>                    </motion.div>
+                      </MediaPillRow>
+                    </motion.div>
                   ) : (
-                    <motion.div
-                      key="dropzone"
-                      className="w-full h-full"
-                    >
-                      <GlassDropZone
-                        onFileSelect={handleFileChange}
-                        accept="image/*"
-                        title="Upload Picture"
-                        subtitle="PNG, JPEG, WebP (Max 20MB)"
-                        icon={ImageIcon}
-                        className="w-full h-full border-none bg-transparent hover:bg-muted transition-colors"
-                      />
+                    <motion.div key="ghost" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                      <MediaPillPlaceholderRow />
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
-            </div>
+              </motion.div>
 
-            <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl p-6 flex flex-col justify-center min-h-35">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0 border border-border text-muted-foreground">
                   <Info size="1em" />
@@ -363,43 +371,30 @@ export default function PictureUpload() {
                 </Checkbox>
               </div>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Box: Metadata Form */}
-          <motion.div
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[45%] flex"
-          >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-200 flex flex-col">
-
-              <form
-                onSubmit={(e) => e.preventDefault()}
-                className="flex flex-1 flex-col gap-8"
-              >
-                <UploadMetaFields
-                  control={control}
-                  errors={errors}
-                  session={session}
-                  isSessionPending={isSessionPending}
-                  categories={categories}
-                  participants={participants}
-                  titlePlaceholder="Name this picture"
-                  descriptionPlaceholder="Tell the story behind this image..."
-                  participantsPlaceholder="Who is in this picture?"
-                  dateVerb="Taken"
-                  dateSource="from EXIF"
-                  autoDate={creationDate}
-                />
-                {/* Progress & Actions */}
-                <div className="space-y-6">
-                  {uploadStatus.stage !== 'idle' && (
-                    <motion.div
-                      initial={{ scale: 0.9, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="space-y-3 p-5 bg-muted rounded-2xl border border-border"
-                    >
-                      <div className="flex justify-between items-center text-xs font-medium">
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+              <form onSubmit={(e) => e.preventDefault()} className="flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
+                  <UploadMetaFields
+                    control={control}
+                    errors={errors}
+                    session={session}
+                    isSessionPending={isSessionPending}
+                    categories={categories}
+                    participants={participants}
+                    titlePlaceholder="Name this picture"
+                    descriptionPlaceholder="Tell the story behind this image..."
+                    participantsPlaceholder="Who is in this picture?"
+                    dateVerb="Taken"
+                    dateSource="from EXIF"
+                    autoDate={creationDate}
+                  />
+                </div>
+                <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
+                  {uploadStatus.stage !== "idle" && (
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-2xl border border-border bg-muted p-4">
+                      <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">{uploadStatus.message}</span>
                         {uploadStatus.progress !== undefined && (
                           <span className="text-foreground">{uploadStatus.progress}%</span>
@@ -413,33 +408,28 @@ export default function PictureUpload() {
                       />
                     </motion.div>
                   )}
-
                   <div className="flex gap-4">
                     <Button
                       size="lg"
                       className={PRIMARY_CTA}
-                      startContent={<CircleArrowUp size="1em" />}
+                      startContent={<CircleArrowUp size={16} />}
                       onPress={() => handleSubmit(onSubmit)()}
-                      isLoading={uploadStatus.stage !== 'idle' && uploadStatus.stage !== 'done' && uploadStatus.stage !== 'error'}
+                      isLoading={
+                        uploadStatus.stage !== "idle" &&
+                        uploadStatus.stage !== "done" &&
+                        uploadStatus.stage !== "error"
+                      }
                     >
                       Publish Image
                     </Button>
-                    <Button
-                      as={Link}
-                      href="/pictures"
-                      variant="bordered"
-                      size="lg"
-                      className={SECONDARY_CTA}
-                    >
+                    <Button as={Link} href="/pictures" variant="bordered" size="lg" className={SECONDARY_CTA}>
                       Cancel
                     </Button>
                   </div>
                 </div>
               </form>
-            </div>
-          </motion.div>
+          </div>
         </div>
-      </div>
     </PageShell>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { EDITOR_VOLUME_STORAGE_KEY, readEditorVolume } from "./editor-player-bar";
 import type { EditorSegment } from "./types";
 
 interface UseSegmentPlayerOptions {
@@ -24,6 +25,8 @@ export function useSegmentPlayer(
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
   const [playheadTime, setPlayheadTime] = useState(0);
+  const [volume, setVolumeState] = useState(readEditorVolume);
+  const [muted, setMuted] = useState(false);
   const segmentIndexRef = useRef(0);
   const isTransitioningRef = useRef(false);
   /** True once the last segment has finished; guards against re-entering the end handler. */
@@ -108,6 +111,47 @@ export function useSegmentPlayer(
     }
   }, [isPlaying, pause, play]);
 
+  const setVolume = useCallback((next: number) => {
+    const clamped = Math.max(0, Math.min(1, next));
+    setVolumeState(clamped);
+    setMuted(clamped === 0);
+    localStorage.setItem(EDITOR_VOLUME_STORAGE_KEY, String(clamped));
+    const video = videoRef.current;
+    if (video) {
+      video.volume = clamped;
+      video.muted = clamped === 0;
+    }
+  }, [videoRef]);
+
+  const toggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      const video = videoRef.current;
+      if (video) video.muted = next;
+      return next;
+    });
+  }, [videoRef]);
+
+  const seekBy = useCallback(
+    (deltaSeconds: number) => {
+      const video = videoRef.current;
+      const segment = getSegment(segmentIndexRef.current);
+      if (!video || !segment) return;
+      const next = Math.max(segment.start, Math.min(video.currentTime + deltaSeconds, segment.end));
+      video.currentTime = next;
+      setPlayheadTime(next);
+      onPlayheadChange?.(segmentIndexRef.current, next);
+    },
+    [getSegment, onPlayheadChange, videoRef]
+  );
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.volume = volume;
+    video.muted = muted || volume === 0;
+  }, [muted, volume, videoRef]);
+
   const tick = useCallback(() => {
     if (isTransitioningRef.current || endedRef.current) return;
 
@@ -185,9 +229,14 @@ export function useSegmentPlayer(
     isPlaying,
     currentSegmentIndex,
     playheadTime,
+    volume,
+    muted,
     play,
     pause,
     togglePlay,
+    toggleMute,
+    setVolume,
+    seekBy,
     seekToSegment,
     setPlayheadTime,
   };

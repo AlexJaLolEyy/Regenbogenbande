@@ -1,7 +1,8 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
-import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { LAYOUT } from "@/src/lib/motion";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
 import { createVideo } from "@/src/app/(content)/videos/(detail)/upload/actions";
@@ -388,10 +389,11 @@ export default function VideoUpload() {
     });
   }
 
+  const hasStageMedia = Boolean(preview || videoMetadata.videoUrl);
+
   return (
-    <PageShell variant="scroll">
+    <PageShell variant="default">
       <PageHeader icon={Clapperboard} title="Upload clip" subtitle="Add a new video to the archive" />
-      <div className="w-full pb-8 pt-4">
 
         <Modal isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} backdrop="blur">
           <ModalContent className="glass-panel border border-border text-foreground bg-elevated">
@@ -415,20 +417,18 @@ export default function VideoUpload() {
         <Modal
           isOpen={isEditorOpen}
           onOpenChange={setIsEditorOpen}
-          size="5xl"
           backdrop="blur"
-          scrollBehavior="inside"
           classNames={{
-            base: "bg-elevated border border-border",
+            base: "bg-elevated border border-border max-w-[min(1280px,96vw)] max-h-[92dvh]",
             header: "border-b border-border",
-            body: "p-0",
+            body: "overflow-hidden p-4",
           }}
         >
-          <ModalContent>
+          <ModalContent className="max-h-[92dvh]">
             {() => (
               <>
                 <ModalHeader className="text-foreground">Edit Clip</ModalHeader>
-                <ModalBody>
+                <ModalBody className="overflow-hidden p-4">
                   {editorClips.length > 0 && (
                     <VideoEditor
                       initialClips={editorClips}
@@ -448,16 +448,9 @@ export default function VideoUpload() {
           </ModalContent>
         </Modal>
 
-        <div className="flex flex-col xl:flex-row gap-8 xl:items-stretch max-w-400 mx-auto">
-          {/* Left Box: Upload & Preview */}
-          <motion.div
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[55%] flex flex-col gap-6"
-          >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-8 shadow-sm relative overflow-hidden group transition-all duration-200 flex flex-col">
-
-              <div className="flex justify-center mb-8">
+        <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex min-h-0 flex-col gap-4">
+              <div className="flex justify-center">
                 <Tabs
                   aria-label="Upload Method"
                   radius="full"
@@ -482,30 +475,30 @@ export default function VideoUpload() {
                 </Tabs>
               </div>
 
-              <div className="relative flex-1 bg-muted/50 rounded-2xl overflow-hidden border border-border group/preview flex flex-col">
+              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {uploadMode === "file" ? (
                     <motion.div
-                      key="file-upload"
+                      key={preview ? "file-preview" : "file-drop"}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="w-full h-full"
+                      transition={{ duration: 0.18 }}
+                      className="absolute inset-0"
                     >
                       {preview ? (
-                        <div className="w-full h-full relative flex items-center justify-center">
+                        <div className="relative flex h-full w-full items-center justify-center">
                           {editSpec && editSpec.segments.length > 0 ? (
-                            <div className="h-full w-full min-h-80">
-                              <SegmentPreviewPlayer clips={editorClips} segments={editorSegments} />
-                            </div>
+                            <SegmentPreviewPlayer clips={editorClips} segments={editorSegments} />
                           ) : (
-                            <video src={previewUrl ?? undefined} controls className="max-w-full max-h-full object-contain" />
+                            <video src={previewUrl ?? undefined} controls className="max-h-full max-w-full object-contain" />
                           )}
                           <button
+                            type="button"
                             onClick={clearFileState}
-                            className="absolute top-4 right-4 w-10 h-10 bg-black/60 hover:bg-danger text-white rounded-full flex items-center justify-center transition-all z-50 backdrop-blur-md border border-border opacity-0 group-hover/preview:opacity-100"
+                            className="absolute right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-black/60 text-white opacity-0 transition-opacity duration-150 group-hover/preview:opacity-100 hover:bg-danger"
                           >
-                            <X size="1em" />
+                            <X size={16} />
                           </button>
                         </div>
                       ) : (
@@ -513,35 +506,41 @@ export default function VideoUpload() {
                           onFileSelect={handleFileChange}
                           title="Upload Video"
                           subtitle="MP4, WebM (Max 500MB)"
-                          className="w-full h-full border-none bg-transparent hover:bg-muted transition-colors"
+                          className="h-full min-h-0 rounded-2xl border-none bg-muted/40"
                         />
                       )}
                     </motion.div>
                   ) : (
                     <motion.div
-                      key="link-import"
+                      key={videoMetadata.videoUrl ? "link-preview" : "link-import"}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
-                      className="w-full h-full flex flex-col items-center justify-center p-8"
+                      transition={{ duration: 0.18 }}
+                      className="absolute inset-0 flex flex-col items-center justify-center p-6"
                     >
                       {videoMetadata.videoUrl ? (
-                        <div className="w-full h-full relative flex items-center justify-center">
-                          <video src={videoMetadata.videoUrl} poster={videoMetadata.thumbnailUrl} controls className="max-w-full max-h-full object-contain" />
+                        <div className="relative flex h-full w-full items-center justify-center">
+                          <video
+                            src={videoMetadata.videoUrl}
+                            poster={videoMetadata.thumbnailUrl}
+                            controls
+                            className="max-h-full max-w-full object-contain"
+                          />
                           <button
-                            onClick={() => setVideoMetadata(prev => ({ ...prev, videoUrl: undefined }))}
-                            className="absolute top-4 right-4 w-10 h-10 bg-black/60 hover:bg-danger text-white rounded-full flex items-center justify-center transition-all z-50 backdrop-blur-md border border-border"
+                            type="button"
+                            onClick={() => setVideoMetadata((prev) => ({ ...prev, videoUrl: undefined }))}
+                            className="absolute right-4 top-4 z-50 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-black/60 text-white hover:bg-danger"
                           >
-                            <X size="1em" />
+                            <X size={16} />
                           </button>
                         </div>
+                      ) : isScraping ? (
+                        <ImportProgress step={importStep} />
                       ) : (
-                        isScraping ? (
-                          <ImportProgress step={importStep} />
-                        ) : (
                         <div className="w-full max-w-sm space-y-6 text-center">
-                          <div className="w-20 h-20 rounded-2xl bg-muted flex items-center justify-center mx-auto mb-4 border border-border">
-                            <LinkIcon size="1em" className="text-3xl text-foreground" />
+                          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-muted">
+                            <LinkIcon size={28} className="text-foreground" />
                           </div>
                           <h3 className="text-xl font-bold text-foreground">Import from Medal.tv</h3>
                           <div className="flex flex-col gap-3">
@@ -557,46 +556,57 @@ export default function VideoUpload() {
                               size="lg"
                               onPress={handleImportLink}
                               isLoading={isScraping}
-                              className="h-12 font-bold bg-primary text-primary-foreground hover:opacity-90 text-sm"
+                              className="h-12 bg-primary text-sm font-bold text-primary-foreground hover:opacity-90"
                             >
                               Import Clip
                             </Button>
                           </div>
                         </div>
-                        )
                       )}
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
-              {/* Video Info Strip - Moved below preview */}
-              <AnimatePresence>
-                {(preview || videoMetadata.videoUrl) && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    className="mt-5"
-                  >
-                    <MediaPillRow items={pillItems}>
-                      {uploadMode === 'file' && preview && (
-                        <Button
-                          size="sm"
-                          variant="flat"
-                          className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
-                          startContent={<Scissors size={14} />}
-                          onPress={() => setIsEditorOpen(true)}
-                        >
-                          Edit / Trim
-                        </Button>
-                      )}
-                    </MediaPillRow>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+              <motion.div layout transition={LAYOUT} className="min-h-8">
+                <AnimatePresence mode="wait">
+                  {hasStageMedia ? (
+                    <motion.div
+                      key="pills"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <MediaPillRow items={pillItems}>
+                        {uploadMode === "file" && preview && (
+                          <Button
+                            size="sm"
+                            variant="flat"
+                            className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+                            startContent={<Scissors size={14} />}
+                            onPress={() => setIsEditorOpen(true)}
+                          >
+                            Edit / Trim
+                          </Button>
+                        )}
+                      </MediaPillRow>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="pill-placeholders"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                    >
+                      <MediaPillPlaceholderRow />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
 
-            <div className="bg-card/70 backdrop-blur-md border border-border rounded-2xl p-6 flex flex-col justify-center min-h-35">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0 border border-border text-muted-foreground">
                   <Info size="1em" />
@@ -624,43 +634,34 @@ export default function VideoUpload() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Box: Metadata Form */}
-          <motion.div
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[45%] flex"
-          >
-            <div className="flex-1 bg-card/70 backdrop-blur-md border border-border rounded-2xl p-5 md:p-5 md:p-8 lg:p-10 shadow-sm relative group transition-all duration-200 flex flex-col">
-
-              <form
-                onSubmit={(e) => e.preventDefault()}
-                className="flex flex-1 flex-col gap-8"
-              >
-                <UploadMetaFields
-                  control={control}
-                  errors={errors}
-                  session={session}
-                  isSessionPending={isSessionPending}
-                  categories={categories}
-                  participants={participants}
-                  titlePlaceholder="Name this clip"
-                  descriptionPlaceholder="Tell the story behind this clip..."
-                  participantsPlaceholder="Who is in this clip?"
-                  dateVerb="Recorded"
-                  dateSource={uploadMode === "link" ? "from Medal" : "from file"}
-                  autoDate={creationDate}
-                />
-                {/* Progress & Actions */}
-                <div className="space-y-6">
-                  {uploadStatus.stage !== 'idle' && (
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+              <form onSubmit={(e) => e.preventDefault()} className="flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
+                  <UploadMetaFields
+                    control={control}
+                    errors={errors}
+                    session={session}
+                    isSessionPending={isSessionPending}
+                    categories={categories}
+                    participants={participants}
+                    titlePlaceholder="Name this clip"
+                    descriptionPlaceholder="Tell the story behind this clip..."
+                    participantsPlaceholder="Who is in this clip?"
+                    dateVerb="Recorded"
+                    dateSource={uploadMode === "link" ? "from Medal" : "from file"}
+                    autoDate={creationDate}
+                  />
+                </div>
+                <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
+                  {uploadStatus.stage !== "idle" && (
                     <motion.div
-                      initial={{ scale: 0.9, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="space-y-3 p-5 bg-muted rounded-2xl border border-border"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="space-y-3 rounded-2xl border border-border bg-muted p-4"
                     >
-                      <div className="flex justify-between items-center text-xs font-medium">
+                      <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">{uploadStatus.message}</span>
                         {uploadStatus.progress !== undefined && (
                           <span className="text-foreground">{uploadStatus.progress}%</span>
@@ -674,33 +675,28 @@ export default function VideoUpload() {
                       />
                     </motion.div>
                   )}
-
                   <div className="flex gap-4">
                     <Button
                       size="lg"
                       className={PRIMARY_CTA}
-                      startContent={<Film size="1em" />}
+                      startContent={<Film size={16} />}
                       onPress={() => handleSubmit(onSubmit)()}
-                      isLoading={uploadStatus.stage !== 'idle' && uploadStatus.stage !== 'done' && uploadStatus.stage !== 'error'}
+                      isLoading={
+                        uploadStatus.stage !== "idle" &&
+                        uploadStatus.stage !== "done" &&
+                        uploadStatus.stage !== "error"
+                      }
                     >
                       Publish Clip
                     </Button>
-                    <Button
-                      as={Link}
-                      href="/videos"
-                      variant="bordered"
-                      size="lg"
-                      className={SECONDARY_CTA}
-                    >
+                    <Button as={Link} href="/videos" variant="bordered" size="lg" className={SECONDARY_CTA}>
                       Cancel
                     </Button>
                   </div>
                 </div>
               </form>
-            </div>
-          </motion.div>
+          </div>
         </div>
-      </div>
     </PageShell>
   );
 }

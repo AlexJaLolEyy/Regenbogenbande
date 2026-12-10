@@ -1,6 +1,4 @@
 "use client";
-import { Pause, Play } from "lucide-react";
-
 import { formatDuration } from "@/src/lib/utils/format";
 import { Button, Tab, Tabs } from "@/src/lib/heroui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -10,6 +8,7 @@ import { SegmentList } from "./segment-list";
 import { TrimBar } from "./trim-bar";
 import type { EditorSegment, VideoClip, VideoEditorResult } from "./types";
 import { MAX_CLIPS, MIN_SEGMENT_DURATION } from "./types";
+import { EditorPlayerBar, useEditorPlayerKeys } from "./editor-player-bar";
 import { useSegmentPlayer } from "./use-segment-player";
 
 interface VideoEditorProps {
@@ -62,14 +61,22 @@ export function VideoEditor({
   const activeClip = clips.find((c) => c.key === activeClipKey) ?? clips[0];
   const activeClipSegments = segments.filter((s) => s.clipKey === activeClipKey);
 
+  const barRef = useRef<HTMLDivElement>(null);
   const {
     isPlaying,
     currentSegmentIndex,
     playheadTime,
+    volume,
+    muted,
     togglePlay,
+    toggleMute,
+    setVolume,
+    seekBy,
     seekToSegment,
     setPlayheadTime,
   } = useSegmentPlayer(videoRef, { segments, clipUrls });
+
+  useEditorPlayerKeys({ onTogglePlay: togglePlay, onToggleMute: toggleMute, onSeek: seekBy });
 
   // Auto-select a segment when switching active clip
   useEffect(() => {
@@ -181,104 +188,122 @@ export function VideoEditor({
   }, [clips, onSave, segments]);
 
   const totalDuration = segments.reduce((sum, s) => sum + (s.end - s.start), 0);
+  const elapsedBefore = segments
+    .slice(0, currentSegmentIndex)
+    .reduce((sum, s) => sum + (s.end - s.start), 0);
+  const currentSeg = segments[currentSegmentIndex];
+  const elapsed = Math.min(
+    totalDuration,
+    elapsedBefore +
+      (currentSeg ? Math.max(0, Math.min(playheadTime, currentSeg.end) - currentSeg.start) : 0)
+  );
+  const seekPercent = totalDuration > 0 ? (elapsed / totalDuration) * 100 : 0;
+
+  const seekVirtual = (clientX: number) => {
+    const bar = barRef.current;
+    if (!bar || totalDuration <= 0) return;
+    const rect = bar.getBoundingClientRect();
+    let target = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * totalDuration;
+    for (let i = 0; i < segments.length; i++) {
+      const len = segments[i].end - segments[i].start;
+      if (target <= len || i === segments.length - 1) {
+        void seekToSegment(i, segments[i].start + Math.min(target, len));
+        return;
+      }
+      target -= len;
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      {/* Preview */}
-      <div className="aspect-video bg-black rounded-2xl overflow-hidden border border-border relative">
-        <video
-          ref={videoRef}
-          className="w-full h-full object-contain"
-          onClick={togglePlay}
-        />
-        <button
-          type="button"
-          onClick={togglePlay}
-          className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 hover:opacity-100 transition-opacity"
-        >
-          <div className="w-14 h-12 rounded-full bg-black/60 border border-border flex items-center justify-center text-foreground">
-            {isPlaying ? <Pause size="1em" /> : <Play size="1em" />}
-          </div>
-        </button>
-      </div>
-
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          Output: {segments.length} segment{segments.length !== 1 ? "s" : ""}
-        </span>
-        <span className="font-mono text-foreground">
-          Total: {formatDuration(totalDuration)}
-        </span>
-      </div>
-
-      {/* Clip tabs */}
-      {clips.length > 1 && (
-        <Tabs
-          selectedKey={activeClipKey}
-          onSelectionChange={(key) => setActiveClipKey(key as string)}
-          variant="bordered"
-          size="sm"
-          classNames={{
-            tabList: "bg-muted border border-border",
-            tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground",
-            cursor: "bg-primary",
-          }}
-        >
-          {clips.map((clip) => (
-            <Tab key={clip.key} title={clip.name.length > 20 ? `${clip.name.slice(0, 17)}...` : clip.name} />
-          ))}
-        </Tabs>
-      )}
-
-      {/* Trim bar for active clip */}
-      {activeClip && (
-        <TrimBar
-          duration={activeClip.duration}
-          segments={activeClipSegments}
-          selectedSegmentId={selectedSegmentId}
-          playheadTime={playheadTime}
-          onSelectSegment={handleSelectSegment}
-          onUpdateSegment={handleUpdateSegment}
-          onSplitAtPlayhead={handleSplitAtPlayhead}
-        />
-      )}
-
-      {/* Segment list */}
-      <div className="space-y-2">
-        <h4 className="text-sm font-bold text-muted-foreground">Sequence (drag to reorder)</h4>
-        <SegmentList
-          segments={segments}
-          clips={clips}
-          selectedSegmentId={selectedSegmentId}
-          onReorder={setSegments}
-          onSelect={handleSelectSegment}
-          onRemove={handleRemoveSegment}
-        />
-      </div>
-
-      {/* Add clip */}
-      {clips.length < MAX_CLIPS && (
-        <div className="border border-dashed border-border rounded-2xl p-2">
-          <GlassDropZone
-            onFileSelect={(file) => void handleAddClip(file)}
-            title={`Add Clip (${clips.length}/${MAX_CLIPS})`}
-            subtitle="Merge up to 3 clips"
-            className="min-h-24 border-none bg-transparent"
+    <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:max-h-[calc(92dvh-5.5rem)]">
+      <div className="flex min-h-0 flex-col gap-3">
+        <div className="relative aspect-video max-h-[58dvh] w-full overflow-hidden rounded-2xl border border-border bg-black">
+          <video ref={videoRef} className="h-full w-full object-contain" onClick={togglePlay} playsInline />
+        </div>
+        <div ref={barRef} className="shrink-0 overflow-hidden rounded-xl">
+          <EditorPlayerBar
+            isPlaying={isPlaying}
+            elapsed={elapsed}
+            total={totalDuration}
+            muted={muted}
+            volume={volume}
+            onTogglePlay={togglePlay}
+            onToggleMute={toggleMute}
+            onVolumeChange={setVolume}
+            onSeekPointer={seekVirtual}
+            seekPercent={seekPercent}
           />
         </div>
-      )}
+        {activeClip && (
+          <TrimBar
+            duration={activeClip.duration}
+            segments={activeClipSegments}
+            selectedSegmentId={selectedSegmentId}
+            playheadTime={playheadTime}
+            onSelectSegment={handleSelectSegment}
+            onUpdateSegment={handleUpdateSegment}
+            onSplitAtPlayhead={handleSplitAtPlayhead}
+          />
+        )}
+      </div>
 
-      {/* Actions */}
-      <div className="flex gap-3 pt-2 border-t border-border">
-        <Button
-          className="flex-1 bg-primary text-primary-foreground font-medium"
-          onPress={handleSave}
-        >
-          Save Edits
-        </Button>
-        <Button variant="bordered" className="border-border text-foreground" onPress={onCancel}>
-          Cancel
-        </Button>
+      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto custom-scrollbar">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span>
+            Output: {segments.length} segment{segments.length !== 1 ? "s" : ""}
+          </span>
+          <span className="font-mono text-foreground">Total: {formatDuration(totalDuration)}</span>
+        </div>
+
+        {clips.length > 1 && (
+          <Tabs
+            selectedKey={activeClipKey}
+            onSelectionChange={(key) => setActiveClipKey(key as string)}
+            variant="bordered"
+            size="sm"
+            classNames={{
+              tabList: "bg-muted border border-border",
+              tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground",
+              cursor: "bg-primary",
+            }}
+          >
+            {clips.map((clip) => (
+              <Tab key={clip.key} title={clip.name.length > 20 ? `${clip.name.slice(0, 17)}...` : clip.name} />
+            ))}
+          </Tabs>
+        )}
+
+        <div className="space-y-2">
+          <h4 className="text-sm font-bold text-muted-foreground">Sequence (drag to reorder)</h4>
+          <SegmentList
+            segments={segments}
+            clips={clips}
+            selectedSegmentId={selectedSegmentId}
+            onReorder={setSegments}
+            onSelect={handleSelectSegment}
+            onRemove={handleRemoveSegment}
+          />
+        </div>
+
+        {clips.length < MAX_CLIPS && (
+          <div className="rounded-2xl border border-dashed border-border p-2">
+            <GlassDropZone
+              onFileSelect={(file) => void handleAddClip(file)}
+              title={`Add Clip (${clips.length}/${MAX_CLIPS})`}
+              subtitle="Merge up to 3 clips"
+              className="min-h-24 border-none bg-transparent"
+            />
+          </div>
+        )}
+
+        <div className="mt-auto flex gap-3 border-t border-divider pt-3">
+          <Button className="flex-1 bg-primary font-medium text-primary-foreground" onPress={handleSave}>
+            Save Edits
+          </Button>
+          <Button variant="bordered" className="border-border text-foreground" onPress={onCancel}>
+            Cancel
+          </Button>
+        </div>
       </div>
     </div>
   );

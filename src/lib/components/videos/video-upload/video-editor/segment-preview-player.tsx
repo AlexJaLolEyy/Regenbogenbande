@@ -1,10 +1,9 @@
 "use client";
 
-import { formatDuration } from "@/src/lib/utils/format";
-import { Pause, Play } from "lucide-react";
 import { useMemo, useRef } from "react";
 import type { EditorSegment, VideoClip } from "./types";
 import { useSegmentPlayer } from "./use-segment-player";
+import { EditorPlayerBar, useEditorPlayerKeys } from "./editor-player-bar";
 
 interface SegmentPreviewPlayerProps {
   clips: VideoClip[];
@@ -18,9 +17,26 @@ export function SegmentPreviewPlayer({ clips, segments, poster }: SegmentPreview
   const barRef = useRef<HTMLDivElement>(null);
 
   const clipUrls = useMemo(() => Object.fromEntries(clips.map((c) => [c.key, c.url])), [clips]);
-  const { isPlaying, currentSegmentIndex, playheadTime, togglePlay, seekToSegment } = useSegmentPlayer(videoRef, {
+  const {
+    isPlaying,
+    currentSegmentIndex,
+    playheadTime,
+    volume,
+    muted,
+    togglePlay,
+    toggleMute,
+    setVolume,
+    seekBy,
+    seekToSegment,
+  } = useSegmentPlayer(videoRef, {
     segments,
     clipUrls,
+  });
+
+  useEditorPlayerKeys({
+    onTogglePlay: togglePlay,
+    onToggleMute: toggleMute,
+    onSeek: seekBy,
   });
 
   const total = segments.reduce((sum, s) => sum + (s.end - s.start), 0);
@@ -49,6 +65,11 @@ export function SegmentPreviewPlayer({ clips, segments, poster }: SegmentPreview
     }
   };
 
+  const segmentMarkers = segments.slice(0, -1).map((seg, i) => {
+    const at = segments.slice(0, i + 1).reduce((sum, s) => sum + (s.end - s.start), 0) / (total || 1);
+    return <span key={seg.id} className="absolute top-0 h-full w-0.5 bg-black/60" style={{ left: `${at * 100}%` }} />;
+  });
+
   return (
     <div className="flex h-full w-full flex-col bg-black">
       <div className="relative min-h-0 flex-1">
@@ -60,43 +81,20 @@ export function SegmentPreviewPlayer({ clips, segments, poster }: SegmentPreview
           onClick={togglePlay}
         />
       </div>
-      <div className="flex items-center gap-3 border-t border-white/10 px-3 py-2 text-white">
-        <button
-          type="button"
-          onClick={togglePlay}
-          aria-label={isPlaying ? "Pause" : "Play"}
-          className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/10"
-        >
-          {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-        <div
-          ref={barRef}
-          role="slider"
-          aria-label="Seek"
-          aria-valuemin={0}
-          aria-valuemax={Math.round(total)}
-          aria-valuenow={Math.round(elapsed)}
-          tabIndex={0}
-          onPointerDown={(e) => {
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-            seekVirtual(e.clientX);
-          }}
-          onPointerMove={(e) => {
-            if (e.buttons === 1) seekVirtual(e.clientX);
-          }}
-          className="relative h-1.5 flex-1 cursor-pointer rounded-full bg-white/20"
-        >
-          {segments.slice(0, -1).reduce<React.ReactNode[]>((marks, seg, i) => {
-            const at =
-              segments.slice(0, i + 1).reduce((sum, s) => sum + (s.end - s.start), 0) / (total || 1);
-            marks.push(<span key={seg.id} className="absolute top-0 h-full w-0.5 bg-black" style={{ left: `${at * 100}%` }} />);
-            return marks;
-          }, [])}
-          <div className="absolute inset-y-0 left-0 rounded-full bg-theme-accent" style={{ width: `${percent}%` }} />
-        </div>
-        <span className="font-mono text-xs tabular-nums">
-          {formatDuration(elapsed)} / {formatDuration(total)}
-        </span>
+      <div ref={barRef} className="shrink-0">
+        <EditorPlayerBar
+          isPlaying={isPlaying}
+          elapsed={elapsed}
+          total={total}
+          muted={muted}
+          volume={volume}
+          onTogglePlay={togglePlay}
+          onToggleMute={toggleMute}
+          onVolumeChange={setVolume}
+          onSeekPointer={seekVirtual}
+          seekPercent={percent}
+          segmentMarkers={segmentMarkers}
+        />
       </div>
     </div>
   );

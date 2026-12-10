@@ -38,45 +38,41 @@ export default function QuoteUpload() {
       createdAt: new Date(),
       messages: [{ id: crypto.randomUUID(), userId: "", message: "", isContext: false }],
       participants: [],
-    }
+    },
   });
 
   const watchedMessages = useWatch({ control, name: "messages" });
   const messages = useMemo(() => watchedMessages ?? [], [watchedMessages]);
 
-  // Progress tracking
   const [uploadStatus, setUploadStatus] = useState<{
-    stage: 'idle' | 'saving' | 'done' | 'error';
+    stage: "idle" | "saving" | "done" | "error";
     progress?: number;
     message: string;
-  }>({ stage: 'idle', message: '' });
+  }>({ stage: "idle", message: "" });
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (!isSessionPending && !session?.user) {
-      router.push('/login');
+      router.push("/login");
     }
   }, [session, isSessionPending, router]);
 
-  // Auto-populate uploadedBy when session is available
   useEffect(() => {
     if (session?.user) {
       const currentUser: User = {
         id: session.user.id,
         username: session.user.name,
         profilePicture: session.user.image || null,
-        status: 'ACTIVE',
+        status: "ACTIVE",
       };
-      setValue('uploadedBy', currentUser);
+      setValue("uploadedBy", currentUser);
     }
   }, [session, setValue]);
 
-  // The first message defaults to the uploader as speaker.
   const sessionUserId = session?.user?.id;
   const firstMessageEmpty = messages.length === 1 && !messages[0].userId;
   useEffect(() => {
     if (sessionUserId && firstMessageEmpty) {
-      setValue('messages', [{ ...messages[0], userId: sessionUserId }]);
+      setValue("messages", [{ ...messages[0], userId: sessionUserId }]);
     }
   }, [sessionUserId, firstMessageEmpty, messages, setValue]);
 
@@ -85,26 +81,25 @@ export default function QuoteUpload() {
   }, []);
 
   const onSubmit: SubmitHandler<QuoteUploadForm> = async (data) => {
-    const validMessages = data.messages.filter(msg => (msg.isContext || msg.userId) && msg.message.trim());
+    const validMessages = data.messages.filter((msg) => (msg.isContext || msg.userId) && msg.message.trim());
 
     if (validMessages.length === 0) {
       return;
     }
 
     try {
-      setUploadStatus({ stage: 'saving', message: 'Saving quote...', progress: 40 });
+      setUploadStatus({ stage: "saving", message: "Saving quote...", progress: 40 });
 
-      // Automatically determine participants from message authors
-      const uniqueAuthorIds = Array.from(new Set(data.messages.map(m => m.userId)));
-      const selectedParticipants = participants.filter(p => uniqueAuthorIds.includes(p.id));
+      const uniqueAuthorIds = Array.from(new Set(data.messages.map((m) => m.userId)));
+      const selectedParticipants = participants.filter((p) => uniqueAuthorIds.includes(p.id));
 
       const quoteData: QuoteUploadForm = {
         ...data,
-        messages: validMessages.map(m => ({
+        messages: validMessages.map((m) => ({
           id: m.id,
           userId: m.userId,
           message: m.message,
-          isContext: m.isContext
+          isContext: m.isContext,
         })),
         participants: selectedParticipants,
       };
@@ -112,110 +107,98 @@ export default function QuoteUpload() {
       await createQuote(quoteData);
 
       queryClient.invalidateQueries({ queryKey: queryKeys.quotes.all });
-      setUploadStatus({ stage: 'done', message: 'Quote saved!', progress: 100 });
+      setUploadStatus({ stage: "done", message: "Quote saved!", progress: 100 });
     } catch (error: unknown) {
-      if (error && typeof error === 'object' && 'digest' in error &&
-        typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "digest" in error &&
+        typeof error.digest === "string" &&
+        error.digest.startsWith("NEXT_REDIRECT")
+      ) {
         return;
       }
-      setUploadStatus({ stage: 'error', message: 'Error saving quote' });
+      setUploadStatus({ stage: "error", message: "Error saving quote" });
     }
   };
 
   return (
-    <PageShell variant="scroll">
+    <PageShell variant="default">
       <PageHeader icon={MessageSquareQuote} title="Add quote" subtitle="Capture a conversation worth remembering" />
-      <div className="mx-auto w-full max-w-400 pb-8 pt-4">
-        <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
 
-          {/* Left: live preview, sticky on desktop */}
-          <motion.div
-            initial={{ x: -20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:sticky xl:top-20 xl:w-[45%]"
-          >
-            <div className="flex flex-col rounded-2xl border border-border bg-card p-5 md:p-6">
-              <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground">Live preview</h2>
+      <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-2">
+        <div className="flex min-h-[420px] flex-col rounded-2xl border border-border bg-card p-5 md:p-6 xl:min-h-0">
+          <h2 className="mb-4 shrink-0 text-lg font-semibold tracking-tight text-foreground">Live preview</h2>
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <QuoteLivePreview messages={messages} participants={participants} className="h-full min-h-[360px] w-full max-h-full" />
+          </div>
+        </div>
 
-              <QuoteLivePreview messages={messages} participants={participants} />
-            </div>
-          </motion.div>
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
+            <h1 className="mb-5 text-2xl font-semibold tracking-tight text-foreground">New quote</h1>
 
-          {/* Right: builder */}
-          <motion.div
-            initial={{ x: 20, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            className="w-full xl:w-[55%]"
-          >
-            <div className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 md:p-8">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">New quote</h1>
-
-              <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
-                <UploadedByField session={session} isPending={isSessionPending} />
-                <div className="pb-3">
-                  <Controller
-                    name="createdAt"
-                    control={control}
-                    rules={{ required: true }}
-                    render={({ field }) => (
-                      <MetaDateField
-                        value={field.value}
-                        onChange={field.onChange}
-                        verb="Said on"
-                        autoDate={null}
-                        isInvalid={!!errors.createdAt}
-                      />
-                    )}
-                  />
-                </div>
+            <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+              <UploadedByField session={session} isPending={isSessionPending} />
+              <div className="pb-3">
+                <Controller
+                  name="createdAt"
+                  control={control}
+                  rules={{ required: true }}
+                  render={({ field }) => (
+                    <MetaDateField
+                      value={field.value}
+                      onChange={field.onChange}
+                      verb="Said on"
+                      autoDate={null}
+                      isInvalid={!!errors.createdAt}
+                    />
+                  )}
+                />
               </div>
+            </div>
 
+            <div className="mt-6">
               <MessageListEditor
                 messages={messages}
                 participants={participants}
                 onChange={(next) => setValue("messages", next)}
                 defaultSpeakerId={session?.user?.id}
               />
-
-              <div className="space-y-5 border-t border-divider pt-6">
-                {uploadStatus.stage !== 'idle' && (
-                  <div className="space-y-3 rounded-xl border border-border bg-muted p-4">
-                    <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-foreground">{uploadStatus.message}</span>
-                      {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
-                    </div>
-                    <Progress
-                      aria-label="Save progress"
-                      value={uploadStatus.progress}
-                      isIndeterminate={uploadStatus.progress === undefined}
-                      classNames={PROGRESS_CLASSNAMES}
-                    />
-                  </div>
-                )}
-
-                <div className="flex gap-4">
-                  <Button
-                    size="lg"
-                    className={PRIMARY_CTA}
-                    startContent={<Save size={16} />}
-                    onPress={() => handleSubmit(onSubmit)()}
-                    isLoading={uploadStatus.stage === 'saving'}
-                  >
-                    Publish quote
-                  </Button>
-                  <Button
-                    as={Link}
-                    href="/quotes"
-                    variant="bordered"
-                    size="lg"
-                    className={SECONDARY_CTA}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
             </div>
-          </motion.div>
+          </div>
+
+          <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
+            {uploadStatus.stage !== "idle" && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-xl border border-border bg-muted p-4">
+                <div className="flex items-center justify-between text-xs font-medium">
+                  <span className="text-foreground">{uploadStatus.message}</span>
+                  {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
+                </div>
+                <Progress
+                  aria-label="Save progress"
+                  value={uploadStatus.progress}
+                  isIndeterminate={uploadStatus.progress === undefined}
+                  classNames={PROGRESS_CLASSNAMES}
+                />
+              </motion.div>
+            )}
+
+            <div className="flex gap-4">
+              <Button
+                size="lg"
+                className={PRIMARY_CTA}
+                startContent={<Save size={16} />}
+                onPress={() => handleSubmit(onSubmit)()}
+                isLoading={uploadStatus.stage === "saving"}
+              >
+                Publish quote
+              </Button>
+              <Button as={Link} href="/quotes" variant="bordered" size="lg" className={SECONDARY_CTA}>
+                Cancel
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </PageShell>
