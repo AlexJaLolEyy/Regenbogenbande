@@ -1,13 +1,26 @@
 import { AppShell } from '@/src/lib/components/navigation/app-shell';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
+import { getSiteUrl } from '@/src/lib/site-url';
 import type { Metadata } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Regenbogenbande',
-  description: 'Website featuring content for the "Regenbogenbande"',
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: 'Regenbogenbande',
+    template: '%s | Regenbogenbande',
+  },
+  description: 'Private media archive for the Regenbogenbande',
+  openGraph: {
+    type: 'website',
+    locale: 'de_DE',
+    siteName: 'Regenbogenbande',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
 }
 
 export default function RootLayout({
