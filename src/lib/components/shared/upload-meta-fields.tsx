@@ -149,7 +149,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
   const errors = props.errors as unknown as FieldErrors<MetaForm>;
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-5">
       <Controller
         name="title"
         control={control}
@@ -160,7 +160,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
               {...field}
               aria-label="Title"
               placeholder={props.titlePlaceholder}
-              className="w-full border-0 border-b border-border bg-transparent pb-2 text-xl font-semibold tracking-tight text-foreground outline-none transition-colors placeholder:text-faint focus:border-theme-accent"
+              className="h-12 w-full border-0 border-b border-transparent bg-transparent text-2xl font-semibold tracking-tight text-foreground outline-none transition-colors duration-150 placeholder:text-faint focus:border-border"
             />
             {errors.title && <p className="mt-1 text-xs text-danger">Title is required</p>}
           </div>
@@ -172,15 +172,21 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         control={control}
         rules={{ required: true }}
         render={({ field }) => (
-          <Select
-            label="Category"
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium text-muted-foreground">
+              Category <span className="text-danger">*</span>
+            </span>
+            <Select
+            aria-label="Category"
             variant="bordered"
-            labelPlacement="outside"
             placeholder="Select category"
             isRequired
             isInvalid={!!errors.categoryId}
             errorMessage="Category is required"
-            classNames={FIELD_SELECT}
+            classNames={{
+              ...FIELD_SELECT,
+              trigger: `${FIELD_SELECT.trigger} h-11 min-h-11`,
+            }}
             items={categories}
             selectedKeys={field.value ? [field.value] : []}
             onSelectionChange={(keys) => field.onChange(Array.from(keys)[0] ?? "")}
@@ -206,6 +212,8 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
               </SelectItem>
             )}
           </Select>
+            {errors.categoryId && <p className="text-xs text-danger">Category is required</p>}
+          </div>
         )}
       />
       <Controller

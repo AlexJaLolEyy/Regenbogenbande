@@ -72,9 +72,9 @@ export function GlassDropZone({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={cn(
-                "relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed transition-colors duration-200 min-h-50 flex flex-col items-center justify-center gap-4 text-center p-6",
+                "relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed transition-[transform,border-color,background-color] duration-150 min-h-50 flex flex-col items-center justify-center gap-4 text-center p-6",
                 isDragging
-                    ? "border-theme-accent bg-muted"
+                    ? "scale-[1.01] border-theme-accent bg-muted"
                     : "border-border bg-muted/40 hover:bg-muted hover:border-foreground/30",
                 className
             )}

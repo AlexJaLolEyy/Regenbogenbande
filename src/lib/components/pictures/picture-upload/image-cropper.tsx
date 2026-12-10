@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Slider, Tab, Tabs } from "@/src/lib/heroui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { addToast, Button, Slider, Tab, Tabs } from "@/src/lib/heroui";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
 import { getCroppedImg } from "./get-cropped-img";
@@ -21,8 +21,15 @@ const ASPECT_OPTIONS = [
 
 export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps) {
   const cropperRef = useRef<CropperRef>(null);
-  const imageSrc = useMemo(() => URL.createObjectURL(imageFile), [imageFile]);
-  useEffect(() => () => URL.revokeObjectURL(imageSrc), [imageSrc]);
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    const url = URL.createObjectURL(imageFile);
+    // Object URLs must live in an effect so StrictMode dev does not revoke them early.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- blob URL lifecycle
+    setImageSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   const [zoom, setZoom] = useState(1);
   const [aspectKey, setAspectKey] = useState<string>("free");
@@ -42,7 +49,11 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
 
   const handleApply = useCallback(async () => {
     const coordinates = cropperRef.current?.getCoordinates();
-    if (!coordinates) return;
+    if (!coordinates) {
+      addToast({ title: "Select a crop area first", color: "danger" });
+      return;
+    }
+    if (!imageSrc) return;
     setIsApplying(true);
     try {
       const croppedFile = await getCroppedImg(
@@ -57,6 +68,8 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
         imageFile.type || "image/jpeg"
       );
       onApply(croppedFile);
+    } catch {
+      addToast({ title: "Could not apply crop", color: "danger" });
     } finally {
       setIsApplying(false);
     }
@@ -64,19 +77,21 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-96 w-full overflow-hidden rounded-xl bg-black">
-        <Cropper
-          ref={cropperRef}
-          src={imageSrc}
-          className="h-full w-full"
-          stencilProps={{
-            aspectRatio: aspect,
-            movable: true,
-            resizable: true,
-            handlers: true,
-            lines: true,
-          }}
-        />
+      <div className="relative h-[60dvh] w-full overflow-hidden rounded-xl bg-black">
+        {imageSrc ? (
+          <Cropper
+            ref={cropperRef}
+            src={imageSrc}
+            className="h-full w-full"
+            stencilProps={{
+              aspectRatio: aspect,
+              movable: true,
+              resizable: true,
+              handlers: true,
+              lines: true,
+            }}
+          />
+        ) : null}
       </div>
 
       <div className="space-y-2">

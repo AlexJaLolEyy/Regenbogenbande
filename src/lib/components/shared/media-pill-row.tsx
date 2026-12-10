@@ -14,6 +14,17 @@ export type MediaPillItem = {
   tone?: "default" | "success";
 };
 
+/** Reserved slots before metadata pills appear (upload stages). */
+export function MediaPillPlaceholderRow({ count = 3, className }: { count?: number; className?: string }) {
+  return (
+    <div className={cn("flex min-h-8 flex-wrap items-center gap-2", className)}>
+      {Array.from({ length: count }).map((_, i) => (
+        <span key={i} className="h-8 w-24 rounded-full border border-dashed border-border" aria-hidden />
+      ))}
+    </div>
+  );
+}
+
 /** Consistent row of icon pills used under previews (uploads and edits). */
 export function MediaPillRow({ items, className, children }: { items: MediaPillItem[]; className?: string; children?: React.ReactNode }) {
   return (
