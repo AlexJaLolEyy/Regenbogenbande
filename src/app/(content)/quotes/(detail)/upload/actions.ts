@@ -4,6 +4,7 @@ import { checkUploadPermission } from '@/src/lib/auth-utils';
 import { addQuote } from '@/src/lib/db/mutations/quotes';
 import { QuoteUploadForm } from '@/src/lib/types/types';
 import { parseQuoteActionToBackend } from '@/src/lib/utils/quote-utils';
+import { asRoute } from '@/src/lib/routes';
 import { redirect } from 'next/navigation';
 
 /**
@@ -27,5 +28,5 @@ export async function createQuote(data: QuoteUploadForm) {
   const createdQuote = await addQuote(quoteData);
 
   // Redirect to the quote detail page
-  redirect(`/quotes/${createdQuote.id}/`);
+  redirect(asRoute(`/quotes/${createdQuote.id}/`));
 }

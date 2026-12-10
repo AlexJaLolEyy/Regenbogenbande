@@ -4,6 +4,7 @@ import { requireAuth, requireContentOwnerOrAdmin } from '@/src/lib/auth-utils';
 import { updatePicture } from '@/src/lib/db/mutations/pictures';
 import { getPictureById } from '@/src/lib/db/selects/pictures';
 import { parsePictureActionToBackend, PictureActionInput } from '@/src/lib/utils/picture-utils';
+import { asRoute } from '@/src/lib/routes';
 import { redirect } from 'next/navigation';
 
 export async function updatePictureElement(picture: PictureActionInput) {
@@ -28,7 +29,7 @@ export async function updatePictureElement(picture: PictureActionInput) {
         backendPicture.publishedAt = existingPicture.publishedAt;
 
         await updatePicture(backendPicture);
-        redirect(`/pictures/${picture.id}/`);
+        redirect(asRoute(`/pictures/${picture.id}/`));
     } catch (error) {
         if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {
             throw error;

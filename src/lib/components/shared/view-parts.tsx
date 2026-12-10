@@ -1,5 +1,6 @@
 "use client";
 
+import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
 import { addToast, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip, useDisclosure } from "@/src/lib/heroui";
 import { ArrowLeft, MoreVertical, Pencil, Share2, Star, Trash2 } from "lucide-react";
@@ -45,7 +46,7 @@ export const ViewPage = ({
             if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return;
             // Let open dialogs / menus handle Esc themselves.
             if (document.querySelector('[role="dialog"], [role="menu"], [role="listbox"]')) return;
-            router.push(backHref);
+            router.push(asRoute(backHref));
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
@@ -60,7 +61,7 @@ export const ViewPage = ({
                     <div className="mb-4 flex h-10 items-center gap-3">
                         <Tooltip content="Back">
                             <Link
-                                href={backHref}
+                                href={asRoute(backHref)}
                                 aria-label={`Back to ${listLabel}`}
                                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
                             >
@@ -68,7 +69,7 @@ export const ViewPage = ({
                             </Link>
                         </Tooltip>
                         <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                            <Link href={backHref} className="shrink-0 transition-colors hover:text-foreground">
+                            <Link href={asRoute(backHref)} className="shrink-0 transition-colors hover:text-foreground">
                                 {listLabel}
                             </Link>
                             <span aria-hidden>/</span>
@@ -162,7 +163,7 @@ export const ActionBar = ({
                     }}
                 >
                     {[
-                        <DropdownItem key="edit" href={`/${plural}/${id}/edit`} as={Link} startContent={<Pencil size={14} />}>
+                        <DropdownItem key="edit" href={asRoute(`/${plural}/${id}/edit`)} as={Link} startContent={<Pencil size={14} />}>
                             Edit {label}
                         </DropdownItem>,
                         ...(canRemove

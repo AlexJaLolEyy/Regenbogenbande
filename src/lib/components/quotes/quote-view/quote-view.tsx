@@ -1,9 +1,6 @@
 "use client";
 
 import { computeBubbleLayout } from "../bubble-layout";
-import { incrementView } from '@/src/lib/actions/views';
-import { queryKeys } from '@/src/lib/queries/query-keys';
-import { useQueryClient } from '@tanstack/react-query';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { cn } from '@/src/lib/utils';
 import { Comment, Quote } from '@/src/lib/types/types';
@@ -21,19 +18,6 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
     const [expanded, setExpanded] = useState(false);
     const [fade, setFade] = useState({ top: false, bottom: false, overflowing: false });
     const wellRef = useRef<HTMLDivElement>(null);
-
-    const viewIncrementedRef = useRef(false);
-
-    const queryClient = useQueryClient();
-    useEffect(() => {
-        if (!viewIncrementedRef.current) {
-            viewIncrementedRef.current = true;
-            incrementView('quote', quote.id).then(() => {
-                // lists show a "New" badge, refresh them so it disappears
-                queryClient.invalidateQueries({ queryKey: queryKeys.quotes.lists() });
-            });
-        }
-    }, [quote.id, queryClient]);
 
     // Fade masks only show while there is more content in that direction.
     const updateFade = useCallback(() => {

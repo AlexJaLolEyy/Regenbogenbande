@@ -8,6 +8,7 @@ import { Button } from "@/src/lib/heroui"
 import { motion } from "motion/react"
 import { AlertCircle } from "lucide-react"
 import NextImage from "next/image"
+import { asRoute } from "@/src/lib/routes"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useState } from "react"
 
@@ -44,7 +45,7 @@ function LoginContent() {
 
         try {
             await signIn.anonymous()
-            router.push(callbackUrl)
+            router.push(asRoute(callbackUrl))
             router.refresh()
         } catch {
             setError("Could not create guest session. Please try again.")

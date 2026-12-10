@@ -4,6 +4,7 @@ import { checkUploadPermission } from '@/src/lib/auth-utils';
 import { addPicture } from '@/src/lib/db/mutations/pictures';
 import { PictureActionInput, parsePictureActionToBackend } from '@/src/lib/utils/picture-utils';
 import { assertOwnStorageUrl } from '@/src/lib/storage-adapter';
+import { asRoute } from '@/src/lib/routes';
 import { redirect } from 'next/navigation';
 
 /**
@@ -35,5 +36,5 @@ export async function createPicture(picture: PictureActionInput, imagePath: stri
     const createdPicture = await addPicture(pictureData);
 
     // Redirect to the picture detail page
-    redirect(`/pictures/${createdPicture.id}/`);
+    redirect(asRoute(`/pictures/${createdPicture.id}/`));
 }

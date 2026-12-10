@@ -4,6 +4,7 @@ import { checkUploadPermission } from '@/src/lib/auth-utils';
 import { addVideo } from '@/src/lib/db/mutations/videos';
 import { parseVideoActionToBackend, VideoActionInput } from '@/src/lib/utils/video-utils';
 import { assertOwnStorageUrl } from '@/src/lib/storage-adapter';
+import { asRoute } from '@/src/lib/routes';
 import { redirect } from 'next/navigation';
 
 /**
@@ -35,5 +36,5 @@ export async function createVideo(video: VideoActionInput, videoPath: string, th
     const createdVideo = await addVideo(videoData);
 
     // Redirect to the video detail page
-    redirect(`/videos/${createdVideo.id}/`);
+    redirect(asRoute(`/videos/${createdVideo.id}/`));
 }

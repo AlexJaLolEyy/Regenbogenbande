@@ -1,33 +1,26 @@
 "use client";
 
-import { incrementView } from '@/src/lib/actions/views';
-import { queryKeys } from '@/src/lib/queries/query-keys';
-import { useQueryClient } from '@tanstack/react-query';
 import { Comment, Video } from '@/src/lib/types/types';
 import { formatDuration } from '@/src/lib/utils/format';
-import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
 import { InfoPanel } from '../../shared/info-panel';
 import { RatingModal } from '../../shared/rating-modal';
-import { RecommendationsSection } from '../../shared/recommendations-section';
 import { ActionBar, Stage, ViewPage } from '../../shared/view-parts';
 import { VideoPlayer, type VideoMeta } from '../video-player';
 
-export default function VideoView({ video, initialComments = [] }: { video: Video, initialComments?: Comment[] }) {
+export default function VideoView({
+    video,
+    initialComments = [],
+    recommendations,
+}: {
+    video: Video;
+    initialComments?: Comment[];
+    recommendations?: ReactNode;
+}) {
     const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
     const [meta, setMeta] = useState<VideoMeta | null>(null);
-    const viewIncrementedRef = useRef(false);
-
-    const queryClient = useQueryClient();
-    useEffect(() => {
-        if (!viewIncrementedRef.current) {
-            viewIncrementedRef.current = true;
-            incrementView('video', video.id).then(() => {
-                // lists show a "New" badge, refresh them so it disappears
-                queryClient.invalidateQueries({ queryKey: queryKeys.videos.lists() });
-            });
-        }
-    }, [video.id, queryClient]);
 
     const details: { label: string; value: string }[] = [];
     if (meta?.duration) details.push({ label: 'Duration', value: formatDuration(meta.duration) });
@@ -74,7 +67,7 @@ export default function VideoView({ video, initialComments = [] }: { video: Vide
             }
             below={
                 <>
-                    <RecommendationsSection contentType="video" currentId={video.id} categoryId={video.category.id} participantIds={video.participants.map((p) => p.id)} />
+                    {recommendations}
                     <CommentsSection contentType="video" contentId={video.id} initialComments={initialComments} />
                 </>
             }

@@ -1,5 +1,6 @@
 import { GlassCard } from "@/src/lib/components/ui/glass-card";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
+import { asRoute } from "@/src/lib/routes";
 import Link from "next/link";
 import React from "react";
 
@@ -22,7 +23,7 @@ export const SectionSkeleton = ({ height = "h-64" }: { height?: string }) => (
 );
 
 export const contentHref = (type: "video" | "picture" | "quote", id: string) =>
-    `/${type === "quote" ? "quotes" : type + "s"}/${id}`;
+    asRoute(`/${type === "quote" ? "quotes" : type + "s"}/${id}`);
 
 export function PeopleList({
     rows,

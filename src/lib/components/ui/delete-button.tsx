@@ -5,6 +5,7 @@ import { useSession } from '@/src/lib/auth-client';
 import { addToast, useDisclosure } from "@/src/lib/heroui";
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
+import { asRoute } from '@/src/lib/routes';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { canDelete, getEffectiveRole } from '../../auth-utils-shared';
@@ -51,7 +52,7 @@ export function useDeleteContent({ id, type, ownerId, redirectUrl }: DeleteConte
                 await deleteQuote(id);
                 queryClient.invalidateQueries({ queryKey: queryKeys.quotes.all });
             }
-            router.push(redirectUrl);
+            router.push(asRoute(redirectUrl));
             router.refresh();
         } catch (error) {
             console.error('Delete failed:', error);

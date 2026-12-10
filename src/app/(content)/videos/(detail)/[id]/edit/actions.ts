@@ -4,6 +4,7 @@ import { requireAuth, requireContentOwnerOrAdmin } from '@/src/lib/auth-utils';
 import { updateVideo } from '@/src/lib/db/mutations/videos';
 import { getVideoById } from '@/src/lib/db/selects/videos';
 import { parseVideoActionToBackend, VideoActionInput } from '@/src/lib/utils/video-utils';
+import { asRoute } from '@/src/lib/routes';
 import { redirect } from 'next/navigation';
 
 export async function updateVideoElement(video: VideoActionInput) {
@@ -29,7 +30,7 @@ export async function updateVideoElement(video: VideoActionInput) {
         videoData.publishedAt = existingVideo.publishedAt;
 
         await updateVideo(videoData);
-        redirect(`/videos/${video.id}/`);
+        redirect(asRoute(`/videos/${video.id}/`));
     }
     catch (error) {
         if (error && typeof error === 'object' && 'digest' in error && typeof error.digest === 'string' && error.digest.startsWith('NEXT_REDIRECT')) {

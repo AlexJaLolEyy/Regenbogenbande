@@ -1,37 +1,30 @@
 "use client";
 
-import { incrementView } from '@/src/lib/actions/views';
-import { queryKeys } from '@/src/lib/queries/query-keys';
-import { useQueryClient } from '@tanstack/react-query';
 import { Comment, Picture } from '@/src/lib/types/types';
+import type { ReactNode } from 'react';
 import { Button } from "@/src/lib/heroui";
 import { Maximize2 } from 'lucide-react';
 import NextImage from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
 import { ImageLightbox } from '../../shared/image-lightbox';
 import { InfoPanel } from '../../shared/info-panel';
 import { RatingModal } from '../../shared/rating-modal';
-import { RecommendationsSection } from '../../shared/recommendations-section';
 import { ActionBar, Stage, ViewPage } from '../../shared/view-parts';
 
-export default function PictureView({ picture, initialComments = [] }: { picture: Picture, initialComments?: Comment[] }) {
+export default function PictureView({
+    picture,
+    initialComments = [],
+    recommendations,
+}: {
+    picture: Picture;
+    initialComments?: Comment[];
+    recommendations?: ReactNode;
+}) {
     const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
     const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
-    const viewIncrementedRef = useRef(false);
-
-    const queryClient = useQueryClient();
-    useEffect(() => {
-        if (!viewIncrementedRef.current) {
-            viewIncrementedRef.current = true;
-            incrementView('picture', picture.id).then(() => {
-                // lists show a "New" badge, refresh them so it disappears
-                queryClient.invalidateQueries({ queryKey: queryKeys.pictures.lists() });
-            });
-        }
-    }, [picture.id, queryClient]);
 
     const details: { label: string; value: string }[] = [];
     if (size) details.push({ label: 'Dimensions', value: `${size.width} × ${size.height}` });
@@ -107,7 +100,7 @@ export default function PictureView({ picture, initialComments = [] }: { picture
             }
             below={
                 <>
-                    <RecommendationsSection contentType="picture" currentId={picture.id} categoryId={picture.category.id} participantIds={picture.participants.map((p) => p.id)} />
+                    {recommendations}
                     <CommentsSection contentType="picture" contentId={picture.id} initialComments={initialComments} />
                 </>
             }

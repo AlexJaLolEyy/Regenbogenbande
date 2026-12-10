@@ -25,8 +25,8 @@
 | `tailwindcss` 4.3.5+ | latest 4.3 | Re-test after HeroUI v3; no `hero.ts` plugin anymore |
 | HeroUI shim layer | retire gradually | See plan `p1-heroui-shim-debt`; `src/lib/heroui/` wraps v3 only |
 | React Compiler | enabled in `next.config.ts` | Landed early (Phase 2); see commit history |
-| `cacheComponents` | skipped for now | Build fails: `usePathname` in `AppShell` blocks prerender; needs Suspense split first |
-| `typedRoutes` | skipped for now | ~15 dynamic `Link`/`redirect` sites need `Route` typing |
+| Per-item `generateMetadata` on `/*/[id]` | deferred | Cache Components instant-nav validation rejects `"use cache"` + `params` on dynamic shells; detail layouts use static segment titles + `instant = false` until Next supports cached per-id metadata or `generateStaticParams` at scale |
+| `components/` (root) | still excluded in `tsconfig.json` | Unused magicui folder; delete manually when convenient |
 
 ## Editor note (TypeScript 7)
 

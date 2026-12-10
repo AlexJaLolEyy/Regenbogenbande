@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { getSession } from "@/src/lib/auth-utils";
+
+export const metadata: Metadata = {
+  title: "Videos",
+  description: "Browse videos from the Regenbogenbande archive.",
+};
 import VideoList from "@/src/lib/components/videos/video-list/video-list";
 import { getVideosForList } from "@/src/lib/db/selects/videos";
 import { prisma } from "@/src/lib/prisma";

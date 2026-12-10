@@ -2,6 +2,7 @@
 
 import { useSession } from "@/src/lib/auth-client";
 import { canUpload, getEffectiveRole, isGuest } from "@/src/lib/auth-utils-shared";
+import { asRoute } from "@/src/lib/routes";
 import { HeaderAction } from "./header-action";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
 import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@/src/lib/heroui";
@@ -242,7 +243,7 @@ export const FilterBar = ({
             {!isPending && mayUpload && (
                 <HeaderAction>
                     <Link
-                        href={upload.href}
+                        href={asRoute(upload.href)}
                         className="flex h-9 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 outline-theme-accent"
                     >
                         <Plus size={16} />

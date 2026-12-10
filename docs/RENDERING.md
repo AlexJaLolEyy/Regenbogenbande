@@ -2,13 +2,15 @@
 
 | Route area | Default | Notes |
 | --- | --- | --- |
-| `/` (home) | Server page + client islands | Stats/latest from server |
-| `/videos`, `/pictures`, `/quotes` lists | Server or client hybrids | Filters/pagination client |
-| `/*/[id]` detail | Server `page.tsx` | View count + metadata on server (Phase 2+) |
-| `/*/[id]/edit`, `/*/upload` | Server auth guard + client forms | |
-| `/login` | Client page | |
-| `/profile` | Client today → server shell planned | |
-| `/analytics` | Server + client charts | |
-| `/admin/*` | Server layout guard + client tables | `admin/layout.tsx` |
+| `/` (home) | Partial prerender | `HomeContent` in `<Suspense>`; cached stats/clips via `"use cache"` |
+| `/videos`, `/pictures`, `/quotes` lists | Partial prerender | List metadata on server; filters/pagination client |
+| `/*/[id]` detail | Partial prerender | Session + data in `<Suspense>`; `after()` view counts; segment-level static title in detail `layout.tsx` |
+| `/*/[id]/edit`, `/*/upload` | Server auth + client forms | `loading.tsx` on slow segments |
+| `/login` | Static shell | Metadata in `login/layout.tsx` |
+| `/profile` | Server guard + client UI | `profile-client.tsx` |
+| `/analytics` | Partial prerender | Group analytics cached (`use cache`) |
+| `/admin/*` | Server initial data + client tables | `loading.tsx`; users/categories/content split server `page` + client view |
 
-`AppShell` stays client (`usePathname`). `cacheComponents` and full `typedRoutes` remain off until pathname/cache boundaries are split (see `next.config.ts` and `docs/UPGRADES.md`).
+`next.config.ts`: `cacheComponents`, `typedRoutes`, `partialPrefetching` enabled. `AppShell` pathname chrome is in `app-shell-chrome.tsx` wrapped by `<Suspense>` from server `app-shell.tsx`.
+
+Detail routes export `instant = false` on `(detail)/layout.tsx` and render `DynamicMarker` so mixed static/dynamic shells are explicit. Per-item Open Graph titles from the DB are deferred — see `docs/UPGRADES.md`.

@@ -2,6 +2,7 @@
 
 import { useSession } from "@/src/lib/auth-client";
 import { DURATION, EASE } from "@/src/lib/motion";
+import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
 import { Skeleton, Tooltip } from "@/src/lib/heroui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -144,7 +145,7 @@ function SidebarContent({
                     <li key={item.label}>
                       <CollapsedTooltip label={item.label} enabled={collapsed}>
                         <Link
-                          href={item.href}
+                          href={asRoute(item.href)}
                           onClick={onNavigate}
                           aria-current={active ? "page" : undefined}
                           className={cn(

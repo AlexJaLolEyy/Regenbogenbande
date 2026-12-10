@@ -2,6 +2,7 @@
 
 import { cn } from "@/src/lib/utils";
 import { motion, useReducedMotion } from "motion/react";
+import { asRoute } from "@/src/lib/routes";
 import Link from "next/link";
 import { useId } from "react";
 
@@ -49,7 +50,7 @@ export function SegmentedControl({ items, value, onChange, className, ...rest }:
                 );
                 const label = <span className="relative">{item.label}</span>;
                 return item.href ? (
-                    <Link key={item.key} href={item.href} className={cls} aria-current={active ? "page" : undefined}>
+                    <Link key={item.key} href={asRoute(item.href)} className={cls} aria-current={active ? "page" : undefined}>
                         {pill}
                         {label}
                     </Link>

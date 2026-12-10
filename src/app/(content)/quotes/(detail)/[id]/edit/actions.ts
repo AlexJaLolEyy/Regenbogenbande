@@ -5,6 +5,7 @@ import { updateQuote } from "@/src/lib/db/mutations/quotes";
 import { getQuoteById } from "@/src/lib/db/selects/quotes";
 import { parseQuoteActionToBackend, QuoteActionInput } from "@/src/lib/utils/quote-utils";
 import { revalidatePath } from "next/cache";
+import { asRoute } from "@/src/lib/routes";
 import { redirect } from "next/navigation";
 
 export async function updateQuoteElement(id: string, data: QuoteActionInput) {
@@ -39,5 +40,5 @@ export async function updateQuoteElement(id: string, data: QuoteActionInput) {
 
     revalidatePath("/quotes");
     revalidatePath(`/quotes/${id}`);
-    redirect(`/quotes/${id}`);
+    redirect(asRoute(`/quotes/${id}`));
 }
