@@ -1,5 +1,9 @@
+"use client";
+
+import { LAYOUT } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
 import type { LucideIcon } from "lucide-react";
+import { motion } from "motion/react";
 
 export type MediaPillItem = {
   key: string;
@@ -13,7 +17,7 @@ export type MediaPillItem = {
 /** Consistent row of icon pills used under previews (uploads and edits). */
 export function MediaPillRow({ items, className, children }: { items: MediaPillItem[]; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+    <motion.div layout transition={LAYOUT} className={cn("flex flex-wrap items-center gap-2", className)}>
       {items.map(({ key, icon: Icon, label, title, tone = "default" }) => (
         <span
           key={key}
@@ -30,6 +34,6 @@ export function MediaPillRow({ items, className, children }: { items: MediaPillI
         </span>
       ))}
       {children}
-    </div>
+    </motion.div>
   );
 }

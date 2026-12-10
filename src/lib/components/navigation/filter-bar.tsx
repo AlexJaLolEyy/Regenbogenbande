@@ -6,9 +6,11 @@ import { asRoute } from "@/src/lib/routes";
 import { HeaderAction } from "./header-action";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
 import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@/src/lib/heroui";
+import { LAYOUT } from "@/src/lib/motion";
 import { Calendar, Eye, Filter, Image as ImageIcon, ListFilter, Plus, Quote, RotateCcw, Search, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 const UPLOAD_ACTIONS: Record<"video" | "picture" | "quote", { href: string; label: string; icon: LucideIcon }> = {
@@ -191,7 +193,11 @@ export const FilterBar = ({
     );
 
     return (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md">
+        <motion.div
+            layout
+            transition={LAYOUT}
+            className="flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md"
+        >
             <div className="relative min-w-48 flex-1 basis-56">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
                 <input
@@ -273,6 +279,6 @@ export const FilterBar = ({
                     )}
                 </DrawerContent>
             </Drawer>
-        </div>
+        </motion.div>
     );
 };

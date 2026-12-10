@@ -51,7 +51,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
             title={title}
             stage={
                 <div className="space-y-2">
-                    <Stage className="flex flex-col">
+                    <Stage className="flex flex-col bg-surface">
                         <div className="relative">
                             <div
                                 ref={wellRef}
@@ -97,7 +97,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                                                 <div
                                                     className={cn(
                                                         'rounded-2xl border border-border p-4 text-sm leading-relaxed md:text-base',
-                                                        isRight ? 'rounded-tr-sm bg-muted' : 'rounded-tl-sm bg-surface'
+                                                        isRight ? 'rounded-tr-sm bg-muted' : 'rounded-tl-sm bg-card'
                                                     )}
                                                 >
                                                     {msg.message}
@@ -110,14 +110,14 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                             <div
                                 aria-hidden
                                 className={cn(
-                                    'pointer-events-none absolute inset-x-0 top-0 h-10 bg-linear-to-b from-card to-transparent transition-opacity',
+                                    'pointer-events-none absolute inset-x-0 top-0 h-10 bg-linear-to-b from-surface to-transparent transition-opacity',
                                     fade.top ? 'opacity-100' : 'opacity-0'
                                 )}
                             />
                             <div
                                 aria-hidden
                                 className={cn(
-                                    'pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-card to-transparent transition-opacity',
+                                    'pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-surface to-transparent transition-opacity',
                                     fade.bottom ? 'opacity-100' : 'opacity-0'
                                 )}
                             />
