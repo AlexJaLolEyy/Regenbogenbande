@@ -1,23 +1,15 @@
 "use client";
 
 import { useSession } from "@/src/lib/auth-client";
-import { canUpload, getEffectiveRole, isGuest } from "@/src/lib/auth-utils-shared";
-import { asRoute } from "@/src/lib/routes";
-import { HeaderAction } from "./header-action";
+import { isGuest } from "@/src/lib/auth-utils-shared";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
 import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@/src/lib/heroui";
-import { LAYOUT } from "@/src/lib/motion";
-import { Calendar, Eye, Filter, Image as ImageIcon, ListFilter, Plus, Quote, RotateCcw, Search, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
+import { DURATION, LAYOUT } from "@/src/lib/motion";
+import { cn } from "@/src/lib/utils";
+import { AnimatePresence, motion } from "motion/react";
+import { Calendar, Eye, Filter, ListFilter, RotateCcw, Search, SlidersHorizontal, Users, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import { motion } from "motion/react";
-import { useEffect, useState } from "react";
-
-const UPLOAD_ACTIONS: Record<"video" | "picture" | "quote", { href: string; label: string; icon: LucideIcon }> = {
-    video: { href: "/videos/upload", label: "Upload clip", icon: Video },
-    picture: { href: "/pictures/upload", label: "Upload picture", icon: ImageIcon },
-    quote: { href: "/quotes/upload", label: "Add quote", icon: Quote },
-};
+import { useEffect, useMemo, useState } from "react";
 
 const SORT_OPTIONS: SortOption[] = ["newest", "oldest", "popular", "random"];
 const DATE_OPTIONS: DateRange[] = ["all", "this-week", "last-30-days", "this-year", "2024", "2023", "2022", "2021", "2020", "2019", "2018"];
@@ -30,9 +22,11 @@ const selectClassNames = {
     value: "text-foreground text-sm",
 };
 
+type Chip = { key: string; label: string; onClear: () => void };
+
 /**
  * Horizontal filter block shown above every media list:
- * search, sort, category, person, timeframe, unseen toggle, reset and the upload action.
+ * search, sort, category, person, timeframe, unseen toggle, reset.
  * On small screens the filters move into a bottom drawer.
  */
 export const FilterBar = ({
@@ -46,20 +40,18 @@ export const FilterBar = ({
     filters: FilterState;
     onFiltersChange: (filters: FilterState) => void;
     categories: { id: string; name: string; iconUrl?: string | null }[];
-    /** Users that are tagged in at least one item of this type */
     people?: { id: string; name: string }[];
 }) => {
     const [localSearch, setLocalSearch] = useState(filters.search);
     const [prevSearch, setPrevSearch] = useState(filters.search);
+    const [searchFocused, setSearchFocused] = useState(false);
     const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
-    // Keep the input in sync when filters change from outside (e.g. reset)
     if (filters.search !== prevSearch) {
         setLocalSearch(filters.search);
         setPrevSearch(filters.search);
     }
 
-    // Debounce search updates
     useEffect(() => {
         if (localSearch === filters.search) return;
         const timer = setTimeout(() => onFiltersChange({ ...filters, search: localSearch }), 750);
@@ -67,22 +59,54 @@ export const FilterBar = ({
     }, [localSearch, onFiltersChange, filters]);
 
     const { data: session, isPending } = useSession();
-    const mayUpload = canUpload(getEffectiveRole(session));
     const showUnseen = !isPending && !isGuest(session);
-    const upload = UPLOAD_ACTIONS[contentType];
-    const UploadIcon = upload.icon;
-    const showCategory = contentType !== "quote"; // quotes have no category
+    const showCategory = contentType !== "quote";
 
-    const activeCount =
-        (filters.sort !== DEFAULT_FILTERS.sort ? 1 : 0) +
-        (filters.categoryId ? 1 : 0) +
-        (filters.dateRange !== DEFAULT_FILTERS.dateRange ? 1 : 0) +
-        (filters.participantId ? 1 : 0) +
-        (filters.unseenOnly ? 1 : 0);
+    const chips = useMemo((): Chip[] => {
+        const list: Chip[] = [];
+        if (filters.sort !== DEFAULT_FILTERS.sort) {
+            list.push({
+                key: "sort",
+                label: label(filters.sort),
+                onClear: () => onFiltersChange({ ...filters, sort: DEFAULT_FILTERS.sort }),
+            });
+        }
+        if (filters.categoryId) {
+            const name = categories.find((c) => c.id === filters.categoryId)?.name ?? "Category";
+            list.push({
+                key: "category",
+                label: name,
+                onClear: () => onFiltersChange({ ...filters, categoryId: null }),
+            });
+        }
+        if (filters.participantId) {
+            const name = people.find((p) => p.id === filters.participantId)?.name ?? "Person";
+            list.push({
+                key: "person",
+                label: name,
+                onClear: () => onFiltersChange({ ...filters, participantId: null }),
+            });
+        }
+        if (filters.dateRange !== DEFAULT_FILTERS.dateRange) {
+            list.push({
+                key: "date",
+                label: label(filters.dateRange),
+                onClear: () => onFiltersChange({ ...filters, dateRange: DEFAULT_FILTERS.dateRange }),
+            });
+        }
+        if (filters.unseenOnly) {
+            list.push({
+                key: "unseen",
+                label: "Unseen only",
+                onClear: () => onFiltersChange({ ...filters, unseenOnly: false }),
+            });
+        }
+        return list;
+    }, [categories, filters, onFiltersChange, people]);
 
+    const activeCount = chips.length;
     const isDirty = activeCount > 0 || filters.search !== DEFAULT_FILTERS.search;
-    const reset = () =>
-        onFiltersChange({ ...DEFAULT_FILTERS });
+    const reset = () => onFiltersChange({ ...DEFAULT_FILTERS });
 
     const controls = (className: { sort: string; category: string; person: string; date: string }) => (
         <>
@@ -193,71 +217,74 @@ export const FilterBar = ({
     );
 
     return (
-        <motion.div
-            layout
-            transition={LAYOUT}
-            className="flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md"
-        >
-            <div className="relative min-w-48 flex-1 basis-56">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-                <input
-                    type="text"
-                    placeholder="Search..."
-                    aria-label="Search"
-                    className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none"
-                    value={localSearch}
-                    onChange={(e) => setLocalSearch(e.target.value)}
-                />
+        <motion.div layout transition={LAYOUT} className="flex shrink-0 flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md">
+                <div
+                    className={cn(
+                        "relative transition-[width] duration-150",
+                        searchFocused ? "w-72 max-sm:w-full max-sm:flex-1" : "w-56 max-sm:w-full max-sm:flex-1 max-sm:min-w-48"
+                    )}
+                >
+                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+                    <input
+                        type="text"
+                        placeholder="Search..."
+                        aria-label="Search"
+                        className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none"
+                        value={localSearch}
+                        onChange={(e) => setLocalSearch(e.target.value)}
+                        onFocus={() => setSearchFocused(true)}
+                        onBlur={() => setSearchFocused(false)}
+                    />
+                </div>
+
+                <div className="contents max-sm:hidden">
+                    {controls({ sort: "w-40", category: "w-48", person: "w-44", date: "w-44" })}
+                    {isDirty && (
+                        <button
+                            type="button"
+                            onClick={reset}
+                            className="flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                        >
+                            <RotateCcw size={14} />
+                            Reset
+                        </button>
+                    )}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={onOpen}
+                    className="relative flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden"
+                >
+                    <SlidersHorizontal size={14} />
+                    Filters
+                    {activeCount > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-[11px] font-semibold text-foreground">
+                            {activeCount}
+                        </span>
+                    )}
+                </button>
             </div>
 
-            {/* Desktop: inline filters */}
-            <div className="contents max-sm:hidden">
-                {controls({ sort: "w-40", category: "w-48", person: "w-44", date: "w-44" })}
-                {isDirty && (
-                    <button
-                        type="button"
-                        onClick={reset}
-                        className="flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+            <AnimatePresence initial={false}>
+                {chips.length > 0 && (
+                    <motion.div
+                        layout
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: DURATION.fast }}
+                        className="flex flex-wrap items-center gap-2"
                     >
-                        <RotateCcw size={14} />
-                        Reset
-                        {activeCount > 0 && (
-                            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-[11px] font-semibold text-theme-accent">
-                                {activeCount}
-                            </span>
-                        )}
-                    </button>
+                        <AnimatePresence initial={false} mode="popLayout">
+                            {chips.map((chip) => (
+                                <FilterChip key={chip.key} label={chip.label} onClear={chip.onClear} />
+                            ))}
+                        </AnimatePresence>
+                    </motion.div>
                 )}
-            </div>
-
-            {/* Mobile: filters live in a drawer */}
-            <button
-                type="button"
-                onClick={onOpen}
-                className="relative flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden"
-            >
-                <SlidersHorizontal size={14} />
-                Filters
-                {activeCount > 0 && (
-                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-[11px] font-semibold text-theme-accent">
-                        {activeCount}
-                    </span>
-                )}
-            </button>
-
-            {/* Primary action lives in the app header; guests never see it. */}
-            {!isPending && mayUpload && (
-                <HeaderAction>
-                    <Link
-                        href={asRoute(upload.href)}
-                        className="flex h-9 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 outline-theme-accent"
-                    >
-                        <Plus size={16} />
-                        <UploadIcon size={16} className="max-sm:hidden" />
-                        <span className="max-sm:sr-only">{upload.label}</span>
-                    </Link>
-                </HeaderAction>
-            )}
+            </AnimatePresence>
 
             <Drawer isOpen={isOpen} onOpenChange={onOpenChange} placement="bottom" size="lg">
                 <DrawerContent>
@@ -282,3 +309,22 @@ export const FilterBar = ({
         </motion.div>
     );
 };
+
+function FilterChip({ label, onClear }: { label: string; onClear: () => void }) {
+    return (
+        <motion.button
+            type="button"
+            layout
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: DURATION.fast }}
+            onClick={onClear}
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-muted px-3 text-xs text-foreground hover:bg-elevated"
+        >
+            {label}
+            <X size={12} className="text-muted-foreground" aria-hidden />
+            <span className="sr-only">Remove filter</span>
+        </motion.button>
+    );
+}
