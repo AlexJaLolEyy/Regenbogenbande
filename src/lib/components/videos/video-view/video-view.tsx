@@ -1,6 +1,7 @@
 "use client";
 
 import { Comment, Video } from '@/src/lib/types/types';
+import { Clapperboard } from 'lucide-react';
 import { formatDuration } from '@/src/lib/utils/format';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -29,6 +30,7 @@ export default function VideoView({
     return (
         <ViewPage
             backHref="/videos"
+            icon={Clapperboard}
             title={video.title}
             stage={
                 <Stage className="aspect-video max-h-[calc(100svh-9rem)] bg-black">

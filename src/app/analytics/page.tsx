@@ -1,6 +1,9 @@
 import { RANGE_KEYS, parseRangeKey, resolveRange } from "@/src/lib/analytics/range";
 import { getEffectiveRole, getSession } from "@/src/lib/auth-utils";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
+import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
+import { ChartNoAxesColumn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GroupSections } from "./group-sections";
@@ -32,52 +35,54 @@ export default async function AnalyticsPage({
     const range = resolveRange(rangeKey);
     const href = (t: string, r: string) => `/analytics?tab=${t}&range=${r}`;
 
+    const subtitle =
+        tab === "me" ? "Your activity and the reach of your uploads" : "How the whole Bande is doing";
+
     return (
-        <div className="w-full text-foreground">
-            <div className="container mx-auto max-w-6xl p-6 pt-8">
-                <div className="mb-8">
-                    <h1 className="mb-1 text-2xl font-semibold tracking-tight md:text-3xl">Statistics</h1>
-                    <p className="text-sm text-muted-foreground">
-                        {tab === "me" ? "Your activity and the reach of your uploads" : "How the whole Bande is doing"} · {range.label}
-                    </p>
-                </div>
+        <PageShell variant="scroll" className="mx-auto w-full max-w-6xl">
+            <PageHeader
+                icon={ChartNoAxesColumn}
+                title="Statistics"
+                subtitle={`${subtitle} · ${range.label}`}
+                actions={
+                    <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                        <SegmentedControl
+                            aria-label="Scope"
+                            value={tab}
+                            items={[
+                                { key: "me", label: "Me", href: href("me", rangeKey) },
+                                { key: "group", label: "Group", href: href("group", rangeKey) },
+                            ]}
+                        />
+                        <SegmentedControl
+                            aria-label="Range"
+                            value={rangeKey}
+                            items={RANGE_KEYS.map((r) => ({ key: r, label: RANGE_LABELS[r], href: href(tab, r) }))}
+                        />
+                    </div>
+                }
+            />
 
-                <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <SegmentedControl
-                        aria-label="Scope"
-                        value={tab}
-                        items={[
-                            { key: "me", label: "Me", href: href("me", rangeKey) },
-                            { key: "group", label: "Group", href: href("group", rangeKey) },
-                        ]}
-                    />
-                    <SegmentedControl
-                        aria-label="Range"
-                        value={rangeKey}
-                        items={RANGE_KEYS.map((r) => ({ key: r, label: RANGE_LABELS[r], href: href(tab, r) }))}
-                    />
-                </div>
-                <p className="mb-6 text-xs text-faint">
-                    View charts only count views recorded since detailed view tracking was introduced; lifetime view totals include older views.
-                </p>
+            <p className="text-xs text-faint">
+                View charts only count views recorded since detailed view tracking was introduced; lifetime view totals include older views.
+            </p>
 
-                <Suspense
-                    key={`${tab}-${rangeKey}`}
-                    fallback={
-                        <div className="grid gap-6">
-                            <SectionSkeleton height="h-28" />
-                            <SectionSkeleton />
-                            <SectionSkeleton />
-                        </div>
-                    }
-                >
-                    {tab === "me" ? (
-                        <MeSections userId={session.user.id} range={range} />
-                    ) : (
-                        <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
-                    )}
-                </Suspense>
-            </div>
-        </div>
+            <Suspense
+                key={`${tab}-${rangeKey}`}
+                fallback={
+                    <div className="grid gap-6">
+                        <SectionSkeleton height="h-28" />
+                        <SectionSkeleton />
+                        <SectionSkeleton />
+                    </div>
+                }
+            >
+                {tab === "me" ? (
+                    <MeSections userId={session.user.id} range={range} />
+                ) : (
+                    <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
+                )}
+            </Suspense>
+        </PageShell>
     );
 }

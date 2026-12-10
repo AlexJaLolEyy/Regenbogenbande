@@ -10,7 +10,9 @@ import { useAccent } from "@/src/lib/hooks/use-accent"
 import { cn } from "@/src/lib/utils"
 import { addToast, Button, Input, Skeleton } from "@/src/lib/heroui"
 import { motion } from "motion/react"
-import { Camera, Check, LogOut } from "lucide-react"
+import { PageHeader } from "@/src/lib/components/ui/page-header"
+import { PageShell } from "@/src/lib/components/ui/page-shell"
+import { Camera, Check, LogOut, Settings2 } from "lucide-react"
 import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
@@ -137,27 +139,25 @@ export default function ProfileClient() {
 
     if (isSessionPending) {
         return (
-            <div className="w-full text-foreground">
-                <div className="container mx-auto max-w-4xl p-6 pt-8">
-                    <Skeleton className="mb-2 h-9 w-40 rounded-lg" />
-                    <Skeleton className="mb-10 h-4 w-64 rounded" />
-                    <Skeleton className="h-72 rounded-2xl" />
-                </div>
-            </div>
+            <PageShell variant="scroll" className="mx-auto w-full max-w-4xl">
+                <Skeleton className="mb-2 h-9 w-40 rounded-lg" />
+                <Skeleton className="mb-10 h-4 w-64 rounded" />
+                <Skeleton className="h-72 rounded-2xl" />
+            </PageShell>
         )
     }
 
     const accentLabel = ACCENT_OPTIONS.find((a) => a.id === activeAccent)?.label ?? "Default"
 
     return (
-        <div className="w-full text-foreground">
-            <div className="container mx-auto max-w-4xl p-6 pt-8">
-                <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-                    <h1 className="mb-1 text-2xl font-semibold tracking-tight md:text-3xl">Settings</h1>
-                    <p className="text-sm text-muted-foreground">Manage your profile, appearance and account</p>
-                </motion.div>
+        <PageShell variant="scroll" className="mx-auto w-full max-w-4xl">
+                <PageHeader
+                    icon={Settings2}
+                    title="Settings"
+                    subtitle="Manage your profile, appearance and account"
+                />
 
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-border bg-card/70 px-6 py-8 shadow-sm backdrop-blur-md md:px-8">
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-2xl border border-border bg-card/70 px-6 py-8 shadow-sm backdrop-blur-md md:px-8">
                     <Section title="Profile" description="Your avatar and the name other people see.">
                         <div className="flex flex-col gap-6">
                             <div className="flex items-center gap-5">
@@ -295,7 +295,6 @@ export default function ProfileClient() {
                         </div>
                     </Section>
                 </motion.div>
-            </div>
-        </div>
+        </PageShell>
     )
 }

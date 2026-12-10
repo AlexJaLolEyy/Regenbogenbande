@@ -1,5 +1,5 @@
 "use client";
-import { Info } from "lucide-react";
+import { Info, MessageSquareQuote } from "lucide-react";
 
 import { updateQuoteElement } from "@/src/app/(content)/quotes/(detail)/[id]/edit/actions";
 import { getAllUsers } from "@/src/lib/actions/data-fetching";
@@ -7,6 +7,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { EditSaveBar, useUnsavedChangesWarning } from "@/src/lib/components/shared/edit-save-bar";
 import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/upload-meta-fields";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { QuoteActionInput } from "@/src/lib/utils/quote-utils";
@@ -109,7 +110,16 @@ export default function QuoteEdit({ quote }: { quote: Quote }) {
 
     return (
         <PageShell variant="scroll">
-            <div className="mx-auto w-full max-w-400 px-4 pb-12 pt-8 md:px-8">
+            <PageHeader
+                icon={MessageSquareQuote}
+                title="Edit quote"
+                crumbs={[
+                    { icon: MessageSquareQuote, label: "Quotes", href: "/quotes" },
+                    { label: `Quote by ${quote.uploadedBy.username}`, href: `/quotes/${quote.id}` },
+                    { label: "Edit" },
+                ]}
+            />
+            <div className="mx-auto w-full max-w-400 pb-12 pt-4">
                 <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
 
                     {/* Preview, same height as the message well */}

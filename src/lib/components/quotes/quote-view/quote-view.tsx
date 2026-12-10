@@ -5,7 +5,7 @@ import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { cn } from '@/src/lib/utils';
 import { Comment, Quote } from '@/src/lib/types/types';
 import { Button } from '@/src/lib/heroui';
-import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronsDownUp, ChevronsUpDown, MessageSquareQuote } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
@@ -48,6 +48,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
     return (
         <ViewPage
             backHref="/quotes"
+            icon={MessageSquareQuote}
             title={title}
             stage={
                 <div className="space-y-2">

@@ -1,6 +1,6 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
+import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
@@ -40,6 +40,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
+import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 import type { EditorSegment, VideoClip, VideoEditorResult, VideoJobSpec } from "./video-editor/types";
 import { ImportProgress } from "./import-progress";
@@ -389,7 +390,8 @@ export default function VideoUpload() {
 
   return (
     <PageShell variant="scroll">
-      <div className="w-full h-full pt-8 pb-4 md:pb-8 px-4 md:px-8 min-h-screen">
+      <PageHeader icon={Clapperboard} title="Upload clip" subtitle="Add a new video to the archive" />
+      <div className="w-full pb-8 pt-4">
 
         <Modal isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} backdrop="blur">
           <ModalContent className="glass-panel border border-border text-foreground bg-elevated">

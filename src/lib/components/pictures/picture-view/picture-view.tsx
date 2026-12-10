@@ -3,7 +3,7 @@
 import { Comment, Picture } from '@/src/lib/types/types';
 import type { ReactNode } from 'react';
 import { Button } from "@/src/lib/heroui";
-import { Maximize2 } from 'lucide-react';
+import { Images, Maximize2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
@@ -34,6 +34,7 @@ export default function PictureView({
     return (
         <ViewPage
             backHref="/pictures"
+            icon={Images}
             title={picture.title}
             stage={
                 <Stage className="relative h-[min(calc(100svh-9rem),900px)] min-h-80 bg-black">

@@ -12,9 +12,5 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/");
   }
 
-  return (
-    <div className="min-h-[calc(100vh-3rem)] w-full overflow-x-hidden bg-background text-foreground">
-      <div className="container mx-auto max-w-350 p-6 pt-8">{children}</div>
-    </div>
-  );
+  return <div className="h-full w-full overflow-x-hidden text-foreground">{children}</div>;
 }

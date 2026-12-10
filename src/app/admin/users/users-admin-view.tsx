@@ -29,7 +29,9 @@ import {
     useDisclosure,
 } from "@/src/lib/heroui"
 import { AnimatePresence, motion } from "motion/react"
-import { Copy, Lock, Mail, RotateCcw, Search, ShieldMinus, ShieldPlus, Trash2, UserPlus, Users } from "lucide-react"
+import { PageHeader } from "@/src/lib/components/ui/page-header"
+import { PageShell } from "@/src/lib/components/ui/page-shell"
+import { Copy, Lock, Mail, RotateCcw, Search, ShieldMinus, ShieldPlus, Trash2, UserPlus, UsersRound } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { createInvite, deleteInvite, deleteUser, getInvites, getUsers, restoreUser, updateUserRole } from "./actions"
 
@@ -348,30 +350,25 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
         )
     }
     return (
+        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
         <div className="w-full">
-            <div className="relative z-10 px-4 pt-6 md:px-8">
-                <motion.div
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
-                >
-                    <div>
-                        <h1 className="mb-1 flex items-center gap-3 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                            <Users size={22} className="text-muted-foreground" />
-                            Users
-                        </h1>
-                        <p className="text-sm text-muted-foreground">Manage who has access and what they can do.</p>
-                    </div>
-                    <Button
-                        onPress={() => { setCreateResult(null); setNewRole("member"); onOpen(); }}
-                        className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground hover:opacity-90"
-                        startContent={<UserPlus size={18} />}
-                    >
-                        New invite
-                    </Button>
-                </motion.div>
+            <div className="relative z-10">
+                <PageHeader
+                    icon={UsersRound}
+                    title="Users"
+                    subtitle="Manage who has access and what they can do."
+                    actions={
+                        <Button
+                            onPress={() => { setCreateResult(null); setNewRole("member"); onOpen(); }}
+                            className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
+                            startContent={<UserPlus size={16} />}
+                        >
+                            New invite
+                        </Button>
+                    }
+                />
 
-                <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+                <div className="mb-6 mt-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <SegmentedControl
                         aria-label="User management"
                         value={activeTab}
@@ -649,5 +646,6 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                 </ModalContent>
             </Modal>
         </div>
+        </PageShell>
     )
 }

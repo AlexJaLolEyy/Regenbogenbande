@@ -1,6 +1,6 @@
 "use client"
 import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { CircleArrowUp, Crop, FileImage, HardDrive, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
+import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
@@ -37,6 +37,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import type { Category, PictureUploadForm, User } from "../../../types/types";
 import { GlassDropZone } from "../../ui/glass-drop-zone";
+import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 const ImageCropper = dynamic(
   () => import("./image-cropper").then((m) => ({ default: m.ImageCropper })),
@@ -235,7 +236,8 @@ export default function PictureUpload() {
 
   return (
     <PageShell variant="scroll">
-      <div className="w-full h-full pt-8 pb-4 md:pb-8 px-4 md:px-8 min-h-screen">
+      <PageHeader icon={Images} title="Upload picture" subtitle="Add a new photo to the archive" />
+      <div className="w-full pb-8 pt-4">
 
         {/* Image Crop Modal */}
         <Modal

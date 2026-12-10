@@ -17,8 +17,9 @@ import {
     useDisclosure
 } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "motion/react";
-import { Eye, EyeOff, Search } from "lucide-react";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
+import { PageShell } from "@/src/lib/components/ui/page-shell";
+import { Eye, EyeOff, Globe, Search } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { getContentById, getPublishedContent, toggleVisibility } from "./actions";
@@ -113,18 +114,16 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
         : allItems;
 
     return (
+        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
         <div className="w-full">
-            <div className="relative z-10 px-4 pt-6 md:px-8">
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-8"
-                >
-                    <h1 className="mb-1 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Publishing</h1>
-                    <p className="text-sm text-muted-foreground">Choose which items are visible to guests. Everything else stays members-only.</p>
-                </motion.div>
+            <div className="relative z-10">
+                <PageHeader
+                    icon={Globe}
+                    title="Publishing"
+                    subtitle="Choose which items are visible to guests. Everything else stays members-only."
+                />
 
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
                     {/* Left: published list */}
                     <div className="space-y-4 lg:col-span-2">
                         <SegmentedControl
@@ -318,5 +317,6 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                 </Modal>
             </div>
         </div>
+        </PageShell>
     );
 }

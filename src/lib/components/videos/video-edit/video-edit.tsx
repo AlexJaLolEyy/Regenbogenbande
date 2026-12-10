@@ -1,5 +1,5 @@
 "use client";
-import { Calendar, Clock, Eye, Globe, Info, Lock, Monitor, Star } from "lucide-react";
+import { Calendar, Clapperboard, Clock, Eye, Globe, Info, Lock, Monitor, Star } from "lucide-react";
 
 import { updateVideoElement } from "@/src/app/(content)/videos/(detail)/[id]/edit/actions";
 import { useSession } from "@/src/lib/auth-client";
@@ -7,6 +7,7 @@ import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { EditSaveBar, useUnsavedChangesWarning } from "@/src/lib/components/shared/edit-save-bar";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate, formatDuration } from "@/src/lib/utils/format";
@@ -85,7 +86,16 @@ export default function VideoEdit({ video }: { video: Video }) {
 
     return (
         <PageShell variant="scroll">
-            <div className="mx-auto w-full max-w-400 px-4 pb-12 pt-8 md:px-8">
+            <PageHeader
+                icon={Clapperboard}
+                title="Edit clip"
+                crumbs={[
+                    { icon: Clapperboard, label: "Videos", href: "/videos" },
+                    { label: video.title, href: `/videos/${video.id}` },
+                    { label: "Edit" },
+                ]}
+            />
+            <div className="mx-auto w-full max-w-400 pb-12 pt-4">
                 <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
                     {/* Preview */}
                     <motion.div

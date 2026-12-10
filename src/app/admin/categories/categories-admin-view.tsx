@@ -22,6 +22,8 @@ import {
 } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
+import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { ArrowUpRight, ChevronDown, Edit2, ImagePlus, MoreVertical, Plus, Search, Tags, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -190,27 +192,25 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
     };
 
     return (
-        <div className="w-full">
-            <div className="relative z-10 px-4 pt-6 md:px-8">
-                <motion.div
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end"
-                >
-                    <div>
-                        <h1 className="mb-1 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Categories</h1>
-                        <p className="text-sm text-muted-foreground">Group videos and pictures. Quotes do not use categories.</p>
-                    </div>
-                    <Button
-                        className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground hover:opacity-90"
-                        startContent={<Plus size={18} />}
-                        onPress={handleOpenAdd}
-                    >
-                        Add category
-                    </Button>
-                </motion.div>
+        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
+            <div className="w-full">
+            <div className="relative z-10">
+                <PageHeader
+                    icon={Tags}
+                    title="Categories"
+                    subtitle="Group videos and pictures. Quotes do not use categories."
+                    actions={
+                        <Button
+                            className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
+                            startContent={<Plus size={16} />}
+                            onPress={handleOpenAdd}
+                        >
+                            Add category
+                        </Button>
+                    }
+                />
 
-                <div className="mb-6">
+                <div className="mb-6 mt-8">
                     <Input
                         isClearable
                         className="w-full sm:max-w-sm"
@@ -405,5 +405,6 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                 </ModalContent>
             </Modal>
         </div>
+        </PageShell>
     );
 }

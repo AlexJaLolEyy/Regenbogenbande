@@ -1,5 +1,5 @@
 "use client";
-import { Calendar, Eye, FileImage, Globe, Info, Lock, Monitor, Star } from "lucide-react";
+import { Calendar, Eye, FileImage, Globe, Images, Info, Lock, Monitor, Star } from "lucide-react";
 
 import { updatePictureElement } from "@/src/app/(content)/pictures/(detail)/[id]/edit/actions";
 import { useSession } from "@/src/lib/auth-client";
@@ -7,6 +7,7 @@ import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { EditSaveBar, useUnsavedChangesWarning } from "@/src/lib/components/shared/edit-save-bar";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
+import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate } from "@/src/lib/utils/format";
@@ -86,7 +87,16 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
 
     return (
         <PageShell variant="scroll">
-            <div className="mx-auto w-full max-w-400 px-4 pb-12 pt-8 md:px-8">
+            <PageHeader
+                icon={Images}
+                title="Edit picture"
+                crumbs={[
+                    { icon: Images, label: "Pictures", href: "/pictures" },
+                    { label: picture.title, href: `/pictures/${picture.id}` },
+                    { label: "Edit" },
+                ]}
+            />
+            <div className="mx-auto w-full max-w-400 pb-12 pt-4">
                 <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
                     {/* Preview: same stage as the detail page */}
                     <motion.div

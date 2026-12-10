@@ -2,20 +2,15 @@
 
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
-import { addToast, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Tooltip, useDisclosure } from "@/src/lib/heroui";
-import { ArrowLeft, MoreVertical, Pencil, Share2, Star, Trash2 } from "lucide-react";
+import { addToast, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, useDisclosure } from "@/src/lib/heroui";
+import { MoreVertical, Pencil, Share2, Star, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { ConfirmDeleteModal } from "../ui/confirm-delete-modal";
 import { useDeleteContent } from "../ui/delete-button";
+import { PageHeader } from "../ui/page-header";
 import { PageShell } from "../ui/page-shell";
-
-const LIST_LABELS: Record<string, string> = {
-    "/videos": "Videos",
-    "/pictures": "Pictures",
-    "/quotes": "Quotes",
-};
 
 /**
  * Page wrapper shared by all three detail views: slim back row, then a split layout.
@@ -25,6 +20,8 @@ const LIST_LABELS: Record<string, string> = {
 export const ViewPage = ({
     backHref,
     title,
+    icon,
+    subtitle,
     stage,
     panel,
     below,
@@ -32,6 +29,8 @@ export const ViewPage = ({
 }: {
     backHref: string;
     title: string;
+    icon: LucideIcon;
+    subtitle?: string;
     stage: React.ReactNode;
     panel: React.ReactNode;
     below?: React.ReactNode;
@@ -52,30 +51,13 @@ export const ViewPage = ({
         return () => window.removeEventListener("keydown", onKey);
     }, [router, backHref]);
 
-    const listLabel = LIST_LABELS[backHref] ?? "Back";
-
     return (
         <PageShell variant="scroll">
-            <div className="w-full px-4 pb-8 pt-4 md:px-8">
+            <div className="w-full pb-8">
                 <div className="mx-auto max-w-450">
-                    <div className="mb-4 flex h-10 items-center gap-3">
-                        <Tooltip content="Back">
-                            <Link
-                                href={asRoute(backHref)}
-                                aria-label={`Back to ${listLabel}`}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
-                            >
-                                <ArrowLeft size={16} />
-                            </Link>
-                        </Tooltip>
-                        <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                            <Link href={asRoute(backHref)} className="shrink-0 transition-colors hover:text-foreground">
-                                {listLabel}
-                            </Link>
-                            <span aria-hidden>/</span>
-                            <span className="truncate text-foreground">{title}</span>
-                        </nav>
-                        <kbd className="ml-auto hidden rounded border border-border px-1.5 py-0.5 text-[11px] text-faint md:inline">Esc</kbd>
+                    <div className="mb-6 flex items-start gap-3">
+                        <PageHeader backHref={backHref} icon={icon} title={title} subtitle={subtitle} className="min-w-0 flex-1" />
+                        <kbd className="mt-2 hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] text-faint md:inline">Esc</kbd>
                     </div>
 
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">

@@ -1,6 +1,6 @@
 "use client";
 import { PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { Save } from "lucide-react";
+import { MessageSquareQuote, Save } from "lucide-react";
 
 import { createQuote } from "@/src/app/(content)/quotes/(detail)/upload/actions";
 import { getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";
 import type { QuoteUploadForm, User } from "../../../types/types";
+import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 import { MessageListEditor } from "../message-list-editor";
 import { QuoteLivePreview } from "../quote-live-preview";
@@ -123,7 +124,8 @@ export default function QuoteUpload() {
 
   return (
     <PageShell variant="scroll">
-      <div className="mx-auto w-full max-w-400 px-4 pb-8 pt-8 md:px-8">
+      <PageHeader icon={MessageSquareQuote} title="Add quote" subtitle="Capture a conversation worth remembering" />
+      <div className="mx-auto w-full max-w-400 pb-8 pt-4">
         <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
 
           {/* Left: live preview, sticky on desktop */}
