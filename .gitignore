@@ -54,5 +54,10 @@ next-env.d.ts
 # alt designs
 /src/app/new-design-approach/
 
+# Cursor agent skills (local tooling)
+.cursor/skills/
+.agents/
+skills-lock.json
+
 /components*
 !.env.example
