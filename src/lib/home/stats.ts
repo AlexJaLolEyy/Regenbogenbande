@@ -47,6 +47,37 @@ export async function getHomeStats(scope: "public" | "all"): Promise<HomeStats> 
   return computeHomeStats(scope)
 }
 
+/** Public video + picture thumbnails for the home memory-field hero (deduped). */
+export async function getPublicHeroThumbnails(): Promise<string[]> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("videos")
+  cacheTag("pictures")
+  const [videos, pictures] = await Promise.all([
+    prisma.video.findMany({
+      where: { isPublic: true, thumbnailUrl: { not: "" } },
+      take: 12,
+      orderBy: { createdAt: "desc" },
+      select: { thumbnailUrl: true },
+    }),
+    prisma.picture.findMany({
+      where: { isPublic: true, thumbnailUrl: { not: "" } },
+      take: 12,
+      orderBy: { createdAt: "desc" },
+      select: { thumbnailUrl: true },
+    }),
+  ])
+  const seen = new Set<string>()
+  const urls: string[] = []
+  for (const row of [...videos, ...pictures]) {
+    if (!seen.has(row.thumbnailUrl)) {
+      seen.add(row.thumbnailUrl)
+      urls.push(row.thumbnailUrl)
+    }
+  }
+  return urls
+}
+
 export async function getLatestPublicClips(): Promise<HomeClip[]> {
   "use cache"
   cacheLife("minutes")

@@ -201,9 +201,9 @@ body {
   --theme-accent: #1F1F22;
   --ring: var(--theme-accent);
   --accent-soft: color-mix(in srgb, var(--theme-accent) 14%, transparent);
-  /* Aura fallback (slate blue) so the hero/login background has color when accent = neutral */
-  --aura-1: #5B7BA6;
-  --aura-2: #6B8FA3;
+  /* Neutral light aura (hero/login when accent = default) */
+  --aura-1: #7F9BD0;
+  --aura-2: #C9A0B8;
   --discord: #5865F2;
 
   --chart-1: var(--theme-accent);

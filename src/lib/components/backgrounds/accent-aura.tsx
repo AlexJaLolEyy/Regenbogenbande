@@ -17,7 +17,7 @@ export function AccentAura({ className }: { className?: string }) {
 
     return (
         <div aria-hidden className={cn("pointer-events-none absolute inset-0 -z-10 overflow-hidden", className)}>
-            <div className="absolute inset-0 opacity-[0.22] dark:opacity-[0.35]">
+            <div className="absolute inset-0 opacity-[0.5] mix-blend-multiply dark:opacity-[0.35] dark:mix-blend-normal">
                 <div
                     className="absolute -left-[10%] -top-[20%] h-[60vmax] w-[60vmax] rounded-full blur-3xl"
                     style={{ background: "radial-gradient(circle, var(--aura-1) 0%, transparent 65%)", ...anim("aura-drift-a", 48) }}
