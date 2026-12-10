@@ -8,7 +8,9 @@ import { FIELD_INPUT, PRIMARY_CTA } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { useAccent } from "@/src/lib/hooks/use-accent"
 import { cn } from "@/src/lib/utils"
-import { addToast, Button, Input, Skeleton } from "@/src/lib/heroui"
+import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit"
+import { addToast, Button, Input, Modal, ModalBody, ModalContent, ModalHeader, Skeleton } from "@/src/lib/heroui"
+import dynamic from "next/dynamic"
 import { motion } from "motion/react"
 import { PageHeader } from "@/src/lib/components/ui/page-header"
 import { PageShell } from "@/src/lib/components/ui/page-shell"
@@ -17,6 +19,11 @@ import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { updateDisplayName, updateProfilePicture } from "./actions"
+
+const ImageCropper = dynamic(
+    () => import("@/src/lib/components/pictures/picture-upload/image-cropper").then((m) => ({ default: m.ImageCropper })),
+    { ssr: false, loading: () => <div className="h-[60dvh] animate-pulse rounded-xl bg-muted" /> }
+)
 
 const THEME_OPTIONS = [
     { id: "light", label: "Light" },
@@ -77,6 +84,8 @@ export default function ProfileClient() {
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [isUploading, setIsUploading] = useState(false)
+    const [avatarDraft, setAvatarDraft] = useState<File | null>(null)
+    const [isCropOpen, setIsCropOpen] = useState(false)
     const [mounted, setMounted] = useState(false)
     const role = getEffectiveRole(session)
 
@@ -103,11 +112,15 @@ export default function ProfileClient() {
         setIsLoading(false)
     }
 
-    const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleAvatarSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         e.target.value = ""
         if (!file) return
+        setAvatarDraft(file)
+        setIsCropOpen(true)
+    }
 
+    const uploadAvatarFile = async (file: File) => {
         setIsUploading(true)
         try {
             const formData = new FormData()
@@ -124,6 +137,12 @@ export default function ProfileClient() {
         } finally {
             setIsUploading(false)
         }
+    }
+
+    const handleAvatarCropApply = async (croppedFile: File) => {
+        setIsCropOpen(false)
+        setAvatarDraft(null)
+        await uploadAvatarFile(croppedFile)
     }
 
     const handleLogout = async () => {
@@ -151,6 +170,41 @@ export default function ProfileClient() {
 
     return (
         <PageShell variant="scroll" className="mx-auto w-full max-w-4xl">
+                <Modal
+                    isOpen={isCropOpen}
+                    onOpenChange={(open) => {
+                        setIsCropOpen(open)
+                        if (!open) setAvatarDraft(null)
+                    }}
+                    backdrop="blur"
+                    classNames={{ ...MODAL_CLASSNAMES, base: `${MODAL_CLASSNAMES.base} max-w-[min(1000px,94vw)]` }}
+                >
+                    <ModalContent>
+                        {() => (
+                            <>
+                                <ModalHeader className="text-foreground">Crop profile photo</ModalHeader>
+                                <ModalBody className="p-4">
+                                    {avatarDraft && (
+                                        <ImageCropper
+                                            imageFile={avatarDraft}
+                                            shape="circle"
+                                            fixedAspect={1}
+                                            showAspectTabs={false}
+                                            outputSize={{ width: 512, height: 512 }}
+                                            outputMimeType="image/webp"
+                                            onApply={handleAvatarCropApply}
+                                            onCancel={() => {
+                                                setIsCropOpen(false)
+                                                setAvatarDraft(null)
+                                            }}
+                                        />
+                                    )}
+                                </ModalBody>
+                            </>
+                        )}
+                    </ModalContent>
+                </Modal>
+
                 <PageHeader
                     icon={Settings2}
                     title="Settings"

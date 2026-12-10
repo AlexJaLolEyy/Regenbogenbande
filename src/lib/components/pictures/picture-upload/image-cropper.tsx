@@ -2,7 +2,7 @@
 
 import { addToast, Button, Slider, Tab, Tabs } from "@/src/lib/heroui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Cropper, type CropperRef } from "react-advanced-cropper";
+import { CircleStencil, Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
 import { getCroppedImg } from "./get-cropped-img";
 
@@ -10,6 +10,11 @@ interface ImageCropperProps {
   imageFile: File;
   onApply: (croppedFile: File) => void;
   onCancel: () => void;
+  shape?: "rect" | "circle";
+  fixedAspect?: number;
+  outputSize?: { width: number; height: number };
+  outputMimeType?: string;
+  showAspectTabs?: boolean;
 }
 
 const ASPECT_OPTIONS = [
@@ -19,7 +24,16 @@ const ASPECT_OPTIONS = [
   { key: "4:3", label: "4:3", value: 4 / 3 },
 ] as const;
 
-export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps) {
+export function ImageCropper({
+  imageFile,
+  onApply,
+  onCancel,
+  shape = "rect",
+  fixedAspect,
+  outputSize,
+  outputMimeType,
+  showAspectTabs = true,
+}: ImageCropperProps) {
   const cropperRef = useRef<CropperRef>(null);
   const [imageSrc, setImageSrc] = useState<string | null>(null);
 
@@ -32,10 +46,11 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
   }, [imageFile]);
 
   const [zoom, setZoom] = useState(1);
-  const [aspectKey, setAspectKey] = useState<string>("free");
+  const [aspectKey, setAspectKey] = useState<string>(fixedAspect === 1 ? "1:1" : "free");
   const [isApplying, setIsApplying] = useState(false);
 
-  const aspect = ASPECT_OPTIONS.find((o) => o.key === aspectKey)?.value;
+  const aspect = fixedAspect ?? ASPECT_OPTIONS.find((o) => o.key === aspectKey)?.value;
+  const circle = shape === "circle";
 
   // The cropper only zooms relatively, so the slider applies the ratio to its previous value.
   const handleZoom = useCallback(
@@ -65,7 +80,8 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
           height: Math.round(coordinates.height),
         },
         imageFile.name,
-        imageFile.type || "image/jpeg"
+        outputMimeType ?? (imageFile.type || "image/jpeg"),
+        outputSize
       );
       onApply(croppedFile);
     } catch {
@@ -73,7 +89,7 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
     } finally {
       setIsApplying(false);
     }
-  }, [imageFile.name, imageFile.type, imageSrc, onApply]);
+  }, [imageFile.name, imageFile.type, imageSrc, onApply, outputMimeType, outputSize]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -83,12 +99,13 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
             ref={cropperRef}
             src={imageSrc}
             className="h-full w-full"
+            stencilComponent={circle ? CircleStencil : undefined}
             stencilProps={{
               aspectRatio: aspect,
               movable: true,
-              resizable: true,
-              handlers: true,
-              lines: true,
+              resizable: !circle,
+              handlers: !circle,
+              lines: !circle,
             }}
           />
         ) : null}
@@ -112,21 +129,23 @@ export function ImageCropper({ imageFile, onApply, onCancel }: ImageCropperProps
         />
       </div>
 
-      <Tabs
-        selectedKey={aspectKey}
-        onSelectionChange={(key) => setAspectKey(key as string)}
-        variant="bordered"
-        size="sm"
-        classNames={{
-          tabList: "bg-muted border border-border",
-          tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground text-xs",
-          cursor: "bg-primary",
-        }}
-      >
-        {ASPECT_OPTIONS.map((opt) => (
-          <Tab key={opt.key} title={opt.label} />
-        ))}
-      </Tabs>
+      {showAspectTabs && !circle && fixedAspect === undefined ? (
+        <Tabs
+          selectedKey={aspectKey}
+          onSelectionChange={(key) => setAspectKey(key as string)}
+          variant="bordered"
+          size="sm"
+          classNames={{
+            tabList: "bg-muted border border-border",
+            tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground text-xs",
+            cursor: "bg-primary",
+          }}
+        >
+          {ASPECT_OPTIONS.map((opt) => (
+            <Tab key={opt.key} title={opt.label} />
+          ))}
+        </Tabs>
+      ) : null}
 
       <div className="flex gap-3 border-t border-divider pt-4">
         <Button

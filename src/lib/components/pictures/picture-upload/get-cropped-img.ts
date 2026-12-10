@@ -21,15 +21,18 @@ export async function getCroppedImg(
   imageSrc: string,
   pixelCrop: PixelCrop,
   fileName: string,
-  mimeType = "image/jpeg"
+  mimeType = "image/jpeg",
+  outputSize?: { width: number; height: number }
 ): Promise<File> {
   const image = await createImage(imageSrc);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas context unavailable");
 
-  canvas.width = pixelCrop.width;
-  canvas.height = pixelCrop.height;
+  const outW = outputSize?.width ?? pixelCrop.width;
+  const outH = outputSize?.height ?? pixelCrop.height;
+  canvas.width = outW;
+  canvas.height = outH;
 
   ctx.drawImage(
     image,
@@ -39,8 +42,8 @@ export async function getCroppedImg(
     pixelCrop.height,
     0,
     0,
-    pixelCrop.width,
-    pixelCrop.height
+    outW,
+    outH
   );
 
   return new Promise((resolve, reject) => {
@@ -51,11 +54,12 @@ export async function getCroppedImg(
           return;
         }
         const baseName = fileName.replace(/\.[^/.]+$/, "");
-        const ext = mimeType === "image/png" ? "png" : "jpg";
+        const ext =
+          mimeType === "image/webp" ? "webp" : mimeType === "image/png" ? "png" : "jpg";
         resolve(new File([blob], `${baseName}-cropped.${ext}`, { type: mimeType }));
       },
       mimeType,
-      0.92
+      mimeType === "image/webp" ? 0.9 : 0.92
     );
   });
 }
