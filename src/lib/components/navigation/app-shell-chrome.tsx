@@ -1,59 +1,13 @@
 "use client";
 
-import { asRoute } from "@/src/lib/routes";
+import { AccentAura } from "@/src/lib/components/backgrounds/accent-aura";
 import { cn } from "@/src/lib/utils";
-import { ChevronRight, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
+import NextImage from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HEADER_ACTION_ID } from "./header-action";
 import { MainSidebar } from "./main-sidebar";
 import { useSidebar } from "./sidebar-context";
-
-const LABELS: Record<string, string> = {
-  videos: "Videos",
-  pictures: "Pictures",
-  quotes: "Quotes",
-  profile: "Settings",
-  admin: "Admin",
-  categories: "Categories",
-  users: "Users",
-  content: "Publishing",
-  analytics: "Statistics",
-  upload: "Upload",
-  edit: "Edit",
-};
-
-function Breadcrumbs() {
-  const pathname = usePathname();
-  const segments = pathname.split("/").filter(Boolean);
-
-  const crumbs = segments
-    .map((seg, i) => ({
-      href: "/" + segments.slice(0, i + 1).join("/"),
-      label: LABELS[seg] ?? (seg.length > 12 ? null : seg),
-    }))
-    .filter((c): c is { href: string; label: string } => c.label !== null);
-
-  return (
-    <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-      <Link href="/" className="text-muted-foreground transition-colors hover:text-foreground">
-        Overview
-      </Link>
-      {crumbs.map((c, i) => (
-        <span key={c.href} className="flex min-w-0 items-center gap-1.5">
-          <ChevronRight size={14} className="shrink-0 text-faint" />
-          {i === crumbs.length - 1 ? (
-            <span className="truncate font-medium text-foreground">{c.label}</span>
-          ) : (
-            <Link href={asRoute(c.href)} className="truncate text-muted-foreground transition-colors hover:text-foreground">
-              {c.label}
-            </Link>
-          )}
-        </span>
-      ))}
-    </nav>
-  );
-}
 
 export function AppShellChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -63,24 +17,41 @@ export function AppShellChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-shell" aria-hidden>
+        <AccentAura className="opacity-40 mix-blend-multiply dark:opacity-25 dark:mix-blend-normal" />
+      </div>
+
       <MainSidebar />
+
       <div
         style={{ "--sidebar-w": collapsed ? "72px" : "16rem" } as React.CSSProperties}
-        className={cn("min-h-screen transition-[padding] duration-200 ease-out md:pl-(--sidebar-w)")}
+        className={cn("relative flex min-h-dvh flex-col transition-[padding] duration-200 ease-out md:pl-(--sidebar-w)")}
       >
-        <header className="sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md">
+        <div className="flex h-12 shrink-0 items-center gap-3 border-b border-border/60 px-4 md:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted md:hidden"
+            className="rounded-xl p-1.5 text-muted-foreground hover:bg-foreground/[0.05]"
           >
-            <Menu size={20} />
+            <Menu size={20} strokeWidth={1.75} />
           </button>
-          <Breadcrumbs />
-          <div id={HEADER_ACTION_ID} className="ml-auto flex items-center gap-2" />
-        </header>
-        {children}
+          <Link href="/" className="flex min-w-0 items-center gap-2">
+            <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={24} height={24} className="shrink-0" />
+            <span className="truncate text-sm font-semibold tracking-tight text-foreground">Regenbogenbande</span>
+          </Link>
+        </div>
+
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col",
+            "md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:max-h-[calc(100dvh-1rem)]",
+            "md:overflow-hidden md:rounded-2xl md:border md:border-border/70 md:bg-background",
+            "md:shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)]"
+          )}
+        >
+          <div className="h-full min-h-0 overflow-y-auto">{children}</div>
+        </div>
       </div>
     </>
   );
