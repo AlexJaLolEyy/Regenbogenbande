@@ -52,14 +52,15 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
             title={title}
             stage={
                 <div className="space-y-2">
-                    <Stage className="flex flex-col bg-surface">
-                        <div className="relative">
+                    <Stage className="flex min-h-[420px] flex-col bg-surface">
+                        <div className="relative flex min-h-[420px] flex-1 flex-col">
                             <div
                                 ref={wellRef}
                                 onScroll={updateFade}
                                 className={cn(
-                                    'space-y-2 overflow-y-auto p-6 custom-scrollbar md:p-10',
-                                    !expanded && 'max-h-[min(60svh,640px)]'
+                                    'flex flex-1 flex-col space-y-2 overflow-y-auto p-6 custom-scrollbar md:p-10',
+                                    !expanded && 'max-h-[min(60svh,640px)]',
+                                    !fade.overflowing && 'justify-center'
                                 )}
                             >
                                 {quote.messages.length === 0 && (

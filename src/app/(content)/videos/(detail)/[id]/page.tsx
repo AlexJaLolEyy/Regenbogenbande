@@ -37,8 +37,8 @@ async function VideoDetail({ params }: PageProps) {
       video={selectedVideo}
       initialComments={initialComments}
       recommendations={
-        <Suspense fallback={<RecommendationsFallback contentType="video" />}>
-          <RecommendationsSection contentType="video" recommendationsPromise={recommendationsPromise} />
+        <Suspense fallback={<RecommendationsFallback contentType="video" layout="stack" />}>
+          <RecommendationsSection contentType="video" layout="stack" recommendationsPromise={recommendationsPromise} />
         </Suspense>
       }
     />

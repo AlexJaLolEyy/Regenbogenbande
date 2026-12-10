@@ -36,6 +36,10 @@ export default function PictureView({
             backHref="/pictures"
             icon={Images}
             title={picture.title}
+            crumbs={[
+                { icon: Images, label: "Pictures", href: "/pictures" },
+                { label: picture.title },
+            ]}
             stage={
                 <Stage className="relative h-[min(calc(100svh-9rem),900px)] min-h-80 bg-black">
                     {/* Blurred backdrop fills the stage for any aspect ratio */}
