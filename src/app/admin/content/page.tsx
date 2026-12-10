@@ -15,7 +15,7 @@ import {
     ModalHeader,
     Pagination,
     useDisclosure
-} from "@heroui/react";
+} from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { Eye, EyeOff, Search } from "lucide-react";

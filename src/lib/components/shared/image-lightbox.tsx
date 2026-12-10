@@ -2,7 +2,7 @@
 import { Download, X } from "lucide-react";
 
 import React from 'react';
-import { Modal, ModalContent, Button } from "@heroui/react";
+import { Modal, ModalContent, Button } from "@/src/lib/heroui";
 import NextImage from 'next/image';
 
 interface ImageLightboxProps {

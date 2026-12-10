@@ -3,7 +3,7 @@
 import { useSession } from "@/src/lib/auth-client";
 import { DURATION, EASE } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
-import { Skeleton, Tooltip } from "@heroui/react";
+import { Skeleton, Tooltip } from "@/src/lib/heroui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { LogIn, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";

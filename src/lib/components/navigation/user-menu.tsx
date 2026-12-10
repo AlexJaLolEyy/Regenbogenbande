@@ -5,7 +5,7 @@ import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { ACCENT_OPTIONS } from "@/src/lib/accents";
 import { useAccent } from "@/src/lib/hooks/use-accent";
 import { cn } from "@/src/lib/utils";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger, Skeleton } from "@heroui/react";
+import { Dropdown, DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger, Skeleton } from "@/src/lib/heroui";
 import { Check, LogIn, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";

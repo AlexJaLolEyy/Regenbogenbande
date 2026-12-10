@@ -29,7 +29,7 @@ import {
   Tab,
   Tabs,
   Textarea
-} from "@heroui/react";
+} from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";

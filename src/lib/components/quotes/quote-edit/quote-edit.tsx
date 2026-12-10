@@ -10,7 +10,7 @@ import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/uplo
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { QuoteActionInput } from "@/src/lib/utils/quote-utils";
-import { addToast } from "@heroui/react";
+import { addToast } from "@/src/lib/heroui";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";

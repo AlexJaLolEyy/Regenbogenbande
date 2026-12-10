@@ -1,7 +1,7 @@
 "use client";
 
 import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@/src/lib/heroui";
 
 interface ConfirmDeleteModalProps {
   isOpen: boolean;

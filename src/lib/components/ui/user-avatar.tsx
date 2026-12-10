@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { Avatar } from "@heroui/react";
+import { Avatar } from "@/src/lib/heroui";
 import type { ComponentProps } from "react";
 
 /**

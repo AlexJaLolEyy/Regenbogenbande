@@ -1,7 +1,7 @@
 "use client";
 
 import { getPictureRecommendations, getVideoRecommendations, type RecommendationItem } from '@/src/lib/actions/recommendations';
-import { Button } from "@heroui/react";
+import { Button } from "@/src/lib/heroui";
 import NextImage from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

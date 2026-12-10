@@ -2,7 +2,7 @@
 
 import { deletePicture, deleteQuote, deleteVideo } from '@/src/lib/actions/delete-actions';
 import { useSession } from '@/src/lib/auth-client';
-import { addToast, useDisclosure } from "@heroui/react";
+import { addToast, useDisclosure } from "@/src/lib/heroui";
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';

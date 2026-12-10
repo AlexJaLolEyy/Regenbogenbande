@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Slider, Tab, Tabs } from "@heroui/react";
+import { Button, Slider, Tab, Tabs } from "@/src/lib/heroui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";

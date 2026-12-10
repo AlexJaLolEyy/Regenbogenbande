@@ -4,7 +4,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { canUpload, getEffectiveRole, isGuest } from "@/src/lib/auth-utils-shared";
 import { HeaderAction } from "./header-action";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
-import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@heroui/react";
+import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@/src/lib/heroui";
 import { Calendar, Eye, Filter, Image as ImageIcon, ListFilter, Plus, Quote, RotateCcw, Search, SlidersHorizontal, Users, Video, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";

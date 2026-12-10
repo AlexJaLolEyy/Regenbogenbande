@@ -24,7 +24,7 @@ import {
   Select,
   SelectItem,
   Textarea
-} from "@heroui/react";
+} from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';

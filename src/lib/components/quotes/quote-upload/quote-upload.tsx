@@ -7,7 +7,7 @@ import { getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
 import { useSession } from "@/src/lib/auth-client";
 import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/upload-meta-fields";
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { Button, Progress } from "@heroui/react";
+import { Button, Progress } from "@/src/lib/heroui";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";

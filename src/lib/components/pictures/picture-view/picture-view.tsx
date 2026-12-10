@@ -4,7 +4,7 @@ import { incrementView } from '@/src/lib/actions/views';
 import { queryKeys } from '@/src/lib/queries/query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { Comment, Picture } from '@/src/lib/types/types';
-import { Button } from "@heroui/react";
+import { Button } from "@/src/lib/heroui";
 import { Maximize2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useEffect, useRef, useState } from 'react';

@@ -8,7 +8,7 @@ import { SegmentedControl } from '@/src/lib/components/ui/segmented-control';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { useSession } from '@/src/lib/auth-client';
 import { Comment } from '@/src/lib/types/types';
-import { addToast, Button, Textarea } from "@heroui/react";
+import { addToast, Button, Textarea } from "@/src/lib/heroui";
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import React, { useMemo, useState } from 'react';

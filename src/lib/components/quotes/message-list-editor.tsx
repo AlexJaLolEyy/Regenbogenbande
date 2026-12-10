@@ -3,7 +3,7 @@
 import { FIELD_TEXTAREA } from "@/src/lib/components/ui/form-kit";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { User } from "@/src/lib/types/types";
-import { Button, Chip, Select, SelectItem, Textarea } from "@heroui/react";
+import { Button, Chip, Select, SelectItem, Textarea } from "@/src/lib/heroui";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { GripVertical, Info, MessageCircleMore, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";

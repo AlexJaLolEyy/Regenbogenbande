@@ -2,7 +2,7 @@
 import { Pause, Play } from "lucide-react";
 
 import { formatDuration } from "@/src/lib/utils/format";
-import { Button, Tab, Tabs } from "@heroui/react";
+import { Button, Tab, Tabs } from "@/src/lib/heroui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GlassDropZone } from "../../../ui/glass-drop-zone";
 import { buildJobSpec } from "./build-job-spec";

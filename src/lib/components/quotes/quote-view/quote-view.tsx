@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { cn } from '@/src/lib/utils';
 import { Comment, Quote } from '@/src/lib/types/types';
-import { Button } from '@heroui/react';
+import { Button } from '@/src/lib/heroui';
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';

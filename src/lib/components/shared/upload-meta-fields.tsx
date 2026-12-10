@@ -3,7 +3,7 @@ import { getAllCategories, getAllSelectableParticipants, getAllUsers } from "@/s
 import { FIELD_SELECT, FIELD_TEXTAREA } from "@/src/lib/components/ui/form-kit";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { Category, User, VideoUploadForm } from "@/src/lib/types/types";
-import { Chip, DateInput, Select, SelectItem, Textarea } from "@heroui/react";
+import { Chip, DateInput, Select, SelectItem, Textarea } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { format } from "date-fns";
 import { Pencil, RotateCcw } from "lucide-react";
@@ -83,7 +83,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
             label: "text-sm font-medium text-muted-foreground",
           }}
           value={value ? fromDate(value, getLocalTimeZone()) : null}
-          onChange={(date) => onChange(date ? date.toDate() : new Date())}
+          onChange={(date) => onChange(date ? date.toDate(getLocalTimeZone()) : new Date())}
         />
         {autoDate && (
           <button

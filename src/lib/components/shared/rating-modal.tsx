@@ -2,7 +2,7 @@
 
 import { getUserRating, rateMedia } from '@/src/lib/actions/ratings';
 import { cn } from '@/src/lib/utils';
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@heroui/react";
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@/src/lib/heroui";
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 

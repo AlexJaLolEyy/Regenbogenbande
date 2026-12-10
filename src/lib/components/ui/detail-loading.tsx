@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { Skeleton } from "@heroui/react";
+import { Skeleton } from "@/src/lib/heroui";
 
 /** Route-level loading skeleton for detail pages. */
 export function DetailLoading() {

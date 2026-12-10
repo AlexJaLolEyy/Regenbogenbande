@@ -19,7 +19,7 @@ import {
     ModalHeader,
     Skeleton,
     useDisclosure
-} from "@heroui/react";
+} from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ArrowUpRight, ChevronDown, Edit2, ImagePlus, MoreVertical, Plus, Search, Tags, Trash2 } from "lucide-react";

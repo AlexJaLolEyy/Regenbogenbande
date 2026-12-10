@@ -2,7 +2,7 @@
 
 import { cn } from "@/src/lib/utils";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
-import { Skeleton } from "@heroui/react";
+import { Skeleton } from "@/src/lib/heroui";
 import { motion } from "motion/react";
 import { Eye } from "lucide-react";
 import { formatDate, relativeDate } from "@/src/lib/utils/format";

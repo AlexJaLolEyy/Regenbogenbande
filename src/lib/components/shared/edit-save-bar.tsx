@@ -1,7 +1,7 @@
 "use client";
 
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { Button } from "@heroui/react";
+import { Button } from "@/src/lib/heroui";
 import { Save } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
