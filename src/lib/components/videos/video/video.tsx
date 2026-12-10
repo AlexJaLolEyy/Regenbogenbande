@@ -24,7 +24,7 @@ export default function VideoComponent({ video }: { video: VideoListItem }) {
           )}
 
           <div className={`absolute inset-0 flex items-center justify-center ${HOVER_REVEAL}`}>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-md">
+            <div className="flex h-12 w-12 scale-90 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white transition-transform duration-150 group-hover:scale-100">
               <Play size={20} fill="currentColor" className="ml-0.5" />
             </div>
           </div>

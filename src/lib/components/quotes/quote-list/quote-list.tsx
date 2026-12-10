@@ -1,20 +1,21 @@
 'use client'
 
 import { QUOTES_PER_PAGE, useQuotes } from "@/src/lib/queries/use-quotes";
-import { staggerDelay } from "@/src/lib/motion";
 import { FilterState } from '@/src/lib/types/filters';
 import { useUrlFilters } from '@/src/lib/hooks/use-url-filters';
+import { useListEntrance } from "@/src/lib/hooks/use-list-entrance";
 import { useSession } from "@/src/lib/auth-client";
 import { canUpload, getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { useState } from "react";
 import { MessageSquareQuote } from "lucide-react";
+import { cn } from "@/src/lib/utils";
 import type { PagedList } from "@/src/lib/queries/use-paged-list";
 import { QuoteListItem } from "../../../types/types";
-import { AnimatedMasonryItem } from "../../motion/animated-grid-item";
 import { FilterBar } from "../../navigation/filter-bar";
 import { CardSkeleton, EmptyState, LIST_MASONRY, ListPanel } from '../../ui/media-card';
 import { ListPagination } from '../../ui/list-pagination';
 import { ListUploadButton, PageHeader } from '../../ui/page-header';
+import { ListStaggerItem } from "../../ui/list-stagger-item";
 import { PageShell } from '../../ui/page-shell';
 import QuoteComponent from "../quote/quote";
 
@@ -29,6 +30,7 @@ export default function QuoteList({ initial, categories, people }: { people: { i
   const quotes = data?.items ?? [];
   const total = data?.total ?? 0;
   const loading = isInitialLoading || isFetching;
+  const { shouldStagger, isRefetchDim } = useListEntrance(page, filters, isFetching, quotes.length > 0);
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
@@ -63,11 +65,11 @@ export default function QuoteList({ initial, categories, people }: { people: { i
             ))}
           </div>
         ) : quotes.length > 0 ? (
-          <div className={LIST_MASONRY}>
+          <div className={cn(LIST_MASONRY, isRefetchDim && "opacity-60 transition-opacity duration-150")}>
             {quotes.map((quote, idx) => (
-              <AnimatedMasonryItem key={quote.id} delay={staggerDelay(idx)} className="break-inside-avoid">
+              <ListStaggerItem key={quote.id} enabled={shouldStagger} index={idx} masonry className="break-inside-avoid">
                 <QuoteComponent quote={quote} />
-              </AnimatedMasonryItem>
+              </ListStaggerItem>
             ))}
           </div>
         ) : (

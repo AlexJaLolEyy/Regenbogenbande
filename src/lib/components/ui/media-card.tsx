@@ -3,10 +3,8 @@
 import { cn } from "@/src/lib/utils";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { Skeleton } from "@/src/lib/heroui";
-import { motion } from "motion/react";
 import { Eye } from "lucide-react";
 import { formatDate, relativeDate } from "@/src/lib/utils/format";
-import { DURATION, EASE, HOVER_LIFT } from "@/src/lib/motion";
 import React from "react";
 import type { User } from "../../types/types";
 import { Rating } from "../shared/rating";
@@ -28,12 +26,10 @@ export const MediaCard = ({
     /** Shows a small "New" badge for content the current user has not seen yet */
     isNew?: boolean;
 }) => (
-    <motion.div
-        whileHover={HOVER_LIFT}
-        transition={{ duration: DURATION.base, ease: EASE }}
+    <div
         className={cn(
             "group relative overflow-hidden rounded-2xl border border-border bg-card/70 text-card-foreground shadow-sm backdrop-blur-md",
-            "transition-[background-color,border-color,box-shadow] duration-200 hover:border-foreground/20 hover:bg-card/90 hover:shadow-lg",
+            "transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-card/90 hover:shadow-lg",
             className
         )}
     >
@@ -44,7 +40,7 @@ export const MediaCard = ({
             </span>
         )}
         {children}
-    </motion.div>
+    </div>
 );
 
 /** Small date/category pill that sits on top of media. */
@@ -78,7 +74,17 @@ export const Views = ({ count }: { count?: number }) => (
 );
 
 /** Stacked participant avatars with "+N" overflow. */
-export const ParticipantStack = ({ participants, max = 3, tone = "overlay" }: { participants: User[]; max?: number; tone?: "overlay" | "card" }) => {
+export const ParticipantStack = ({
+    participants,
+    max = 3,
+    tone = "overlay",
+    avatarClassName,
+}: {
+    participants: User[];
+    max?: number;
+    tone?: "overlay" | "card";
+    avatarClassName?: string;
+}) => {
     if (!participants?.length) return null;
     const shown = participants.slice(0, max);
     const rest = participants.length - shown.length;
@@ -90,7 +96,11 @@ export const ParticipantStack = ({ participants, max = 3, tone = "overlay" }: { 
                     src={p.profilePicture || undefined}
                     name={p.username?.[0]?.toUpperCase()}
                     title={p.username}
-                    className={cn("-ml-2 h-6 w-6 border-2 text-[11px] first:ml-0", tone === "card" ? "border-card" : "border-black/60")}
+                    className={cn(
+                        "-ml-2 h-6 w-6 border-2 text-[11px] first:ml-0",
+                        tone === "card" ? "border-card" : "border-black/60",
+                        avatarClassName
+                    )}
                 />
             ))}
             {rest > 0 && (

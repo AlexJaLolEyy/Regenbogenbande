@@ -2,22 +2,23 @@
 
 import type { PagedList } from "@/src/lib/queries/use-paged-list";
 import { PICTURES_PER_PAGE, usePictures } from "@/src/lib/queries/use-pictures";
-import { staggerDelay } from "@/src/lib/motion";
 import { FilterState } from '@/src/lib/types/filters';
 import { useUrlFilters } from '@/src/lib/hooks/use-url-filters';
+import { useListEntrance } from "@/src/lib/hooks/use-list-entrance";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/src/lib/auth-client";
 import { canUpload, getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { Images } from "lucide-react";
+import { cn } from "@/src/lib/utils";
 import { SegmentedControl } from "../../ui/segmented-control";
 import { JustifiedGrid } from "./justified-grid";
 import { PictureListItem } from "../../../types/types";
-import { AnimatedGridItem } from "../../motion/animated-grid-item";
 import { FilterBar } from "../../navigation/filter-bar";
 import { ListPagination } from '../../ui/list-pagination';
 import { CardSkeleton, EmptyState, LIST_GRID, ListPanel } from '../../ui/media-card';
 import { ListUploadButton, PageHeader } from '../../ui/page-header';
+import { ListStaggerItem } from "../../ui/list-stagger-item";
 import { PageShell } from '../../ui/page-shell';
 import PictureComponent from "../picture/picture";
 
@@ -40,6 +41,7 @@ export default function PictureList({ initial, categories, people }: { people: {
   const pictures = data?.items ?? [];
   const total = data?.total ?? 0;
   const loading = isInitialLoading || isFetching;
+  const { shouldStagger, isRefetchDim } = useListEntrance(page, filters, isFetching, pictures.length > 0);
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
@@ -86,13 +88,15 @@ export default function PictureList({ initial, categories, people }: { people: {
             ))}
           </div>
         ) : layout === "justified" ? (
-          <JustifiedGrid pictures={pictures} />
+          <div className={cn(isRefetchDim && "opacity-60 transition-opacity duration-150")}>
+            <JustifiedGrid pictures={pictures} />
+          </div>
         ) : (
-          <div className={LIST_GRID}>
+          <div className={cn(LIST_GRID, isRefetchDim && "opacity-60 transition-opacity duration-150")}>
             {pictures.map((picture, idx) => (
-              <AnimatedGridItem key={picture.id} delay={staggerDelay(idx)}>
+              <ListStaggerItem key={picture.id} enabled={shouldStagger} index={idx}>
                 <PictureComponent picture={picture} mode="grid" />
-              </AnimatedGridItem>
+              </ListStaggerItem>
             ))}
           </div>
         )}
