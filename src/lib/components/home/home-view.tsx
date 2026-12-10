@@ -2,18 +2,20 @@
 
 import { cn } from "@/src/lib/utils";
 import { UserMenu } from "@/src/lib/components/navigation/user-menu";
-import { AccentAura } from "@/src/lib/components/backgrounds/accent-aura";
+import { MemoryField } from "@/src/lib/components/home/memory-field";
+import { marqueeDissolveMaskStyle } from "@/src/lib/components/home/marquee-dissolve-mask";
 import { Marquee } from "@/src/lib/components/home/infinite-marquee";
 import { VideoCompactCard } from "@/src/lib/components/videos/video-compact-card";
 import { AnimatedGridItem } from "@/src/lib/components/motion/animated-grid-item";
 import { DURATION, EASE, staggerDelay } from "@/src/lib/motion";
 import type { HomeClip, HomeStats } from "@/src/lib/home/stats";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Bomb, Crown, Diamond, Flame, Frown, Heart, HeartCrack, Mic, Moon, Sun } from "lucide-react";
+import { ArrowRight, Bomb, Crown, Diamond, Flame, Frown, Heart, HeartCrack, Lock, Mic, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import NextImage from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+
 const KEYWORDS = [
     { text: "Wieso hat der ne lilane RPG?", icon: Bomb },
     { text: "dAs IsT RaGeBaIt", icon: Flame },
@@ -49,7 +51,7 @@ function ThemeIconButton() {
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
         >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
     );
 }
@@ -70,10 +72,7 @@ function TopBar() {
             )}
         >
             <Logo />
-            <div className="flex items-center gap-2">
-                <ThemeIconButton />
-                <UserMenu />
-            </div>
+            <UserMenu />
         </header>
     );
 }
@@ -81,6 +80,7 @@ function TopBar() {
 export interface HomeViewProps {
     stats: HomeStats;
     latest: HomeClip[];
+    heroThumbnails: string[];
     isGuest: boolean;
 }
 
@@ -99,7 +99,7 @@ function StatValue({ value }: { value: number }) {
     );
 }
 
-function StatsRow({ stats }: { stats: HomeStats }) {
+function StatsRow({ stats, isGuest }: { stats: HomeStats; isGuest: boolean }) {
     const items = [
         { label: "Clips & more", value: stats.media },
         { label: "Views", value: stats.views },
@@ -107,16 +107,24 @@ function StatsRow({ stats }: { stats: HomeStats }) {
         { label: "Ratings", value: stats.ratings },
     ];
     return (
-        <dl className="mt-14 grid w-full max-w-3xl grid-cols-2 gap-y-6 sm:grid-cols-4 sm:divide-x sm:divide-border">
-            {items.map((s) => (
-                <div key={s.label} className="px-4 text-center">
-                    <dd className="text-3xl font-semibold tracking-tight tabular-nums">
-                        <StatValue value={s.value} />
-                    </dd>
-                    <dt className="mt-1 text-xs text-muted-foreground">{s.label}</dt>
-                </div>
-            ))}
-        </dl>
+        <div className="mt-14 w-full max-w-3xl">
+            <dl className="grid grid-cols-2 gap-y-6 sm:grid-cols-4 sm:divide-x sm:divide-border">
+                {items.map((s) => (
+                    <div key={s.label} className="px-4 text-center">
+                        <dd className="text-3xl font-semibold tracking-tight tabular-nums">
+                            <StatValue value={s.value} />
+                        </dd>
+                        <dt className="mt-1 text-xs text-muted-foreground">{s.label}</dt>
+                    </div>
+                ))}
+            </dl>
+            {isGuest && (
+                <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-faint">
+                    <Lock size={12} strokeWidth={1.75} aria-hidden />
+                    Public items only. Sign in to see the full archive.
+                </p>
+            )}
+        </div>
     );
 }
 
@@ -145,42 +153,27 @@ function LatestClips({ latest }: { latest: HomeClip[] }) {
     );
 }
 
-function Footer({ isGuest }: { isGuest: boolean }) {
-    const linkCls = "text-sm text-muted-foreground transition-colors hover:text-theme-accent";
+function Footer() {
+    const linkCls = "text-sm text-muted-foreground transition-colors hover:text-foreground";
     return (
-        <footer className="border-t border-border bg-surface">
-            <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-3">
-                <div className="space-y-3">
-                    <Logo />
-                    <p className="max-w-xs text-sm text-muted-foreground">The archive of our best moments.</p>
-                    <p className="text-xs text-faint">Private archive. Public items are curated.</p>
+        <footer className="border-t border-border">
+            <div className="mx-auto max-w-6xl px-6 py-8">
+                <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                    <div className="space-y-1">
+                        <Logo />
+                        <p className="text-sm text-muted-foreground">The archive of our best moments.</p>
+                    </div>
+                    <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <Link href="/videos" className={linkCls}>Videos</Link>
+                        <Link href="/pictures" className={linkCls}>Pictures</Link>
+                        <Link href="/quotes" className={linkCls}>Quotes</Link>
+                        <Link href="/analytics" className={linkCls}>Statistics</Link>
+                    </nav>
+                    <ThemeIconButton />
                 </div>
-                <div>
-                    <h3 className="mb-3 text-xs font-medium text-faint">Browse</h3>
-                    <ul className="space-y-2">
-                        <li><Link href="/videos" className={linkCls}>Videos</Link></li>
-                        <li><Link href="/pictures" className={linkCls}>Pictures</Link></li>
-                        <li><Link href="/quotes" className={linkCls}>Quotes</Link></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 className="mb-3 text-xs font-medium text-faint">Account</h3>
-                    <ul className="space-y-2">
-                        {isGuest ? (
-                            <li><Link href="/login" className={linkCls}>Sign in</Link></li>
-                        ) : (
-                            <>
-                                <li><Link href="/profile" className={linkCls}>Profile</Link></li>
-                                <li><Link href="/profile" className={linkCls}>Settings</Link></li>
-                            </>
-                        )}
-                    </ul>
-                </div>
-            </div>
-            <div className="border-t border-border">
-                <div className="mx-auto flex max-w-6xl justify-center px-6 py-5 text-xs text-faint">
-                    <span>© 2026 Regenbogenbande</span>
-                </div>
+                <p className="mt-8 text-center text-xs text-faint md:mt-6">
+                    © 2026 Regenbogenbande. Made by friends, for friends.
+                </p>
             </div>
         </footer>
     );
@@ -188,7 +181,7 @@ function Footer({ isGuest }: { isGuest: boolean }) {
 
 const BTN = "inline-flex h-11 items-center justify-center rounded-xl px-6 text-sm font-medium transition-colors focus-visible:outline-2 outline-theme-accent";
 
-export function HomeView({ stats, latest, isGuest }: HomeViewProps) {
+export function HomeView({ stats, latest, heroThumbnails, isGuest }: HomeViewProps) {
     const reduce = useReducedMotion();
     const enter = (delay: number) =>
         reduce
@@ -198,7 +191,7 @@ export function HomeView({ stats, latest, isGuest }: HomeViewProps) {
     return (
         <div className="min-h-screen bg-background text-foreground">
             <div className="relative isolate flex min-h-[88svh] flex-col">
-                <AccentAura className="z-0" />
+                <MemoryField thumbnails={heroThumbnails} />
                 <div className="relative z-10 flex flex-1 flex-col">
                     <TopBar />
                     <section className="flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-8 text-center">
@@ -220,27 +213,27 @@ export function HomeView({ stats, latest, isGuest }: HomeViewProps) {
                             </div>
                         </motion.div>
                         <motion.div {...enter(0.1)} className="flex w-full justify-center">
-                            <StatsRow stats={stats} />
+                            <StatsRow stats={stats} isGuest={isGuest} />
                         </motion.div>
                     </section>
                 </div>
             </div>
 
             <section className="relative overflow-hidden border-y border-border bg-surface py-8">
-                <div className="absolute inset-y-0 left-0 z-10 w-24 bg-linear-to-r from-surface to-transparent" />
-                <div className="absolute inset-y-0 right-0 z-10 w-24 bg-linear-to-l from-surface to-transparent" />
-                <Marquee pauseOnHover duration={40} className="py-2">
-                    {KEYWORDS.map((item, i) => (
-                        <div key={i} className="flex cursor-default items-center gap-3 font-mono text-base text-faint transition-colors hover:text-foreground">
-                            <item.icon size={14} />
-                            {item.text}
-                        </div>
-                    ))}
-                </Marquee>
+                <div className="[mask-composite:intersect]" style={marqueeDissolveMaskStyle}>
+                    <Marquee pauseOnHover duration={40} className="py-2">
+                        {KEYWORDS.map((item, i) => (
+                            <div key={i} className="flex cursor-default items-center gap-3 font-mono text-base text-faint transition-colors hover:text-foreground">
+                                <item.icon size={14} />
+                                {item.text}
+                            </div>
+                        ))}
+                    </Marquee>
+                </div>
             </section>
 
             <LatestClips latest={latest} />
-            <Footer isGuest={isGuest} />
+            <Footer />
         </div>
     );
 }
