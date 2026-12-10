@@ -17,8 +17,11 @@ import {
     useDisclosure
 } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ListPanel } from "@/src/lib/components/ui/media-card";
+import { AdminPublishingSkeleton } from "@/src/lib/components/ui/admin-skeletons";
 import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
+import { motion } from "motion/react";
 import { Eye, EyeOff, Globe, Search } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
@@ -114,18 +117,15 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
         : allItems;
 
     return (
-        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
-        <div className="w-full">
-            <div className="relative z-10">
+        <PageShell variant="default" className="mx-auto w-full max-w-350">
                 <PageHeader
                     icon={Globe}
                     title="Publishing"
                     subtitle="Choose which items are visible to guests. Everything else stays members-only."
                 />
 
-                <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-                    {/* Left: published list */}
-                    <div className="space-y-4 lg:col-span-2">
+                <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 lg:grid-cols-3">
+                    <div className="flex min-h-0 flex-col gap-4 lg:col-span-2">
                         <SegmentedControl
                             aria-label="Content type"
                             value={activeTab}
@@ -142,9 +142,12 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                             ]}
                         />
 
-                        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-                            <div className="flex flex-col gap-3 border-b border-divider px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                                <h2 className="text-base font-semibold text-foreground">Public {activeTab}s <span className="font-normal text-muted-foreground">({total})</span></h2>
+                        <ListPanel
+                            edgeFade
+                            scrollResetKey={page}
+                            title={`Public ${activeTab}s`}
+                            subtitle={`${total} total`}
+                            headerRight={
                                 <Input
                                     isClearable
                                     aria-label="Filter by title"
@@ -157,16 +160,36 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                     className="sm:max-w-64"
                                     classNames={{ inputWrapper: "bg-muted border-border h-10 rounded-lg focus-within:border-theme-accent!" }}
                                 />
-                            </div>
-
+                            }
+                            footer={
+                                total > 20 ? (
+                                    <Pagination
+                                        total={Math.ceil(total / 20)}
+                                        page={page}
+                                        onChange={setPage}
+                                        color="primary"
+                                        variant="flat"
+                                        classNames={{
+                                            cursor: "bg-accent-soft rounded-xl shadow-none",
+                                            item: "rounded-xl font-medium data-[active=true]:text-theme-accent",
+                                            prev: "rounded-xl",
+                                            next: "rounded-xl",
+                                        }}
+                                    />
+                                ) : undefined
+                            }
+                        >
                             {isLoading ? (
-                                <div className="divide-y divide-divider">
-                                    {[1, 2, 3].map((i) => <div key={i} className="h-[72px] animate-pulse bg-muted/50" />)}
-                                </div>
+                                <AdminPublishingSkeleton />
                             ) : items.length > 0 ? (
-                                <ul className="divide-y divide-divider">
+                                <motion.ul
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.15 }}
+                                    className="divide-y divide-divider"
+                                >
                                     {items.map((item) => (
-                                        <li key={item.id} className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-muted/50">
+                                        <li key={item.id} className="flex items-center gap-4 py-3 transition-colors hover:bg-muted/50">
                                             <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                                                 {activeTab === "quote" ? (
                                                     <div className="flex h-full items-center justify-center text-[11px] font-medium text-muted-foreground">Quote</div>
@@ -191,31 +214,13 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             </Button>
                                         </li>
                                     ))}
-                                </ul>
+                                </motion.ul>
                             ) : (
                                 <div className="py-16 text-center">
                                     <p className="text-sm text-muted-foreground">{titleFilter ? "No items on this page match your filter." : "Nothing is public yet."}</p>
                                 </div>
                             )}
-
-                            {total > 20 && (
-                                <div className="flex justify-center border-t border-divider p-4">
-                                    <Pagination
-                                        total={Math.ceil(total / 20)}
-                                        page={page}
-                                        onChange={setPage}
-                                        color="primary"
-                                        variant="flat"
-                                        classNames={{
-                                            cursor: "bg-accent-soft rounded-xl shadow-none",
-                                            item: "rounded-xl font-medium data-[active=true]:text-theme-accent",
-                                            prev: "rounded-xl",
-                                            next: "rounded-xl",
-                                        }}
-                                    />
-                                </div>
-                            )}
-                        </div>
+                        </ListPanel>
                     </div>
 
                     {/* Right: publish by ID */}
@@ -315,8 +320,6 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                         )}
                     </ModalContent>
                 </Modal>
-            </div>
-        </div>
         </PageShell>
     );
 }

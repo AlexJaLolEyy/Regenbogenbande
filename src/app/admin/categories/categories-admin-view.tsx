@@ -17,11 +17,12 @@ import {
     ModalContent,
     ModalFooter,
     ModalHeader,
-    Skeleton,
     useDisclosure
 } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
+import { ListPanel } from "@/src/lib/components/ui/media-card";
+import { AdminCategoriesSkeleton } from "@/src/lib/components/ui/admin-skeletons";
 import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { ArrowUpRight, ChevronDown, Edit2, ImagePlus, MoreVertical, Plus, Search, Tags, Trash2 } from "lucide-react";
@@ -192,9 +193,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
     };
 
     return (
-        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
-            <div className="w-full">
-            <div className="relative z-10">
+        <PageShell variant="default" className="mx-auto w-full max-w-350">
                 <PageHeader
                     icon={Tags}
                     title="Categories"
@@ -210,7 +209,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     }
                 />
 
-                <div className="mb-6 mt-8">
+                <div className="shrink-0">
                     <Input
                         isClearable
                         className="w-full sm:max-w-sm"
@@ -225,14 +224,19 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     />
                 </div>
 
+                <div className="flex min-h-0 flex-1 flex-col">
+                <ListPanel edgeFade>
                 {isLoading ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)}
-                    </div>
+                    <AdminCategoriesSkeleton />
                 ) : filteredCategories.length === 0 ? (
                     <p className="py-16 text-center text-sm text-muted-foreground">No categories found.</p>
                 ) : (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.15 }}
+                        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                    >
                         {filteredCategories.map((category) => (
                             <div key={category.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card/70 p-4 shadow-sm backdrop-blur-md transition-colors hover:border-foreground/20">
                                 <div className="flex items-start gap-4">
@@ -272,9 +276,10 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 </Link>
                             </div>
                         ))}
-                    </div>
+                    </motion.div>
                 )}
-            </div>
+                </ListPanel>
+                </div>
 
             {/* Add/Edit */}
             <Modal isOpen={isOpen} onOpenChange={onOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
@@ -404,7 +409,6 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     )}
                 </ModalContent>
             </Modal>
-        </div>
         </PageShell>
     );
 }

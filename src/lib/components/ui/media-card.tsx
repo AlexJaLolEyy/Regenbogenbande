@@ -191,6 +191,7 @@ export const ListPanel = ({
     headerRight,
     footer,
     scrollResetKey,
+    edgeFade,
     children,
 }: {
     title?: string;
@@ -199,16 +200,44 @@ export const ListPanel = ({
     footer?: React.ReactNode;
     /** When this value changes (e.g. the page number) the list scrolls back to the top */
     scrollResetKey?: unknown;
+    /** Top/bottom scroll fades (admin lists). */
+    edgeFade?: boolean;
     children: React.ReactNode;
 }) => {
     const scrollRef = React.useRef<HTMLDivElement>(null);
+    const [fade, setFade] = React.useState({ top: false, bottom: false });
+
+    const updateFade = React.useCallback(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const overflowing = el.scrollHeight > el.clientHeight + 1;
+        setFade({
+            top: overflowing && el.scrollTop > 4,
+            bottom: overflowing && el.scrollTop + el.clientHeight < el.scrollHeight - 4,
+        });
+    }, []);
+
     React.useEffect(() => {
         scrollRef.current?.scrollTo({ top: 0 });
     }, [scrollResetKey]);
 
+    React.useEffect(() => {
+        if (!edgeFade) return;
+        updateFade();
+        const el = scrollRef.current;
+        if (!el || typeof ResizeObserver === "undefined") return;
+        const observer = new ResizeObserver(updateFade);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [edgeFade, updateFade, children]);
+
     return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-sm">
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 scrollbar-hide md:p-6">
+        <div
+            ref={scrollRef}
+            onScroll={edgeFade ? updateFade : undefined}
+            className="flex-1 overflow-y-auto p-4 scrollbar-hide md:p-6"
+        >
             {(title || subtitle || headerRight) && (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pl-1">
                     {(title || subtitle) && (
@@ -222,6 +251,25 @@ export const ListPanel = ({
             )}
             {children}
         </div>
+        {edgeFade && (
+            <>
+                <div
+                    aria-hidden
+                    className={cn(
+                        "pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-linear-to-b from-surface to-transparent transition-opacity duration-150",
+                        fade.top ? "opacity-100" : "opacity-0"
+                    )}
+                />
+                <div
+                    aria-hidden
+                    className={cn(
+                        "pointer-events-none absolute inset-x-0 z-10 h-8 bg-linear-to-t from-surface to-transparent transition-opacity duration-150",
+                        footer ? "bottom-10" : "bottom-0",
+                        fade.bottom ? "opacity-100" : "opacity-0"
+                    )}
+                />
+            </>
+        )}
         {footer && (
             <div className="z-10 flex shrink-0 justify-center border-t border-divider py-2">
                 {footer}

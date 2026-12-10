@@ -6,6 +6,7 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { ChartNoAxesColumn } from "lucide-react";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AnalyticsTabPanels } from "./analytics-tab-panels";
 import { GroupSections } from "./group-sections";
 import { MeSections } from "./me-sections";
 import { SectionSkeleton } from "./parts";
@@ -43,7 +44,7 @@ export default async function AnalyticsPage({
             <PageHeader
                 icon={ChartNoAxesColumn}
                 title="Statistics"
-                subtitle={`${subtitle} · ${range.label}`}
+                subtitle={subtitle}
                 actions={
                     <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                         <SegmentedControl
@@ -67,22 +68,37 @@ export default async function AnalyticsPage({
                 View charts only count views recorded since detailed view tracking was introduced; lifetime view totals include older views.
             </p>
 
-            <Suspense
-                key={`${tab}-${rangeKey}`}
-                fallback={
-                    <div className="grid gap-6">
-                        <SectionSkeleton height="h-28" />
-                        <SectionSkeleton />
-                        <SectionSkeleton />
-                    </div>
+            <AnalyticsTabPanels
+                tab={tab}
+                me={
+                    <Suspense
+                        key={`me-${rangeKey}`}
+                        fallback={
+                            <div className="grid gap-6">
+                                <SectionSkeleton height="h-28" />
+                                <SectionSkeleton />
+                                <SectionSkeleton />
+                            </div>
+                        }
+                    >
+                        <MeSections userId={session.user.id} range={range} />
+                    </Suspense>
                 }
-            >
-                {tab === "me" ? (
-                    <MeSections userId={session.user.id} range={range} />
-                ) : (
-                    <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
-                )}
-            </Suspense>
+                group={
+                    <Suspense
+                        key={`group-${rangeKey}`}
+                        fallback={
+                            <div className="grid gap-6">
+                                <SectionSkeleton height="h-28" />
+                                <SectionSkeleton />
+                                <SectionSkeleton />
+                            </div>
+                        }
+                    >
+                        <GroupSections range={rangeKey} isAdmin={role === "owner" || role === "admin"} />
+                    </Suspense>
+                }
+            />
         </PageShell>
     );
 }

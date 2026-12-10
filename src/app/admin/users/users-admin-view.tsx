@@ -29,6 +29,8 @@ import {
     useDisclosure,
 } from "@/src/lib/heroui"
 import { AnimatePresence, motion } from "motion/react"
+import { ListPanel } from "@/src/lib/components/ui/media-card"
+import { AdminUsersSkeleton } from "@/src/lib/components/ui/admin-skeletons"
 import { PageHeader } from "@/src/lib/components/ui/page-header"
 import { PageShell } from "@/src/lib/components/ui/page-shell"
 import { Copy, Lock, Mail, RotateCcw, Search, ShieldMinus, ShieldPlus, Trash2, UserPlus, UsersRound } from "lucide-react"
@@ -350,9 +352,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
         )
     }
     return (
-        <PageShell variant="scroll" className="mx-auto w-full max-w-350">
-        <div className="w-full">
-            <div className="relative z-10">
+        <PageShell variant="default" className="mx-auto w-full max-w-350">
                 <PageHeader
                     icon={UsersRound}
                     title="Users"
@@ -381,9 +381,10 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                     <span className="text-xs text-muted-foreground">Guest sessions so far: <span className="font-medium text-foreground">{anonymousCount}</span></span>
                 </div>
 
+                <div className="flex min-h-0 flex-1 flex-col">
                 <AnimatePresence mode="wait">
                     {activeTab === "users" ? (
-                        <motion.div key="users" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="space-y-4">
+                        <motion.div key="users" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex min-h-0 flex-1 flex-col gap-4">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                                 <Input
                                     isClearable
@@ -417,7 +418,12 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 </div>
                             </div>
 
-                            {/* Mobile: stacked cards */}
+                            <div className="flex min-h-0 flex-1 flex-col">
+                            <ListPanel edgeFade>
+                            {isLoading ? (
+                                <AdminUsersSkeleton />
+                            ) : (
+                            <>
                             <div className="space-y-3 md:hidden">
                                 {sortedUsers.map((user) => (
                                     <div key={user.id} className="space-y-3 rounded-2xl border border-border bg-card/70 p-4">
@@ -432,13 +438,12 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         </div>
                                     </div>
                                 ))}
-                                {!isLoading && sortedUsers.length === 0 && (
+                                {sortedUsers.length === 0 && (
                                     <p className="py-12 text-center text-sm text-muted-foreground">No users match your filters.</p>
                                 )}
                             </div>
 
-                            {/* Desktop: table */}
-                            <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card/70 shadow-sm backdrop-blur-md md:block">
+                            <div className="hidden md:block">
                                 <Table aria-label="Users" removeWrapper className="bg-transparent" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
                                     <TableHeader>
                                         <TableColumn key="name" allowsSorting className={cn(tableHead, "pl-6")}>User</TableColumn>
@@ -449,7 +454,6 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         <TableColumn align="end" className={cn(tableHead, "pr-6")}>Actions</TableColumn>
                                     </TableHeader>
                                     <TableBody
-                                        isLoading={isLoading}
                                         items={sortedUsers}
                                         emptyContent={<div className="py-16 text-sm text-muted-foreground">No users match your filters.</div>}
                                     >
@@ -468,10 +472,18 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                     </TableBody>
                                 </Table>
                             </div>
+                            </>
+                            )}
+                            </ListPanel>
+                            </div>
                         </motion.div>
                     ) : (
-                        <motion.div key="invites" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }}>
-                            <div className="overflow-x-auto rounded-2xl border border-border bg-card/70 shadow-sm backdrop-blur-md">
+                        <motion.div key="invites" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex min-h-0 flex-1 flex-col">
+                            <div className="flex min-h-0 flex-1 flex-col">
+                            <ListPanel edgeFade>
+                                {isLoading ? (
+                                    <AdminUsersSkeleton />
+                                ) : (
                                 <Table aria-label="Invites" removeWrapper className="bg-transparent">
                                     <TableHeader>
                                         <TableColumn className={cn(tableHead, "pl-6")}>Person</TableColumn>
@@ -480,7 +492,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         <TableColumn className={tableHead}>Created</TableColumn>
                                         <TableColumn align="end" className={cn(tableHead, "pr-6")}>Actions</TableColumn>
                                     </TableHeader>
-                                    <TableBody isLoading={isLoading} items={invites} emptyContent={<div className="py-16 text-sm text-muted-foreground">No pending invites.</div>}>
+                                    <TableBody items={invites} emptyContent={<div className="py-16 text-sm text-muted-foreground">No pending invites.</div>}>
                                         {(invite) => (
                                             <TableRow key={invite.id} className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
                                                 <TableCell className="pl-6">
@@ -508,11 +520,13 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         )}
                                     </TableBody>
                                 </Table>
+                                )}
+                            </ListPanel>
                             </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
-            </div>
+                </div>
 
             {/* Create invite */}
             <Modal isOpen={isOpen} onOpenChange={onOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
@@ -645,7 +659,6 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                     )}
                 </ModalContent>
             </Modal>
-        </div>
         </PageShell>
     )
 }
