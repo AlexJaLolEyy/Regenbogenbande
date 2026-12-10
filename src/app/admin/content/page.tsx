@@ -17,7 +17,7 @@ import {
     useDisclosure
 } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Eye, EyeOff, Search } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";

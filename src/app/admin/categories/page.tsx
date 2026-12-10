@@ -21,7 +21,7 @@ import {
     useDisclosure
 } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ArrowUpRight, ChevronDown, Edit2, ImagePlus, MoreVertical, Plus, Search, Tags, Trash2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";

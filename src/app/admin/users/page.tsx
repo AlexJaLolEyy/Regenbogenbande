@@ -28,7 +28,7 @@ import {
     Tooltip,
     useDisclosure,
 } from "@heroui/react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import { Copy, Lock, Mail, RotateCcw, Search, ShieldMinus, ShieldPlus, Trash2, UserPlus, Users } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { createInvite, deleteInvite, deleteUser, getInvites, getUsers, restoreUser, updateUserRole } from "./actions"

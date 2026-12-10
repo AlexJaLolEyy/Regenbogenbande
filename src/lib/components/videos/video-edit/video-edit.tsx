@@ -12,7 +12,7 @@ import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate, formatDuration } from "@/src/lib/utils/format";
 import { VideoActionInput } from "@/src/lib/utils/video-utils";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";

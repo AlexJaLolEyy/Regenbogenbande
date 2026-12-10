@@ -4,7 +4,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { DURATION, EASE } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
 import { Skeleton, Tooltip } from "@heroui/react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { LogIn, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import NextImage from "next/image";

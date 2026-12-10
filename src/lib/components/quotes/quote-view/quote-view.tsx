@@ -9,7 +9,7 @@ import { cn } from '@/src/lib/utils';
 import { Comment, Quote } from '@/src/lib/types/types';
 import { Button } from '@heroui/react';
 import { ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CommentsSection } from '../../shared/comments-section';
 import { InfoPanel } from '../../shared/info-panel';

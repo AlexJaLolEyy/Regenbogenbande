@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { cn } from "@/src/lib/utils";
 
 export const GalaxyThemeV2Background = ({ className, children }: React.HTMLProps<HTMLDivElement>) => {

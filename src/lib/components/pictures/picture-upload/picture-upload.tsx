@@ -28,7 +28,7 @@ import {
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

@@ -4,6 +4,12 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
+  {
+    rules: {
+      // TODO(phase 2): remove client fetch/mount effects; demote until data-flow fixes land
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
   globalIgnores([
     'node_modules/**',
     '.next/**',

@@ -8,7 +8,7 @@ import { VideoCompactCard } from "@/src/lib/components/videos/video-compact-card
 import { AnimatedGridItem } from "@/src/lib/components/motion/animated-grid-item";
 import { DURATION, EASE, staggerDelay } from "@/src/lib/motion";
 import type { HomeClip, HomeStats } from "@/src/lib/home/stats";
-import { animate, motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Bomb, Crown, Diamond, Flame, Frown, Heart, HeartCrack, Mic, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import NextImage from "next/image";

@@ -2,7 +2,7 @@
 
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { User } from "@/src/lib/types/types";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { computeBubbleLayout } from "./bubble-layout";
 import type { EditorMessage } from "./message-list-editor";
 

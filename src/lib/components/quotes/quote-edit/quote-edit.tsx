@@ -12,7 +12,7 @@ import { queryKeys } from "@/src/lib/queries/query-keys";
 import { QuoteActionInput } from "@/src/lib/utils/quote-utils";
 import { addToast } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm, useWatch } from "react-hook-form";

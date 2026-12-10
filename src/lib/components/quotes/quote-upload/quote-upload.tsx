@@ -9,7 +9,7 @@ import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/uplo
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { Button, Progress } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";

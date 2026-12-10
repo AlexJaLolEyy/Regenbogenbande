@@ -32,7 +32,7 @@ import {
 } from "@heroui/react";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { createFile } from 'mp4box';
 import Link from "next/link";
 import { useRouter } from "next/navigation";

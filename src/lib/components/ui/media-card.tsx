@@ -3,7 +3,7 @@
 import { cn } from "@/src/lib/utils";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { Skeleton } from "@heroui/react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Eye } from "lucide-react";
 import { formatDate, relativeDate } from "@/src/lib/utils/format";
 import { DURATION, EASE, HOVER_LIFT } from "@/src/lib/motion";

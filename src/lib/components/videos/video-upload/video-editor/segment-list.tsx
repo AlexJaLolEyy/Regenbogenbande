@@ -2,7 +2,7 @@
 import { GripVertical, X } from "lucide-react";
 
 import { formatDuration } from "@/src/lib/utils/format";
-import { Reorder } from "framer-motion";
+import { Reorder } from "motion/react";
 import type { EditorSegment, VideoClip } from "./types";
 
 interface SegmentListProps {
