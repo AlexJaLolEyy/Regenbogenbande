@@ -60,7 +60,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { collapsed, setMobileOpen } = useSidebar();
 
   // Login, landing page and legal pages are standalone: no app chrome.
-  if (pathname === "/" || pathname.startsWith("/login") || pathname.startsWith("/impressum")) return <>{children}</>;
+  if (pathname === "/" || pathname.startsWith("/login")) return <>{children}</>;
 
 
   return (
