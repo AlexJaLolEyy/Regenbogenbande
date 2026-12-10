@@ -6,18 +6,19 @@ import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
 import { Skeleton, Tooltip } from "@/src/lib/heroui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { LogIn, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
-import { useTheme } from "next-themes";
+import { ChevronsUpDown, LogIn, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getEffectiveRole } from "../../auth-utils-shared";
+import { ROLE_META } from "./nav-config";
 import { UserAvatar } from "../ui/user-avatar";
 import { isNavActive, NAV_SECTIONS, visibleItems } from "./nav-config";
-import { RolePill } from "./role-pill";
 import { useSidebar } from "./sidebar-context";
 import { UserMenu } from "./user-menu";
+
+const STROKE = 1.75;
 
 /** Label that fades in/out instead of popping when the sidebar collapses. */
 function FadeLabel({ show, children, className }: { show: boolean; children: React.ReactNode; className?: string }) {
@@ -46,31 +47,70 @@ function CollapsedTooltip({ label, enabled, children }: { label: string; enabled
   );
 }
 
-function ThemeToggle({ collapsed }: { collapsed: boolean }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-  const isDark = mounted ? resolvedTheme === "dark" : true;
-  const label = isDark ? "Light mode" : "Dark mode";
+function NavSectionBlock({
+  section,
+  collapsed,
+  indicatorId,
+  pathname,
+  onNavigate,
+  className,
+}: {
+  section: (typeof NAV_SECTIONS)[number];
+  collapsed: boolean;
+  indicatorId: string;
+  pathname: string;
+  onNavigate?: () => void;
+  className?: string;
+}) {
+  const reduce = useReducedMotion();
+  const { data: session } = useSession();
+  const role = getEffectiveRole(session);
+  const items = visibleItems(section, role);
+  if (items.length === 0) return null;
 
   return (
-    <CollapsedTooltip label={label} enabled={collapsed}>
-      <button
-        type="button"
-        onClick={() => setTheme(isDark ? "light" : "dark")}
-        aria-label={label}
-        className={cn(
-          "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent",
-          collapsed && "justify-center px-0"
-        )}
-      >
-        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-        <FadeLabel show={!collapsed}>{label}</FadeLabel>
-      </button>
-    </CollapsedTooltip>
+    <div className={className}>
+      {!collapsed ? (
+        <h3 className="px-3 pb-1 pt-4 text-xs text-faint">{section.title}</h3>
+      ) : (
+        <div className="mx-3 mb-2 mt-2 h-px bg-divider" />
+      )}
+      <ul className="space-y-1 px-3">
+        {items.map((item) => {
+          const active = isNavActive(item, pathname);
+          const Icon = item.icon;
+          return (
+            <li key={item.label}>
+              <CollapsedTooltip label={item.label} enabled={collapsed}>
+                <Link
+                  href={asRoute(item.href)}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "group relative flex h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150",
+                    "outline-theme-accent focus-visible:outline-2",
+                    collapsed && "justify-center px-0",
+                    active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId={indicatorId}
+                      transition={reduce ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 400 }}
+                      className="absolute inset-0 rounded-xl bg-foreground/[0.06] dark:bg-white/[0.07]"
+                    />
+                  )}
+                  <Icon size={18} strokeWidth={STROKE} className="relative shrink-0 text-current" />
+                  <FadeLabel show={!collapsed} className="relative">
+                    {item.label}
+                  </FadeLabel>
+                </Link>
+              </CollapsedTooltip>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -81,30 +121,29 @@ function SidebarContent({
   onClose,
 }: {
   collapsed: boolean;
-  /** Distinct layoutId per sidebar instance so desktop and drawer don't share an indicator. */
   indicatorId: string;
   onNavigate?: () => void;
   onClose?: () => void;
 }) {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   const { data: session, isPending } = useSession();
   const role = getEffectiveRole(session);
   const { toggleCollapsed } = useSidebar();
+  const browse = NAV_SECTIONS.find((s) => s.title === "Browse")!;
+  const manage = NAV_SECTIONS.find((s) => s.title === "Manage")!;
 
   return (
     <div className="flex h-full flex-col">
-      {/* Logo + collapse toggle */}
       <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", collapsed && "flex-col justify-center gap-1 px-0")}>
-        <Link href="/" onClick={onNavigate} className="flex min-w-0 items-center gap-3 rounded-lg outline-theme-accent focus-visible:outline-2">
-          <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={32} height={32} className="shrink-0" />
-          <FadeLabel show={!collapsed} className="text-base font-semibold tracking-tight text-foreground">
+        <Link href="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-theme-accent focus-visible:outline-2">
+          <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={28} height={28} className="shrink-0" />
+          <FadeLabel show={!collapsed} className="text-[15px] font-semibold tracking-tight text-foreground">
             Regenbogenbande
           </FadeLabel>
         </Link>
         {onClose ? (
-          <button type="button" onClick={onClose} aria-label="Close menu" className="ml-auto rounded-lg p-2 text-muted-foreground hover:bg-muted">
-            <X size={18} />
+          <button type="button" onClick={onClose} aria-label="Close menu" className="ml-auto rounded-xl p-2 text-muted-foreground hover:bg-foreground/[0.05]">
+            <X size={18} strokeWidth={STROKE} />
           </button>
         ) : (
           <CollapsedTooltip label="Expand sidebar ([)" enabled={collapsed}>
@@ -115,102 +154,52 @@ function SidebarContent({
               aria-keyshortcuts="["
               title={collapsed ? undefined : "Collapse sidebar ([)"}
               className={cn(
-                "hidden rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent md:block",
-                !collapsed && "ml-auto"
+                "hidden rounded-xl p-1.5 text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-2 outline-theme-accent md:block",
+                !collapsed && "ml-auto shrink-0"
               )}
             >
-              {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+              {collapsed ? <PanelLeftOpen size={18} strokeWidth={STROKE} /> : <PanelLeftClose size={18} strokeWidth={STROKE} />}
             </button>
           </CollapsedTooltip>
         )}
       </div>
 
-      {/* Sections */}
-      <nav className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-3 py-2">
-        {NAV_SECTIONS.map((section) => {
-          const items = visibleItems(section, role);
-          if (items.length === 0) return null;
-          return (
-            <div key={section.title}>
-              {!collapsed ? (
-                <h3 className="mb-2 px-3 text-xs font-medium text-faint">{section.title}</h3>
-              ) : (
-                <div className="mx-3 mb-2 h-px bg-divider" />
-              )}
-              <ul className="space-y-1">
-                {items.map((item) => {
-                  const active = isNavActive(item, pathname);
-                  const Icon = item.icon;
-                  return (
-                    <li key={item.label}>
-                      <CollapsedTooltip label={item.label} enabled={collapsed}>
-                        <Link
-                          href={asRoute(item.href)}
-                          onClick={onNavigate}
-                          aria-current={active ? "page" : undefined}
-                          className={cn(
-                            "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
-                            "outline-theme-accent focus-visible:outline-2",
-                            collapsed && "justify-center px-0",
-                            active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                          )}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId={indicatorId}
-                              transition={reduce ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 400 }}
-                              className="absolute inset-0 rounded-lg bg-muted"
-                            >
-                              <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-theme-accent" />
-                            </motion.span>
-                          )}
-                          <Icon
-                            size={18}
-                            className={cn(
-                              "relative shrink-0 transition-transform duration-150 group-hover:translate-x-px",
-                              active && "text-theme-accent"
-                            )}
-                          />
-                          <FadeLabel show={!collapsed} className="relative">
-                            {item.label}
-                          </FadeLabel>
-                        </Link>
-                      </CollapsedTooltip>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })}
+      <nav className="custom-scrollbar min-h-0 flex-1 overflow-y-auto">
+        <NavSectionBlock section={browse} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
       </nav>
 
-      {/* Account */}
-      <div className="shrink-0 space-y-1 border-t border-border p-3">
-        <ThemeToggle collapsed={collapsed} />
+      <nav className="mt-auto shrink-0">
+        <NavSectionBlock section={manage} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
+      </nav>
+
+      <div className="shrink-0 border-t border-border/70 p-3">
+        {!collapsed && <p className="px-2 pb-2 text-xs text-faint">Account</p>}
 
         {isPending ? (
-          <Skeleton className="h-12 rounded-lg" />
+          <Skeleton className="h-11 rounded-xl" />
         ) : session?.user && role !== "guest" ? (
           <UserMenu placement="top-start">
             <button
               type="button"
               aria-label="Open account menu"
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted/60 focus-visible:outline-2 outline-theme-accent",
+                "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 outline-theme-accent",
                 collapsed && "justify-center px-0"
               )}
             >
               <UserAvatar
                 src={session.user.image || undefined}
                 name={session.user.name?.[0]?.toUpperCase() || "U"}
-                className="h-8 w-8 shrink-0"
+                className="h-9 w-9 shrink-0"
               />
               {!collapsed && (
-                <span className="flex min-w-0 flex-col items-start gap-0.5">
-                  <span className="max-w-full truncate text-sm font-medium text-foreground">{session.user.name}</span>
-                  <RolePill role={role} />
-                </span>
+                <>
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
+                    <span className="max-w-full truncate text-sm font-medium text-foreground">{session.user.name}</span>
+                    <span className="text-xs text-muted-foreground">{ROLE_META[role].label}</span>
+                  </span>
+                  <ChevronsUpDown size={16} strokeWidth={STROKE} className="shrink-0 text-muted-foreground" />
+                </>
               )}
             </button>
           </UserMenu>
@@ -220,11 +209,11 @@ function SidebarContent({
               href="/login"
               onClick={onNavigate}
               className={cn(
-                "flex items-center gap-3 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90",
+                "flex h-9 items-center gap-3 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90",
                 collapsed && "justify-center px-0"
               )}
             >
-              <LogIn size={18} />
+              <LogIn size={18} strokeWidth={STROKE} />
               <FadeLabel show={!collapsed}>Sign in</FadeLabel>
             </Link>
           </CollapsedTooltip>
@@ -238,12 +227,10 @@ export function MainSidebar() {
   const { collapsed, toggleCollapsed, mobileOpen, setMobileOpen } = useSidebar();
   const pathname = usePathname();
 
-  // Close the mobile drawer on route change.
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
 
-  // "[" toggles the sidebar (ignored while typing).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -257,10 +244,9 @@ export function MainSidebar() {
 
   return (
     <>
-      {/* Desktop */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden border-r border-sidebar-border bg-sidebar backdrop-blur-md md:block",
+          "fixed inset-y-0 left-0 z-40 hidden bg-transparent md:block",
           "transition-[width] duration-200 ease-out",
           collapsed ? "w-[72px]" : "w-64"
         )}
@@ -268,7 +254,6 @@ export function MainSidebar() {
         <SidebarContent collapsed={collapsed} indicatorId="nav-active" />
       </aside>
 
-      {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <>
