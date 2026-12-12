@@ -4,7 +4,6 @@ import { Toast as HeroToast } from "@heroui/react";
 
 export { addToast } from "./toast";
 export { Button } from "./button";
-export { Tab, Tabs } from "./tabs";
 export { Pagination } from "./pagination";
 export {
   Table,
