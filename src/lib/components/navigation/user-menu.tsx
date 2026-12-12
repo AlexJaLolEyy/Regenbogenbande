@@ -5,7 +5,8 @@ import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { ACCENT_OPTIONS } from "@/src/lib/accents";
 import { useAccent } from "@/src/lib/hooks/use-accent";
 import { cn } from "@/src/lib/utils";
-import { Dropdown, DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger, Skeleton } from "@/src/lib/heroui";
+import { Dropdown, Header, Label, Separator, Skeleton } from "@heroui/react";
+import { asRoute } from "@/src/lib/routes";
 import { Check, LogIn, LogOut, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
@@ -31,7 +32,7 @@ function AppearanceRow() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-3 px-1 py-1.5" onKeyDown={(e) => e.stopPropagation()}>
+    <div className="flex flex-col gap-3 p-3" onKeyDown={(e) => e.stopPropagation()}>
       <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-default p-0.5">
         {THEMES.map(({ id, label, icon: Icon }) => {
           const active = mounted && theme === id;
@@ -83,9 +84,11 @@ export function UserMenu({
   children,
   placement = "bottom-end",
   className,
+  triggerLabel = "Open user menu",
 }: {
-  /** Custom trigger (e.g. the sidebar account cell). Defaults to the avatar. */
+  /** Content of the trigger button (e.g. the sidebar account cell). Defaults to the avatar. */
   children?: React.ReactNode;
+  triggerLabel?: string;
   placement?: "bottom-end" | "top-start" | "top-end" | "bottom-start";
   className?: string;
 }) {
@@ -127,59 +130,60 @@ export function UserMenu({
     });
   };
 
-  const sections = [
-    <DropdownSection key="head" showDivider>
-      <DropdownItem key="header" isReadOnly className="cursor-default opacity-100 data-[hover=true]:bg-transparent">
-        <div className="flex flex-col items-start gap-1 py-0.5">
+  const placementProp = placement.replace("-", " ") as "bottom end" | "top start" | "top end" | "bottom start";
+
+  return (
+    <Dropdown>
+      <Dropdown.Trigger
+        aria-label={triggerLabel}
+        className={cn("rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-theme-accent", className)}
+      >
+        {children ?? <UserAvatar src={user.image || undefined} name={user.name?.[0]?.toUpperCase() || "U"} className="h-9 w-9" />}
+      </Dropdown.Trigger>
+      <Dropdown.Popover placement={placementProp} className="min-w-60">
+        <div className="flex flex-col items-start gap-1 px-3 pb-2 pt-3">
           <span className="max-w-48 truncate text-sm font-medium text-foreground">{user.name}</span>
           <RolePill role={role} />
         </div>
-      </DropdownItem>
-    </DropdownSection>,
-    <DropdownSection key="profile" showDivider>
-      {profile.map((item) => (
-        <DropdownItem key={item.href} href={item.href} startContent={<item.icon size={16} />}>
-          {item.href === "/profile" ? "Profile and settings" : item.label}
-        </DropdownItem>
-      ))}
-    </DropdownSection>,
-    ...(isAdmin
-      ? [
-          <DropdownSection key="admin" title="Admin" showDivider>
-            {adminItems.map((item) => (
-              <DropdownItem key={item.href} href={item.href} startContent={<item.icon size={16} />}>
-                {item.label}
-              </DropdownItem>
+        <Separator />
+        <Dropdown.Menu
+          aria-label="User menu"
+          onAction={(key) => {
+            if (key === "logout") void handleLogout();
+            else router.push(asRoute(String(key)));
+          }}
+        >
+          <Dropdown.Section>
+            {profile.map((item) => (
+              <Dropdown.Item key={item.href} id={item.href} textValue={item.label}>
+                <item.icon size={16} className="shrink-0 text-muted" />
+                <Label>{item.href === "/profile" ? "Profile and settings" : item.label}</Label>
+              </Dropdown.Item>
             ))}
-          </DropdownSection>,
-        ]
-      : []),
-    <DropdownSection key="appearance" showDivider>
-      <DropdownItem key="appearance-row" isReadOnly closeOnSelect={false} className="cursor-default data-[hover=true]:bg-transparent">
+          </Dropdown.Section>
+          {isAdmin && (
+            <>
+              <Separator />
+              <Dropdown.Section>
+                <Header>Admin</Header>
+                {adminItems.map((item) => (
+                  <Dropdown.Item key={item.href} id={item.href} textValue={item.label}>
+                    <item.icon size={16} className="shrink-0 text-muted" />
+                    <Label>{item.label}</Label>
+                  </Dropdown.Item>
+                ))}
+              </Dropdown.Section>
+            </>
+          )}
+          <Separator />
+          <Dropdown.Item id="logout" textValue="Sign out" variant="danger">
+            <LogOut size={16} className="shrink-0 text-danger" />
+            <Label>Sign out</Label>
+          </Dropdown.Item>
+        </Dropdown.Menu>
+        <Separator />
         <AppearanceRow />
-      </DropdownItem>
-    </DropdownSection>,
-    <DropdownSection key="signout">
-      <DropdownItem key="logout" color="danger" className="text-danger" startContent={<LogOut size={16} />} onPress={handleLogout}>
-        Sign out
-      </DropdownItem>
-    </DropdownSection>,
-  ];
-
-  return (
-    <Dropdown placement={placement} classNames={{ content: "min-w-60 bg-popover border border-border" }}>
-      <DropdownTrigger>
-        {children ?? (
-          <button
-            type="button"
-            aria-label="Open user menu"
-            className={cn("rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-theme-accent", className)}
-          >
-            <UserAvatar src={user.image || undefined} name={user.name?.[0]?.toUpperCase() || "U"} className="h-9 w-9" />
-          </button>
-        )}
-      </DropdownTrigger>
-      <DropdownMenu aria-label="User menu" disabledKeys={["header"]}>{sections}</DropdownMenu>
+      </Dropdown.Popover>
     </Dropdown>
   );
 }

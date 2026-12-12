@@ -178,15 +178,15 @@ function SidebarContent({
         {isPending ? (
           <Skeleton className="h-11 rounded-xl" />
         ) : session?.user && role !== "guest" ? (
-          <UserMenu placement="top-start">
-            <button
-              type="button"
-              aria-label="Open account menu"
-              className={cn(
-                "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05] focus-visible:outline-2 outline-theme-accent",
-                collapsed && "justify-center px-0"
-              )}
-            >
+          <UserMenu
+            placement="top-start"
+            triggerLabel="Open account menu"
+            className={cn(
+              "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]",
+              collapsed && "justify-center px-0"
+            )}
+          >
+            <>
               <UserAvatar
                 src={session.user.image || undefined}
                 name={session.user.name?.[0]?.toUpperCase() || "U"}
@@ -201,7 +201,7 @@ function SidebarContent({
                   <ChevronsUpDown size={16} strokeWidth={STROKE} className="shrink-0 text-muted-foreground" />
                 </>
               )}
-            </button>
+            </>
           </UserMenu>
         ) : (
           <CollapsedTooltip label="Sign in" enabled={collapsed}>
