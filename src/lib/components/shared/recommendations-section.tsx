@@ -6,10 +6,49 @@ import { Button } from "@/src/lib/heroui";
 import NextImage from "next/image";
 import Link from "next/link";
 import { use, useState } from "react";
+import { pictureMetrics } from "../pictures/picture-list/masonry-picture-card";
+import { MasonryGrid } from "../ui/masonry-grid";
 import { VideoCompactCard } from "../videos/video-compact-card";
 
 const GRID = "grid grid-cols-2 gap-4 md:grid-cols-4";
 const STACK = "flex flex-col gap-3";
+const RECOMMENDED_FOOTER = 44;
+
+function RecommendedPicture({
+  item,
+  columnWidth,
+  tileWidth,
+}: {
+  item: RecommendationItem;
+  columnWidth: number;
+  tileWidth: number;
+}) {
+  const { ratio } = pictureMetrics(item);
+  return (
+    <div className={tileWidth < columnWidth - 1 ? "flex justify-center rounded-xl bg-default" : undefined}>
+      <Link
+        href={`/pictures/${item.id}`}
+        className="group block rounded-xl focus-visible:outline-2 outline-theme-accent"
+        style={{ width: tileWidth }}
+      >
+        <div className="relative overflow-hidden rounded-xl bg-default" style={{ aspectRatio: ratio }}>
+          <NextImage
+            src={item.imageUrl || item.thumbnailUrl}
+            alt={item.title || "Picture"}
+            fill
+            quality={85}
+            sizes={`${Math.ceil(tileWidth)}px`}
+            className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+          />
+        </div>
+        <div className="flex flex-col justify-center" style={{ height: RECOMMENDED_FOOTER }}>
+          <p className="truncate text-sm font-medium text-foreground">{item.title}</p>
+          <p className="truncate text-xs text-muted-foreground">{item.reason}</p>
+        </div>
+      </Link>
+    </div>
+  );
+}
 
 export function RecommendationsSection({
   contentType,
@@ -34,9 +73,17 @@ export function RecommendationsSection({
       <h2 className={cn("font-semibold tracking-tight text-foreground", isStack ? "mb-3 text-sm" : "mb-4 text-lg")}>
         More like this
       </h2>
-      <div className={listClass}>
-        {visible.map((item) =>
-          contentType === "video" ? (
+      {contentType === "picture" ? (
+        <MasonryGrid
+          items={visible}
+          getKey={(item) => item.id}
+          metricsOf={pictureMetrics}
+          footer={RECOMMENDED_FOOTER}
+          renderItem={(item, size) => <RecommendedPicture item={item} {...size} />}
+        />
+      ) : (
+        <div className={listClass}>
+          {visible.map((item) => (
             <VideoCompactCard
               key={item.id}
               id={item.id}
@@ -46,23 +93,9 @@ export function RecommendationsSection({
               subline={item.reason}
               layout={isStack ? "row" : "column"}
             />
-          ) : (
-            <Link key={item.id} href={`/pictures/${item.id}`} className="group block rounded-xl focus-visible:outline-2 outline-theme-accent">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-default">
-                <NextImage
-                  src={item.imageUrl || item.thumbnailUrl}
-                  alt=""
-                  fill
-                  className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                />
-              </div>
-              <p className="mt-2 truncate text-sm font-medium text-foreground">{item.title}</p>
-              <p className="truncate text-xs text-muted-foreground">{item.reason}</p>
-            </Link>
-          )
-        )}
-      </div>
+          ))}
+        </div>
+      )}
       {!isStack && items.length > 4 && !showAll ? (
         <div className="mt-4 flex justify-center">
           <Button variant="flat" onPress={() => setShowAll(true)}>

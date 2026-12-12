@@ -20,6 +20,8 @@ interface RawCandidate {
   title: string;
   thumbnailUrl: string;
   imageUrl?: string;
+  width?: number | null;
+  height?: number | null;
   views: number;
   createdAt: Date;
   categoryId: string;
@@ -87,6 +89,8 @@ async function recommend(
     title: c.title,
     thumbnailUrl: c.thumbnailUrl,
     imageUrl: c.imageUrl,
+    width: c.width,
+    height: c.height,
     views: c.views,
     createdAt: c.createdAt,
     uploadedBy: { id: c.uploadedBy.id, username: c.uploadedBy.name, profilePicture: c.uploadedBy.image },
@@ -180,6 +184,8 @@ export function loadPictureRecommendations(
             title: true,
             imageUrl: true,
             thumbnailUrl: true,
+            width: true,
+            height: true,
             views: true,
             createdAt: true,
             categoryId: true,
