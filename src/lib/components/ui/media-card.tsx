@@ -192,6 +192,7 @@ export const ListPanel = ({
     footer,
     scrollResetKey,
     edgeFade,
+    scrollRef: externalScrollRef,
     children,
 }: {
     title?: string;
@@ -202,9 +203,12 @@ export const ListPanel = ({
     scrollResetKey?: unknown;
     /** Top/bottom scroll fades (admin lists). */
     edgeFade?: boolean;
+    /** Ref to the scrolling content box, for lists that size their pages from it. */
+    scrollRef?: React.RefObject<HTMLDivElement | null>;
     children: React.ReactNode;
 }) => {
-    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const internalScrollRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = externalScrollRef ?? internalScrollRef;
     const [fade, setFade] = React.useState({ top: false, bottom: false });
 
     const updateFade = React.useCallback(() => {
