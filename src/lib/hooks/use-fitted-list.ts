@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const MAX_PAGE_SIZE = 48; // the list APIs cap `limit` at 50
@@ -20,17 +21,13 @@ function countColumns(grid: HTMLElement): number {
  */
 export function useFittedList({
   defaultSize,
-  initialPage = 1,
-  deps = [],
 }: {
   defaultSize: number;
-  initialPage?: number;
-  /** Re-measure when these change (e.g. item count going from 0 to > 0). */
-  deps?: unknown[];
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const [page, setPage] = useState(initialPage);
+  const searchParams = useSearchParams();
+  const [page, setPage] = useState(() => Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1));
   const [pageSize, setPageSizeState] = useState(defaultSize);
   const pageRef = useRef(page);
   const sizeRef = useRef(pageSize);
@@ -40,6 +37,14 @@ export function useFittedList({
     sizeRef.current = pageSize;
   }, [page, pageSize]);
 
+  // Keep the page in the URL (?page=) without a server round-trip.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (page > 1) url.searchParams.set("page", String(page));
+    else url.searchParams.delete("page");
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [page]);
+
   const applySize = useCallback((next: number) => {
     const previous = sizeRef.current;
     if (next === previous) return;
@@ -48,8 +53,6 @@ export function useFittedList({
     setPageSizeState(next);
     setPage(Math.floor(firstItem / next) + 1);
   }, []);
-
-  const depKey = JSON.stringify(deps);
 
   useEffect(() => {
     const scroller = scrollRef.current;
@@ -76,12 +79,14 @@ export function useFittedList({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
+    // The grid grows from empty to its first row when items arrive.
+    if (gridRef.current) observer.observe(gridRef.current);
     desktop.addEventListener("change", measure);
     return () => {
       observer.disconnect();
       desktop.removeEventListener("change", measure);
     };
-  }, [applySize, defaultSize, depKey]);
+  }, [applySize, defaultSize]);
 
   return { page, setPage, pageSize, scrollRef, gridRef };
 }
