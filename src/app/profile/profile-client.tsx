@@ -8,8 +8,8 @@ import { FIELD_INPUT, PRIMARY_CTA } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { useAccent } from "@/src/lib/hooks/use-accent"
 import { cn } from "@/src/lib/utils"
-import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit"
-import { addToast, Button, Input, Modal, ModalBody, ModalContent, ModalHeader, Skeleton } from "@/src/lib/heroui"
+import { Modal } from "@heroui/react";
+import { addToast, Button, Input, Skeleton } from "@/src/lib/heroui";
 import dynamic from "next/dynamic"
 import { motion } from "motion/react"
 import { PageHeader } from "@/src/lib/components/ui/page-header"
@@ -170,20 +170,16 @@ export default function ProfileClient() {
 
     return (
         <PageShell variant="scroll" className="mx-auto w-full max-w-4xl">
-                <Modal
-                    isOpen={isCropOpen}
-                    onOpenChange={(open) => {
+                <Modal.Backdrop isOpen={isCropOpen} onOpenChange={(open) => {
                         setIsCropOpen(open)
                         if (!open) setAvatarDraft(null)
-                    }}
-                    backdrop="blur"
-                    classNames={{ ...MODAL_CLASSNAMES, base: `${MODAL_CLASSNAMES.base} max-w-[min(1000px,94vw)]` }}
-                >
-                    <ModalContent>
+                    }} variant="blur">
+<Modal.Container>
+<Modal.Dialog className="max-w-[min(1000px,94vw)]">
                         {() => (
                             <>
-                                <ModalHeader className="text-foreground">Crop profile photo</ModalHeader>
-                                <ModalBody className="p-4">
+                                <Modal.Header><Modal.Heading>Crop profile photo</Modal.Heading></Modal.Header>
+                                <Modal.Body className="p-4">
                                     {avatarDraft && (
                                         <ImageCropper
                                             imageFile={avatarDraft}
@@ -199,11 +195,12 @@ export default function ProfileClient() {
                                             }}
                                         />
                                     )}
-                                </ModalBody>
+                                </Modal.Body>
                             </>
                         )}
-                    </ModalContent>
-                </Modal>
+                    </Modal.Dialog>
+</Modal.Container>
+                </Modal.Backdrop>
 
                 <PageHeader
                     icon={Settings2}

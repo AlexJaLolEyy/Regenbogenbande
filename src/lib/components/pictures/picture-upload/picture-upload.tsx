@@ -11,21 +11,8 @@ import { getAllCategories, getAllSelectableParticipants } from "@/src/lib/action
 import { useSession } from "@/src/lib/auth-client";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatFileSize } from "@/src/lib/utils/format";
-import {
-  Button,
-  Checkbox,
-  Chip,
-  DateInput,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalHeader,
-  Progress,
-  Select,
-  SelectItem,
-  Textarea
-} from "@/src/lib/heroui";
+import { Modal } from "@heroui/react";
+import { Button, Checkbox, Chip, DateInput, Input, Progress, Select, SelectItem, Textarea } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';
@@ -244,21 +231,13 @@ export default function PictureUpload() {
     <PageShell variant="default">
       <PageHeader icon={Images} title="Upload picture" subtitle="Add a new photo to the archive" />
 
-        <Modal
-          isOpen={isCropOpen}
-          onOpenChange={setIsCropOpen}
-          backdrop="blur"
-          classNames={{
-            base: "bg-elevated border border-border max-w-[min(1000px,94vw)]",
-            header: "border-b border-border",
-            body: "p-4",
-          }}
-        >
-          <ModalContent>
+        <Modal.Backdrop isOpen={isCropOpen} onOpenChange={setIsCropOpen} variant="blur">
+<Modal.Container>
+<Modal.Dialog className="max-w-[min(1000px,94vw)]">
             {() => (
               <>
-                <ModalHeader className="text-foreground">Adjust / Crop Image</ModalHeader>
-                <ModalBody>
+                <Modal.Header><Modal.Heading>Adjust / Crop Image</Modal.Heading></Modal.Header>
+                <Modal.Body>
                   {preview && (
                     <ImageCropper
                       imageFile={preview}
@@ -266,11 +245,12 @@ export default function PictureUpload() {
                       onCancel={() => setIsCropOpen(false)}
                     />
                   )}
-                </ModalBody>
+                </Modal.Body>
               </>
             )}
-          </ModalContent>
-        </Modal>
+          </Modal.Dialog>
+</Modal.Container>
+        </Modal.Backdrop>
 
         <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-h-0 flex-col gap-4">

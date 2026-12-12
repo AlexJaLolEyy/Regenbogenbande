@@ -13,24 +13,8 @@ import { useSession } from "@/src/lib/auth-client";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { Category, User, VideoUploadForm } from "@/src/lib/types/types";
 import { formatDuration, formatFileSize } from "@/src/lib/utils/format";
-import {
-  Button,
-  Checkbox,
-  Chip,
-  DateInput,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Progress,
-  Select,
-  SelectItem,
-  Tab,
-  Tabs,
-  Textarea
-} from "@/src/lib/heroui";
+import { Modal } from "@heroui/react";
+import { Button, Checkbox, Chip, DateInput, Input, Progress, Select, SelectItem, Tab, Tabs, Textarea } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
@@ -395,40 +379,34 @@ export default function VideoUpload() {
     <PageShell variant="default">
       <PageHeader icon={Clapperboard} title="Upload clip" subtitle="Add a new video to the archive" />
 
-        <Modal isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} backdrop="blur">
-          <ModalContent className="glass-panel border border-border text-foreground bg-elevated">
-            {(onClose) => (
+        <Modal.Backdrop isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+            {({ close: onClose }) => (
               <>
-                <ModalHeader className="flex flex-col gap-1">Import Error</ModalHeader>
-                <ModalBody>
+                <Modal.Header><Modal.Heading>Import Error</Modal.Heading></Modal.Header>
+                <Modal.Body>
                   <p>{errorMessage}</p>
-                </ModalBody>
-                <ModalFooter>
+                </Modal.Body>
+                <Modal.Footer>
                   <Button color="danger" variant="light" onPress={onClose}>
                     Close
                   </Button>
-                </ModalFooter>
+                </Modal.Footer>
               </>
             )}
-          </ModalContent>
-        </Modal>
+          </Modal.Dialog>
+</Modal.Container>
+        </Modal.Backdrop>
 
         {/* Video Editor Modal */}
-        <Modal
-          isOpen={isEditorOpen}
-          onOpenChange={setIsEditorOpen}
-          backdrop="blur"
-          classNames={{
-            base: "bg-elevated border border-border max-w-[min(1280px,96vw)] max-h-[92dvh]",
-            header: "border-b border-border",
-            body: "overflow-hidden p-4",
-          }}
-        >
-          <ModalContent className="max-h-[92dvh]">
+        <Modal.Backdrop isOpen={isEditorOpen} onOpenChange={setIsEditorOpen} variant="blur">
+<Modal.Container>
+<Modal.Dialog className="max-h-[92dvh] max-w-[min(1280px,96vw)]">
             {() => (
               <>
-                <ModalHeader className="text-foreground">Edit Clip</ModalHeader>
-                <ModalBody className="overflow-hidden p-4">
+                <Modal.Header><Modal.Heading>Edit Clip</Modal.Heading></Modal.Header>
+                <Modal.Body className="overflow-hidden p-4">
                   {editorClips.length > 0 && (
                     <VideoEditor
                       initialClips={editorClips}
@@ -442,11 +420,12 @@ export default function VideoUpload() {
                       onCancel={() => setIsEditorOpen(false)}
                     />
                   )}
-                </ModalBody>
+                </Modal.Body>
               </>
             )}
-          </ModalContent>
-        </Modal>
+          </Modal.Dialog>
+</Modal.Container>
+        </Modal.Backdrop>
 
         <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-h-0 flex-col gap-4">

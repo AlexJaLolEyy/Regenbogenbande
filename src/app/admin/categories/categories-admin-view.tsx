@@ -1,24 +1,12 @@
 ﻿"use client"
 
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { FIELD_INPUT, MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
+import { FIELD_INPUT } from "@/src/lib/components/ui/form-kit";
 import { ModalHeading } from "@/src/lib/components/ui/modal-heading";
 import { cn } from "@/src/lib/utils";
 import { CategoryBadge } from "@/src/lib/components/ui/category-badge";
-import {
-    Button,
-    Dropdown,
-    DropdownItem,
-    DropdownMenu,
-    DropdownTrigger,
-    Input,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    useDisclosure
-} from "@/src/lib/heroui";
+import { Dropdown, Label, Modal, useOverlayState } from "@heroui/react";
+import { Button, Input } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
@@ -35,8 +23,8 @@ import { createCategory, editCategory, fetchCategories, removeCategory } from ".
 export default function CategoriesAdminView({ initialCategories }: { initialCategories: Category[] }) {
     const queryClient = useQueryClient();
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const { isOpen, onOpen, onOpenChange } = useDisclosure();
-    const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange } = useDisclosure();
+    const { isOpen, open: onOpen, setOpen: onOpenChange } = useOverlayState();
+    const { isOpen: isDeleteOpen, open: onDeleteOpen, setOpen: onDeleteOpenChange } = useOverlayState();
 
     const [editingCategory, setEditingCategory] = useState<Category | null>(null);
     const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null);
@@ -251,20 +239,28 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                         <p className="truncate text-base font-semibold text-foreground">{category.name}</p>
                                         <p className="text-sm text-muted-foreground">{usage(category)}</p>
                                     </div>
-                                    <Dropdown placement="bottom-end">
-                                        <DropdownTrigger>
+                                    <Dropdown>
                                             <Button isIconOnly size="sm" variant="light" aria-label={`Actions for ${category.name}`} className="rounded-xl text-muted-foreground">
                                                 <MoreVertical size={16} />
                                             </Button>
-                                        </DropdownTrigger>
-                                        <DropdownMenu aria-label="Category actions">
-                                            <DropdownItem key="edit" startContent={<Edit2 size={14} />} onPress={() => handleOpenEdit(category)}>
-                                                Edit
-                                            </DropdownItem>
-                                            <DropdownItem key="delete" color="danger" className="text-danger" startContent={<Trash2 size={14} />} onPress={() => openDelete(category)}>
-                                                Delete
-                                            </DropdownItem>
-                                        </DropdownMenu>
+                                        <Dropdown.Popover placement="bottom end" className="min-w-36">
+                                            <Dropdown.Menu
+                                                aria-label="Category actions"
+                                                onAction={(key) => {
+                                                    if (key === "edit") handleOpenEdit(category);
+                                                    if (key === "delete") openDelete(category);
+                                                }}
+                                            >
+                                                <Dropdown.Item id="edit" textValue="Edit">
+                                                    <Edit2 size={14} className="shrink-0 text-muted" />
+                                                    <Label>Edit</Label>
+                                                </Dropdown.Item>
+                                                <Dropdown.Item id="delete" textValue="Delete" variant="danger">
+                                                    <Trash2 size={14} className="shrink-0 text-danger" />
+                                                    <Label>Delete</Label>
+                                                </Dropdown.Item>
+                                            </Dropdown.Menu>
+                                        </Dropdown.Popover>
                                     </Dropdown>
                                 </div>
                                 <Link
@@ -282,18 +278,19 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                 </div>
 
             {/* Add/Edit */}
-            <Modal isOpen={isOpen} onOpenChange={onOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
-                <ModalContent>
-                    {(onClose) => (
+            <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                    {({ close: onClose }) => (
                         <>
-                            <ModalHeader>
+                            <Modal.Header>
                                 <ModalHeading
                                     icon={Tags}
                                     title={editingCategory ? "Edit category" : "New category"}
                                     description="Shown as a badge on videos and pictures."
                                 />
-                            </ModalHeader>
-                            <ModalBody className="gap-5 py-6">
+                            </Modal.Header>
+                            <Modal.Body className="gap-5 py-6">
                                 <div className="flex flex-col gap-2">
                                     <span className="text-sm font-medium text-muted-foreground">Icon</span>
                                     <div
@@ -369,24 +366,26 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                     </div>
                                 </div>
                                 {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-xs font-medium text-danger">{error}</p>}
-                            </ModalBody>                            <ModalFooter>
+                            </Modal.Body>                            <Modal.Footer>
                                 <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                 <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isLoading={isSubmitting}>
                                     {editingCategory ? "Save changes" : "Create category"}
                                 </Button>
-                            </ModalFooter>
+                            </Modal.Footer>
                         </>
                     )}
-                </ModalContent>
-            </Modal>
+                </Modal.Dialog>
+</Modal.Container>
+            </Modal.Backdrop>
 
             {/* Delete */}
-            <Modal isOpen={isDeleteOpen} onOpenChange={onDeleteOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
-                <ModalContent>
-                    {(onClose) => (
+            <Modal.Backdrop isOpen={isDeleteOpen} onOpenChange={onDeleteOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                    {({ close: onClose }) => (
                         <>
-                            <ModalHeader>Delete category?</ModalHeader>
-                            <ModalBody className="gap-3 py-6">
+                            <Modal.Header><Modal.Heading>Delete category?</Modal.Heading></Modal.Header>
+                            <Modal.Body className="gap-3 py-6">
                                 {categoryToDelete && <CategoryBadge category={categoryToDelete} className="self-start" />}
                                 {blocked ? (
                                     <p className="text-sm text-muted-foreground">
@@ -398,17 +397,18 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                     </p>
                                 )}
                                 {deleteError && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-sm text-danger">{deleteError}</p>}
-                            </ModalBody>
-                            <ModalFooter>
+                            </Modal.Body>
+                            <Modal.Footer>
                                 <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                 <Button color="danger" className="h-11 rounded-xl font-medium" isDisabled={blocked} onPress={() => handleDelete(onClose)} isLoading={isSubmitting}>
                                     Delete
                                 </Button>
-                            </ModalFooter>
+                            </Modal.Footer>
                         </>
                     )}
-                </ModalContent>
-            </Modal>
+                </Modal.Dialog>
+</Modal.Container>
+            </Modal.Backdrop>
         </PageShell>
     );
 }

@@ -1,21 +1,11 @@
 "use client"
 
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
-import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate } from "@/src/lib/utils/format";
 import { Picture, PictureListItem, Quote, QuoteListItem, QuoteMessage, Video, VideoListItem } from "@/src/lib/types/types";
-import {
-    Button,
-    Input,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    Pagination,
-    useDisclosure
-} from "@/src/lib/heroui";
+import { Modal, useOverlayState } from "@heroui/react";
+import { Button, Input, Pagination } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
 import { AdminPublishingSkeleton } from "@/src/lib/components/ui/admin-skeletons";
@@ -53,7 +43,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
     const allItems = data?.items || [];
     const total = data?.total || 0;
 
-    const { isOpen: isUnpublishOpen, onOpen: onUnpublishOpen, onOpenChange: onUnpublishOpenChange } = useDisclosure();
+    const { isOpen: isUnpublishOpen, open: onUnpublishOpen, setOpen: onUnpublishOpenChange } = useOverlayState();
     const [itemToUnpublish, setItemToUnpublish] = useState<{ id: string, status: boolean } | null>(null);
 
     const handleToggle = async (id: string, currentStatus: boolean | undefined) => {
@@ -299,27 +289,24 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                     </div>
                 </div>
                 {/* Unpublish Confirmation Modal */}
-                <Modal
-                    isOpen={isUnpublishOpen}
-                    onOpenChange={onUnpublishOpenChange}
-                    backdrop="blur"
-                    classNames={MODAL_CLASSNAMES}
-                >
-                    <ModalContent>
-                        {(onClose) => (
+                <Modal.Backdrop isOpen={isUnpublishOpen} onOpenChange={onUnpublishOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                        {({ close: onClose }) => (
                             <>
-                                <ModalHeader>Unpublish this {activeTab}?</ModalHeader>
-                                <ModalBody className="py-6">
+                                <Modal.Header><Modal.Heading>Unpublish this {activeTab}?</Modal.Heading></Modal.Header>
+                                <Modal.Body className="py-6">
                                     <p className="text-sm text-muted-foreground">Guests will no longer see it. Members keep access and nothing is deleted.</p>
-                                </ModalBody>
-                                <ModalFooter>
+                                </Modal.Body>
+                                <Modal.Footer>
                                     <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                     <Button color="danger" className="h-11 rounded-xl font-medium" onPress={() => confirmUnpublish(onClose)}>Unpublish</Button>
-                                </ModalFooter>
+                                </Modal.Footer>
                             </>
                         )}
-                    </ModalContent>
-                </Modal>
+                    </Modal.Dialog>
+</Modal.Container>
+                </Modal.Backdrop>
         </PageShell>
     );
 }

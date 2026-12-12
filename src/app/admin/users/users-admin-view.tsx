@@ -5,29 +5,12 @@ import { useSession } from "@/src/lib/auth-client"
 import type { EffectiveRole } from "@/src/lib/auth-utils-shared"
 import { RolePill } from "@/src/lib/components/navigation/role-pill"
 import { ModalHeading } from "@/src/lib/components/ui/modal-heading"
-import { FIELD_INPUT, MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit"
+import { FIELD_INPUT } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { cn } from "@/src/lib/utils"
 import { formatDate } from "@/src/lib/utils/format"
-import {
-    addToast,
-    Button,
-    Input,
-    Modal,
-    ModalBody,
-    ModalContent,
-    ModalFooter,
-    ModalHeader,
-    SortDescriptor,
-    Table,
-    TableBody,
-    TableCell,
-    TableColumn,
-    TableHeader,
-    TableRow,
-    Tooltip,
-    useDisclosure,
-} from "@/src/lib/heroui"
+import { Modal, useOverlayState } from "@heroui/react";
+import { addToast, Button, Input, SortDescriptor, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tooltip } from "@/src/lib/heroui";
 import { AnimatePresence, motion } from "motion/react"
 import { ListPanel } from "@/src/lib/components/ui/media-card"
 import { AdminUsersSkeleton } from "@/src/lib/components/ui/admin-skeletons"
@@ -127,7 +110,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
         column: "createdAt",
         direction: "descending",
     })
-    const { isOpen, onOpen, onOpenChange } = useDisclosure()
+    const { isOpen, open: onOpen, setOpen: onOpenChange } = useOverlayState()
 
     // Create invite form state
     const [newDiscordId, setNewDiscordId] = useState("")
@@ -137,11 +120,11 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
     const [isCreating, setIsCreating] = useState(false)
 
     // Delete user state
-    const { isOpen: isDeleteOpen, onOpen: onDeleteOpen, onOpenChange: onDeleteOpenChange } = useDisclosure()
+    const { isOpen: isDeleteOpen, open: onDeleteOpen, setOpen: onDeleteOpenChange } = useOverlayState()
     const [userToDelete, setUserToDelete] = useState<string | null>(null)
 
     // Delete invite state
-    const { isOpen: isDeleteInviteOpen, onOpen: onDeleteInviteOpen, onOpenChange: onDeleteInviteOpenChange } = useDisclosure()
+    const { isOpen: isDeleteInviteOpen, open: onDeleteInviteOpen, setOpen: onDeleteInviteOpenChange } = useOverlayState()
     const [inviteToDelete, setInviteToDelete] = useState<string | null>(null)
 
     const showError = (title: string) => addToast({ title, color: "danger" })
@@ -224,7 +207,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
             const res = await deleteInvite(inviteToDelete)
             if (res.success) {
                 loadData()
-                onDeleteInviteOpenChange()
+                onDeleteInviteOpenChange(false)
             } else {
                 showError(res.error || "Failed to delete invite")
             }
@@ -264,7 +247,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
             const res = await deleteUser(userToDelete)
             if (res.success) {
                 loadData()
-                onDeleteOpenChange()
+                onDeleteOpenChange(false)
             } else {
                 showError(res.error || "Failed to delete user")
             }
@@ -529,12 +512,13 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                 </div>
 
             {/* Create invite */}
-            <Modal isOpen={isOpen} onOpenChange={onOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
-                <ModalContent>
-                    {(onClose) => (
+            <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                    {({ close: onClose }) => (
                         <>
-                            <ModalHeader><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></ModalHeader>
-                            <ModalBody className="gap-4 py-6">
+                            <Modal.Header><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></Modal.Header>
+                            <Modal.Body className="gap-4 py-6">
                                 {createResult?.success ? (
                                     <div className="rounded-2xl border border-border bg-default p-8 text-center">
                                         <UserPlus size={28} className="mx-auto mb-3 text-theme-accent" />
@@ -604,8 +588,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                             </div>
                                         </div>                                    </>
                                 )}
-                            </ModalBody>
-                            <ModalFooter>
+                            </Modal.Body>
+                            <Modal.Footer>
                                 {createResult?.success ? (
                                     <Button fullWidth className="h-11 rounded-xl bg-primary font-medium text-primary-foreground" onPress={() => { setCreateResult(null); onClose(); }}>
                                         Done
@@ -618,47 +602,52 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         </Button>
                                     </>
                                 )}
-                            </ModalFooter>
+                            </Modal.Footer>
                         </>
                     )}
-                </ModalContent>
-            </Modal>
+                </Modal.Dialog>
+</Modal.Container>
+            </Modal.Backdrop>
 
             {/* Remove user */}
-            <Modal isOpen={isDeleteOpen} onOpenChange={onDeleteOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
-                <ModalContent>
-                    {(onClose) => (
+            <Modal.Backdrop isOpen={isDeleteOpen} onOpenChange={onDeleteOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                    {({ close: onClose }) => (
                         <>
-                            <ModalHeader>Remove user?</ModalHeader>
-                            <ModalBody className="py-6">
+                            <Modal.Header><Modal.Heading>Remove user?</Modal.Heading></Modal.Header>
+                            <Modal.Body className="py-6">
                                 <p className="text-sm text-muted-foreground">This user will lose access immediately. This cannot be undone.</p>
-                            </ModalBody>
-                            <ModalFooter>
+                            </Modal.Body>
+                            <Modal.Footer>
                                 <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                 <Button color="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteUser} isLoading={isLoading}>Remove</Button>
-                            </ModalFooter>
+                            </Modal.Footer>
                         </>
                     )}
-                </ModalContent>
-            </Modal>
+                </Modal.Dialog>
+</Modal.Container>
+            </Modal.Backdrop>
 
             {/* Delete invite */}
-            <Modal isOpen={isDeleteInviteOpen} onOpenChange={onDeleteInviteOpenChange} backdrop="blur" classNames={MODAL_CLASSNAMES}>
-                <ModalContent>
-                    {(onClose) => (
+            <Modal.Backdrop isOpen={isDeleteInviteOpen} onOpenChange={onDeleteInviteOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+                    {({ close: onClose }) => (
                         <>
-                            <ModalHeader>Delete invite?</ModalHeader>
-                            <ModalBody className="py-6">
+                            <Modal.Header><Modal.Heading>Delete invite?</Modal.Heading></Modal.Header>
+                            <Modal.Body className="py-6">
                                 <p className="text-sm text-muted-foreground">This person will no longer be able to sign in with this invite.</p>
-                            </ModalBody>
-                            <ModalFooter>
+                            </Modal.Body>
+                            <Modal.Footer>
                                 <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
                                 <Button color="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteInvite} isLoading={isLoading}>Delete</Button>
-                            </ModalFooter>
+                            </Modal.Footer>
                         </>
                     )}
-                </ModalContent>
-            </Modal>
+                </Modal.Dialog>
+</Modal.Container>
+            </Modal.Backdrop>
         </PageShell>
     )
 }
