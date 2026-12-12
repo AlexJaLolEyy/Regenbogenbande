@@ -3,12 +3,13 @@
 import { useSession } from "@/src/lib/auth-client";
 import { isGuest } from "@/src/lib/auth-utils-shared";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
-import { Button, Select, SelectItem } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
+import { SearchInput, SelectField } from "@/src/lib/components/ui/form-fields";
 import { Drawer, useOverlayState } from "@heroui/react";
 import { DURATION, LAYOUT } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-import { Calendar, Eye, Filter, ListFilter, RotateCcw, Search, SlidersHorizontal, Users, X } from "lucide-react";
+import { Calendar, Eye, Filter, ListFilter, RotateCcw, SlidersHorizontal, Users, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 
@@ -18,10 +19,8 @@ const DATE_OPTIONS: DateRange[] = ["all", "this-week", "last-30-days", "this-yea
 const label = (option: string) =>
     option.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
-const selectClassNames = {
-    trigger: "bg-default border border-border hover:border-foreground/20 h-10 min-h-10 rounded-xl shadow-none data-[focus=true]:border-theme-accent",
-    value: "text-foreground text-sm",
-};
+/** One control height across the bar (search, selects, toggle buttons). */
+const CONTROL = "h-10 items-center gap-2";
 
 type Chip = { key: string; label: string; onClear: () => void };
 
@@ -111,93 +110,68 @@ export const FilterBar = ({
 
     const controls = (className: { sort: string; category: string; person: string; date: string }) => (
         <>
-            <Select
+            <SelectField
                 aria-label="Sort by"
-                selectedKeys={new Set([filters.sort])}
-                onSelectionChange={(keys) => {
-                    const sort = Array.from(keys)[0] as SortOption | undefined;
-                    if (sort) onFiltersChange({ ...filters, sort });
-                }}
-                classNames={selectClassNames}
+                value={filters.sort}
+                onChange={(sort) => sort && onFiltersChange({ ...filters, sort: sort as SortOption })}
                 className={className.sort}
-                startContent={<ListFilter size={14} className="text-faint" />}
-                disallowEmptySelection
-            >
-                {SORT_OPTIONS.map((s) => (
-                    <SelectItem key={s} textValue={label(s)}>{label(s)}</SelectItem>
-                ))}
-            </Select>
+                triggerClassName={CONTROL}
+                icon={<ListFilter size={14} className="shrink-0 text-faint" />}
+                options={SORT_OPTIONS.map((o) => ({ id: o, label: label(o) }))}
+            />
 
             {showCategory && (
-                <Select
+                <SelectField
                     aria-label="Category"
                     placeholder="All categories"
-                    selectedKeys={filters.categoryId ? new Set([filters.categoryId]) : new Set()}
-                    onSelectionChange={(keys) => {
-                        const id = Array.from(keys)[0] as string | undefined;
-                        onFiltersChange({ ...filters, categoryId: id === "all" ? null : id || null });
-                    }}
-                    classNames={selectClassNames}
+                    value={filters.categoryId}
+                    onChange={(id) => onFiltersChange({ ...filters, categoryId: id === "all" ? null : id })}
                     className={className.category}
-                    startContent={<Filter size={14} className="text-faint" />}
-                >
-                    {[
-                        <SelectItem key="all" textValue="All categories">All categories</SelectItem>,
-                        ...categories.map((category) => (
-                            <SelectItem key={category.id} textValue={category.name}>
-                                <div className="flex items-center gap-2">
+                    triggerClassName={CONTROL}
+                    icon={<Filter size={14} className="shrink-0 text-faint" />}
+                    options={[
+                        { id: "all", label: "All categories" },
+                        ...categories.map((category) => ({
+                            id: category.id,
+                            label: category.name,
+                            content: (
+                                <span className="flex items-center gap-2">
                                     {category.iconUrl && (
-                                        <div className="relative h-4 w-4 opacity-70">
-                                            <Image src={category.iconUrl} alt={category.name} fill className="object-contain" />
-                                        </div>
+                                        <span className="relative h-4 w-4 opacity-70">
+                                            <Image src={category.iconUrl} alt="" fill className="object-contain" />
+                                        </span>
                                     )}
                                     {category.name}
-                                </div>
-                            </SelectItem>
-                        )),
+                                </span>
+                            ),
+                        })),
                     ]}
-                </Select>
+                />
             )}
 
             {people.length > 0 && (
-                <Select
+                <SelectField
                     aria-label="Person"
                     placeholder="Everyone"
-                    selectedKeys={filters.participantId ? new Set([filters.participantId]) : new Set()}
-                    onSelectionChange={(keys) => {
-                        const id = Array.from(keys)[0] as string | undefined;
-                        onFiltersChange({ ...filters, participantId: id === "all" ? null : id || null });
-                    }}
-                    classNames={selectClassNames}
+                    value={filters.participantId}
+                    onChange={(id) => onFiltersChange({ ...filters, participantId: id === "all" ? null : id })}
                     className={className.person}
-                    startContent={<Users size={14} className="text-faint" />}
-                >
-                    {[
-                        <SelectItem key="all" textValue="Everyone">Everyone</SelectItem>,
-                        ...people.map((person) => (
-                            <SelectItem key={person.id} textValue={person.name}>{person.name}</SelectItem>
-                        )),
-                    ]}
-                </Select>
+                    triggerClassName={CONTROL}
+                    icon={<Users size={14} className="shrink-0 text-faint" />}
+                    options={[{ id: "all", label: "Everyone" }, ...people.map((person) => ({ id: person.id, label: person.name }))]}
+                />
             )}
 
-            <Select
+            <SelectField
                 aria-label="Timeframe"
                 placeholder="Timeframe"
-                selectedKeys={new Set([filters.dateRange])}
-                onSelectionChange={(keys) => {
-                    const dateRange = Array.from(keys)[0] as DateRange | undefined;
-                    if (dateRange) onFiltersChange({ ...filters, dateRange });
-                }}
-                classNames={selectClassNames}
+                value={filters.dateRange}
+                onChange={(dateRange) => dateRange && onFiltersChange({ ...filters, dateRange: dateRange as DateRange })}
                 className={className.date}
-                startContent={<Calendar size={14} className="text-faint" />}
-                disallowEmptySelection
-            >
-                {DATE_OPTIONS.map((d) => (
-                    <SelectItem key={d} textValue={label(d)}>{label(d)}</SelectItem>
-                ))}
-            </Select>
+                triggerClassName={CONTROL}
+                icon={<Calendar size={14} className="shrink-0 text-faint" />}
+                options={DATE_OPTIONS.map((o) => ({ id: o, label: label(o) }))}
+            />
 
             {showUnseen && (
                 <button
@@ -226,14 +200,11 @@ export const FilterBar = ({
                         searchFocused ? "w-72 max-sm:w-full max-sm:flex-1" : "w-56 max-sm:w-full max-sm:flex-1 max-sm:min-w-48"
                     )}
                 >
-                    <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        aria-label="Search"
-                        className="h-10 w-full rounded-xl border border-border bg-default pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-theme-accent"
+                    <SearchInput
+                        className="w-full"
+                        groupClassName="h-10"
                         value={localSearch}
-                        onChange={(e) => setLocalSearch(e.target.value)}
+                        onChange={setLocalSearch}
                         onFocus={() => setSearchFocused(true)}
                         onBlur={() => setSearchFocused(false)}
                     />
