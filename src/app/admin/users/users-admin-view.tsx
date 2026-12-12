@@ -1,16 +1,16 @@
 "use client"
 
+import { SearchInput, TextInputField } from "@/src/lib/components/ui/form-fields";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { useSession } from "@/src/lib/auth-client"
 import type { EffectiveRole } from "@/src/lib/auth-utils-shared"
 import { RolePill } from "@/src/lib/components/navigation/role-pill"
 import { ModalHeading } from "@/src/lib/components/ui/modal-heading"
-import { FIELD_INPUT } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { cn } from "@/src/lib/utils"
 import { formatDate } from "@/src/lib/utils/format"
 import { Modal, useOverlayState } from "@heroui/react";
-import { addToast, Button, Input, SortDescriptor, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tooltip } from "@/src/lib/heroui";
+import { addToast, Button, SortDescriptor, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tooltip } from "@/src/lib/heroui";
 import { AnimatePresence, motion } from "motion/react"
 import { ListPanel } from "@/src/lib/components/ui/media-card"
 import { AdminUsersSkeleton } from "@/src/lib/components/ui/admin-skeletons"
@@ -369,18 +369,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                     {activeTab === "users" ? (
                         <motion.div key="users" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex min-h-0 flex-1 flex-col gap-4">
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                                <Input
-                                    isClearable
-                                    className="w-full sm:max-w-sm"
-                                    placeholder="Search by name, email or ID..."
-                                    aria-label="Search users"
-                                    startContent={<Search size={16} className="text-muted-foreground" />}
-                                    value={filterValue}
-                                    onClear={() => setFilterValue("")}
-                                    onValueChange={setFilterValue}
-                                    variant="bordered"
-                                    classNames={{ inputWrapper: "bg-default border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
-                                />
+                                <SearchInput aria-label="Search users" placeholder="Search by name, email or ID..." value={filterValue} onChange={setFilterValue} className="w-full sm:max-w-sm" />
                                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by role">
                                     {ROLE_FILTERS.map((r) => (
                                         <button
@@ -532,26 +521,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                 {createResult.error}
                                             </div>
                                         )}
-                                        <Input
-                                            autoFocus
-                                            label="Discord user ID"
-                                            labelPlacement="outside"
-                                            placeholder="e.g. 123456789012345678"
-                                            variant="bordered"
-                                            value={newDiscordId}
-                                            onValueChange={setNewDiscordId}
-                                            classNames={{ ...FIELD_INPUT, input: "font-mono text-foreground placeholder:text-faint" }}
-                                            description="Enable Developer Mode in Discord, right-click the user, then Copy ID."
-                                        />
-                                        <Input
-                                            label="Name (optional)"
-                                            labelPlacement="outside"
-                                            placeholder="e.g. John"
-                                            variant="bordered"
-                                            value={newDiscordName}
-                                            onValueChange={setNewDiscordName}
-                                            classNames={FIELD_INPUT}
-                                        />
+                                        <TextInputField autoFocus label="Discord user ID" placeholder="e.g. 123456789012345678" value={newDiscordId} onChange={setNewDiscordId} description="Enable Developer Mode in Discord, right-click the user, then Copy ID." inputClassName="font-mono" />
+                                        <TextInputField label="Name (optional)" placeholder="e.g. John" value={newDiscordName} onChange={setNewDiscordName} />
                                         <div role="radiogroup" aria-label="Role" className="grid grid-cols-2 gap-3">
                                             {ROLE_CHOICES.map((r) => {
                                                 const active = newRole === r.value

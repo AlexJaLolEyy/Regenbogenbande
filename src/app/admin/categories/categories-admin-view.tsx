@@ -1,12 +1,12 @@
 ﻿"use client"
 
+import { SearchInput, TextInputField } from "@/src/lib/components/ui/form-fields";
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { FIELD_INPUT } from "@/src/lib/components/ui/form-kit";
 import { ModalHeading } from "@/src/lib/components/ui/modal-heading";
 import { cn } from "@/src/lib/utils";
 import { CategoryBadge } from "@/src/lib/components/ui/category-badge";
 import { Dropdown, Label, Modal, useOverlayState } from "@heroui/react";
-import { Button, Input } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
@@ -198,18 +198,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                 />
 
                 <div className="shrink-0">
-                    <Input
-                        isClearable
-                        className="w-full sm:max-w-sm"
-                        placeholder="Search categories..."
-                        aria-label="Search categories"
-                        startContent={<Search size={16} className="text-muted-foreground" />}
-                        value={filterValue}
-                        onClear={() => setFilterValue("")}
-                        onValueChange={setFilterValue}
-                        variant="bordered"
-                        classNames={{ inputWrapper: "bg-default border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
-                    />
+                    <SearchInput aria-label="Search categories" placeholder="Search categories..." value={filterValue} onChange={setFilterValue} className="w-full sm:max-w-sm" />
                 </div>
 
                 <div className="flex min-h-0 flex-1 flex-col">
@@ -334,26 +323,10 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                         Use URL instead
                                     </button>
                                     {showUrl && (
-                                        <Input
-                                            aria-label="Icon URL"
-                                            placeholder="/categories/minecraft.png"
-                                            variant="bordered"
-                                            value={iconUrl}
-                                            onValueChange={(v) => { setIconUrl(v); setSelectedFile(null); setPreviewUrl(v); }}
-                                            classNames={FIELD_INPUT}
-                                        />
+                                        <TextInputField aria-label="Icon URL" placeholder="/categories/minecraft.png" value={iconUrl} onChange={(v) => { setIconUrl(v); setSelectedFile(null); setPreviewUrl(v); }} />
                                     )}
                                 </div>
-                                <Input
-                                    label="Name"
-                                    labelPlacement="outside"
-                                    placeholder="e.g. Minecraft, Just Chatting"
-                                    variant="bordered"
-                                    value={name}
-                                    onValueChange={setName}
-                                    isRequired
-                                    classNames={FIELD_INPUT}
-                                />
+                                <TextInputField isRequired label="Name" placeholder="e.g. Minecraft, Just Chatting" value={name} onChange={setName} />
                                 <div className="flex flex-col gap-2">
                                     <span className="text-xs text-faint">Preview</span>
                                     <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-border bg-default">

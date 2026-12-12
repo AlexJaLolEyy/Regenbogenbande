@@ -1,5 +1,6 @@
 "use client"
-import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
+import { TextInputField } from "@/src/lib/components/ui/form-fields";
+import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
 import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { LAYOUT } from "@/src/lib/motion";
@@ -13,8 +14,8 @@ import { useSession } from "@/src/lib/auth-client";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { Category, User, VideoUploadForm } from "@/src/lib/types/types";
 import { formatDuration, formatFileSize } from "@/src/lib/utils/format";
-import { Modal } from "@heroui/react";
-import { Button, Checkbox, Chip, DateInput, Input, Progress, Select, SelectItem, Tab, Tabs, Textarea } from "@/src/lib/heroui";
+import { Modal, ProgressBar } from "@heroui/react";
+import { Button, Checkbox, Tab, Tabs } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
@@ -523,13 +524,7 @@ export default function VideoUpload() {
                           </div>
                           <h3 className="text-xl font-bold text-foreground">Import from Medal.tv</h3>
                           <div className="flex flex-col gap-3">
-                            <Input
-                              placeholder="https://medal.tv/clip/..."
-                              value={linkUrl}
-                              onValueChange={setLinkUrl}
-                              variant="bordered"
-                              classNames={FIELD_INPUT}
-                            />
+                            <TextInputField placeholder="https://medal.tv/clip/..." value={linkUrl} onChange={setLinkUrl} />
                             <Button
                               type="button"
                               size="lg"
@@ -646,12 +641,16 @@ export default function VideoUpload() {
                           <span className="text-foreground">{uploadStatus.progress}%</span>
                         )}
                       </div>
-                      <Progress
+                      <ProgressBar
                         aria-label="Upload progress"
                         value={uploadStatus.progress}
                         isIndeterminate={uploadStatus.progress === undefined}
-                        classNames={PROGRESS_CLASSNAMES}
-                      />
+                        className="h-1.5"
+                      >
+                        <ProgressBar.Track>
+                          <ProgressBar.Fill className="bg-theme-accent" />
+                        </ProgressBar.Track>
+                      </ProgressBar>
                     </motion.div>
                   )}
                   <div className="flex gap-4">

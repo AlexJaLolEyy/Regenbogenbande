@@ -1,15 +1,16 @@
 "use client"
 
+import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { signOut, useSession } from "@/src/lib/auth-client"
 import { getEffectiveRole } from "@/src/lib/auth-utils-shared"
 import { ACCENT_OPTIONS } from "@/src/lib/accents"
 import { RolePill } from "@/src/lib/components/navigation/role-pill"
-import { FIELD_INPUT, PRIMARY_CTA } from "@/src/lib/components/ui/form-kit"
+import { PRIMARY_CTA } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { useAccent } from "@/src/lib/hooks/use-accent"
 import { cn } from "@/src/lib/utils"
 import { Modal } from "@heroui/react";
-import { addToast, Button, Input, Skeleton } from "@/src/lib/heroui";
+import { addToast, Button, Skeleton } from "@/src/lib/heroui";
 import dynamic from "next/dynamic"
 import { motion } from "motion/react"
 import { PageHeader } from "@/src/lib/components/ui/page-header"
@@ -238,15 +239,7 @@ export default function ProfileClient() {
                                     <div className="mt-1"><RolePill role={role} /></div>
                                 </div>
                             </div>
-                            <Input
-                                label="Display name"
-                                labelPlacement="outside"
-                                placeholder="Enter your name"
-                                value={displayName}
-                                onValueChange={setLocalDisplayName}
-                                variant="bordered"
-                                classNames={FIELD_INPUT}
-                            />
+                            <TextInputField label="Display name" placeholder="Enter your name" value={displayName} onChange={setLocalDisplayName} />
                             <div className="flex justify-end">
                                 <Button className={cn(PRIMARY_CTA, "flex-none px-8")} onPress={handleUpdateDisplayName} isLoading={isLoading}>
                                     Save changes
@@ -324,15 +317,7 @@ export default function ProfileClient() {
 
                     <Section title="Account" description="Sign-in details for this account.">
                         <div className="flex flex-col gap-6">
-                            <Input
-                                label="Email"
-                                labelPlacement="outside"
-                                value={session?.user?.email || ""}
-                                isReadOnly
-                                variant="bordered"
-                                description={<span className="text-xs text-faint">Linked to your Discord account</span>}
-                                classNames={{ ...FIELD_INPUT, inputWrapper: cn(FIELD_INPUT.inputWrapper, "opacity-60") }}
-                            />
+                            <TextInputField isReadOnly label="Email" value={session?.user?.email || ""} description={<span className="text-xs text-faint">Linked to your Discord account</span>} inputClassName="opacity-60" />
                             <div>
                                 <Button
                                     variant="bordered"

@@ -8,7 +8,8 @@ import { SegmentedControl } from '@/src/lib/components/ui/segmented-control';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { useSession } from '@/src/lib/auth-client';
 import { Comment } from '@/src/lib/types/types';
-import { addToast, Button, Textarea } from "@/src/lib/heroui";
+import { addToast, Button } from "@/src/lib/heroui";
+import { TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
 import React, { useMemo, useState } from 'react';
@@ -48,24 +49,19 @@ const Composer = ({
     <div className="flex gap-3">
       <UserAvatar src={avatar || ""} size={compact ? "sm" : "md"} className={compact ? "h-6 w-6" : undefined} />
       <div className="min-w-0 flex-1 rounded-xl border border-border bg-surface p-2 focus-within:border-theme-accent">
-        <Textarea
+        <TextAreaField
           aria-label={placeholder}
           placeholder={placeholder}
-          minRows={compact ? 1 : 2}
-          maxRows={6}
-          variant="flat"
+          rows={compact ? 1 : 2}
           value={value}
-          onValueChange={setValue}
+          onChange={setValue}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();
               void submit();
             }
           }}
-          classNames={{
-            inputWrapper: "bg-transparent shadow-none px-2 data-[hover=true]:bg-transparent group-data-[focus=true]:bg-transparent",
-            input: "text-sm text-foreground placeholder:text-faint",
-          }}
+          textAreaClassName="border-0 bg-transparent px-2 text-sm shadow-none"
         />
         <div className="flex justify-end gap-2 pt-1">
           {onCancel && (

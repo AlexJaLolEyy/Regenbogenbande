@@ -1,5 +1,5 @@
 "use client"
-import { FIELD_INPUT, FIELD_TEXTAREA, FIELD_SELECT, PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
+import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
 import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { LAYOUT } from "@/src/lib/motion";
@@ -11,8 +11,8 @@ import { getAllCategories, getAllSelectableParticipants } from "@/src/lib/action
 import { useSession } from "@/src/lib/auth-client";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatFileSize } from "@/src/lib/utils/format";
-import { Modal } from "@heroui/react";
-import { Button, Checkbox, Chip, DateInput, Input, Progress, Select, SelectItem, Textarea } from "@/src/lib/heroui";
+import { Modal, ProgressBar } from "@heroui/react";
+import { Button, Checkbox } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';
@@ -380,12 +380,16 @@ export default function PictureUpload() {
                           <span className="text-foreground">{uploadStatus.progress}%</span>
                         )}
                       </div>
-                      <Progress
+                      <ProgressBar
                         aria-label="Upload progress"
                         value={uploadStatus.progress}
                         isIndeterminate={uploadStatus.progress === undefined}
-                        classNames={PROGRESS_CLASSNAMES}
-                      />
+                        className="h-1.5"
+                      >
+                        <ProgressBar.Track>
+                          <ProgressBar.Fill className="bg-theme-accent" />
+                        </ProgressBar.Track>
+                      </ProgressBar>
                     </motion.div>
                   )}
                   <div className="flex gap-4">

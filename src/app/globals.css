@@ -368,6 +368,13 @@ html[data-accent] .video-player { --video-brand: var(--theme-accent); }
   .modal__footer {
     @apply pt-1;
   }
+  /* One control height app-wide, matching buttons (40 px on touch, 36 px on desktop). */
+  .input,
+  .select__trigger,
+  .search-field__group,
+  .input-group {
+    @apply min-h-10 md:min-h-9;
+  }
   .popover,
   .dropdown__popover {
     @apply border border-border;

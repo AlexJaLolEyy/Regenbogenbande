@@ -1,11 +1,12 @@
 "use client"
 
+import { SearchInput, TextInputField } from "@/src/lib/components/ui/form-fields";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate } from "@/src/lib/utils/format";
 import { Picture, PictureListItem, Quote, QuoteListItem, QuoteMessage, Video, VideoListItem } from "@/src/lib/types/types";
 import { Modal, useOverlayState } from "@heroui/react";
-import { Button, Input, Pagination } from "@/src/lib/heroui";
+import { Button, Pagination } from "@/src/lib/heroui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
 import { AdminPublishingSkeleton } from "@/src/lib/components/ui/admin-skeletons";
@@ -138,18 +139,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                             title={`Public ${activeTab}s`}
                             subtitle={`${total} total`}
                             headerRight={
-                                <Input
-                                    isClearable
-                                    aria-label="Filter by title"
-                                    placeholder="Filter this page by title..."
-                                    startContent={<Search size={16} className="text-muted-foreground" />}
-                                    value={titleFilter}
-                                    onValueChange={setTitleFilter}
-                                    onClear={() => setTitleFilter("")}
-                                    variant="bordered"
-                                    className="sm:max-w-64"
-                                    classNames={{ inputWrapper: "bg-default border-border h-10 rounded-lg focus-within:border-theme-accent!" }}
-                                />
+                                <SearchInput aria-label="Filter by title" placeholder="Filter this page by title..." value={titleFilter} onChange={setTitleFilter} className="sm:max-w-64" />
                             }
                             footer={
                                 total > 20 ? (

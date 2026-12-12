@@ -1,5 +1,6 @@
 "use client";
-import { PROGRESS_CLASSNAMES, PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
+import { ProgressBar } from "@heroui/react";
+import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { MessageSquareQuote, Save } from "lucide-react";
 
 import { createQuote } from "@/src/app/(content)/quotes/(detail)/upload/actions";
@@ -7,7 +8,7 @@ import { getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
 import { useSession } from "@/src/lib/auth-client";
 import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/upload-meta-fields";
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { Button, Progress } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -175,12 +176,16 @@ export default function QuoteUpload() {
                   <span className="text-foreground">{uploadStatus.message}</span>
                   {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
                 </div>
-                <Progress
+                <ProgressBar
                   aria-label="Save progress"
                   value={uploadStatus.progress}
                   isIndeterminate={uploadStatus.progress === undefined}
-                  classNames={PROGRESS_CLASSNAMES}
-                />
+                  className="h-1.5"
+                >
+                  <ProgressBar.Track>
+                    <ProgressBar.Fill className="bg-theme-accent" />
+                  </ProgressBar.Track>
+                </ProgressBar>
               </motion.div>
             )}
 
