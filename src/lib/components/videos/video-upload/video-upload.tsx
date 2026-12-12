@@ -1,4 +1,5 @@
 "use client"
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
@@ -15,7 +16,7 @@ import { queryKeys } from "@/src/lib/queries/query-keys";
 import { Category, User, VideoUploadForm } from "@/src/lib/types/types";
 import { formatDuration, formatFileSize } from "@/src/lib/utils/format";
 import { Modal, ProgressBar } from "@heroui/react";
-import { Button, Checkbox, Tab, Tabs } from "@/src/lib/heroui";
+import { Button, Checkbox } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
@@ -431,28 +432,22 @@ export default function VideoUpload() {
         <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="flex min-h-0 flex-col gap-4">
               <div className="flex justify-center">
-                <Tabs
-                  aria-label="Upload Method"
-                  radius="full"
-                  variant="bordered"
-                  selectedKey={uploadMode}
-                  onSelectionChange={(k) => {
+                <SegmentedControl
+                  aria-label="Upload method"
+                  value={uploadMode}
+                  onChange={(k) => {
                     setUploadMode(k as "file" | "link");
-                    if (k === 'file') {
-                      setVideoMetadata(prev => ({ ...prev, videoUrl: undefined, thumbnailUrl: undefined }));
+                    if (k === "file") {
+                      setVideoMetadata((prev) => ({ ...prev, videoUrl: undefined, thumbnailUrl: undefined }));
                     } else {
                       clearFileState();
                     }
                   }}
-                  classNames={{
-                    tabList: "bg-default border border-border backdrop-blur-md p-1",
-                    cursor: "bg-accent-soft shadow-none",
-                    tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground font-bold"
-                  }}
-                >
-                  <Tab key="file" title={<div className="flex items-center gap-2 px-2"><CloudUpload size="1em" /><span>File Upload</span></div>} />
-                  <Tab key="link" title={<div className="flex items-center gap-2 px-2"><LinkIcon size="1em" /><span>Medal.tv Link</span></div>} />
-                </Tabs>
+                  items={[
+                    { key: "file", label: <span className="flex items-center gap-2 whitespace-nowrap"><CloudUpload size="1em" />File upload</span> },
+                    { key: "link", label: <span className="flex items-center gap-2 whitespace-nowrap"><LinkIcon size="1em" />Medal.tv link</span> },
+                  ]}
+                />
               </div>
 
               <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-black group/preview">
@@ -522,7 +517,7 @@ export default function VideoUpload() {
                           <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-default">
                             <LinkIcon size={28} className="text-foreground" />
                           </div>
-                          <h3 className="text-xl font-bold text-foreground">Import from Medal.tv</h3>
+                          <h3 className="text-xl font-bold text-white">Import from Medal.tv</h3>
                           <div className="flex flex-col gap-3">
                             <TextInputField placeholder="https://medal.tv/clip/..." value={linkUrl} onChange={setLinkUrl} />
                             <Button

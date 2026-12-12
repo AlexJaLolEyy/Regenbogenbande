@@ -1,6 +1,7 @@
 "use client";
 
-import { addToast, Button, Slider, Tab, Tabs } from "@/src/lib/heroui";
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
+import { addToast, Button, Slider } from "@/src/lib/heroui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleStencil, Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
@@ -130,21 +131,12 @@ export function ImageCropper({
       </div>
 
       {showAspectTabs && !circle && fixedAspect === undefined ? (
-        <Tabs
-          selectedKey={aspectKey}
-          onSelectionChange={(key) => setAspectKey(key as string)}
-          variant="bordered"
-          size="sm"
-          classNames={{
-            tabList: "bg-default border border-border",
-            tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground text-xs",
-            cursor: "bg-primary",
-          }}
-        >
-          {ASPECT_OPTIONS.map((opt) => (
-            <Tab key={opt.key} title={opt.label} />
-          ))}
-        </Tabs>
+        <SegmentedControl
+          aria-label="Aspect ratio"
+          value={aspectKey}
+          onChange={setAspectKey}
+          items={ASPECT_OPTIONS.map((opt) => ({ key: opt.key, label: opt.label }))}
+        />
       ) : null}
 
       <div className="flex gap-3 border-t border-divider pt-4">

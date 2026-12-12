@@ -1,6 +1,7 @@
 "use client";
+import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { formatDuration } from "@/src/lib/utils/format";
-import { Button, Tab, Tabs } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GlassDropZone } from "../../../ui/glass-drop-zone";
 import { buildJobSpec } from "./build-job-spec";
@@ -256,21 +257,12 @@ export function VideoEditor({
         </div>
 
         {clips.length > 1 && (
-          <Tabs
-            selectedKey={activeClipKey}
-            onSelectionChange={(key) => setActiveClipKey(key as string)}
-            variant="bordered"
-            size="sm"
-            classNames={{
-              tabList: "bg-default border border-border",
-              tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground",
-              cursor: "bg-primary",
-            }}
-          >
-            {clips.map((clip) => (
-              <Tab key={clip.key} title={clip.name.length > 20 ? `${clip.name.slice(0, 17)}...` : clip.name} />
-            ))}
-          </Tabs>
+          <SegmentedControl
+            aria-label="Clips"
+            value={activeClipKey}
+            onChange={setActiveClipKey}
+            items={clips.map((clip) => ({ key: clip.key, label: clip.name.length > 20 ? `${clip.name.slice(0, 17)}...` : clip.name }))}
+          />
         )}
 
         <div className="space-y-2">
