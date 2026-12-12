@@ -2,10 +2,10 @@
 
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
-import { addToast, Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, useDisclosure } from "@/src/lib/heroui";
+import { addToast, Button } from "@/src/lib/heroui";
+import { Dropdown, Label, useOverlayState } from "@heroui/react";
 import { MoreHorizontal, Pencil, Share2, Star, Trash2, type LucideIcon } from "lucide-react";
 import type { PageCrumb } from "../ui/page-header";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { ConfirmDeleteModal } from "../ui/confirm-delete-modal";
@@ -115,7 +115,8 @@ export const ActionBar = ({
     };
     const plural = `${type}s`;
     const label = type.charAt(0).toUpperCase() + type.slice(1);
-    const deleteModal = useDisclosure();
+    const router = useRouter();
+    const deleteModal = useOverlayState();
     const { allowed: canRemove, isDeleting, remove } = useDeleteContent({ id, type, ownerId, redirectUrl: `/${plural}` });
 
     const buttonClass = "h-9 rounded-lg border border-border bg-transparent px-3 font-medium text-foreground hover:bg-default";
@@ -140,37 +141,35 @@ export const ActionBar = ({
             >
                 Share
             </Button>
-            <Dropdown placement="bottom-end">
-                <DropdownTrigger>
+            <Dropdown>
                     <Button isIconOnly size="sm" variant="bordered" className={cn(buttonClass, "w-9 min-w-9 px-0 text-muted-foreground")} aria-label="More actions">
                         <MoreHorizontal size={16} />
                     </Button>
-                </DropdownTrigger>
-                <DropdownMenu
-                    aria-label="Actions"
-                    className="p-2"
-                    onAction={(key) => {
-                        if (key === "delete") deleteModal.onOpen();
-                    }}
-                >
-                    {[
-                        <DropdownItem key="edit" href={asRoute(`/${plural}/${id}/edit`)} as={Link} startContent={<Pencil size={14} />}>
-                            Edit {label}
-                        </DropdownItem>,
-                        ...(canRemove
-                            ? [
-                                <DropdownItem key="delete" color="danger" className="text-danger" startContent={<Trash2 size={14} />}>
-                                    Delete {label}
-                                </DropdownItem>,
-                            ]
-                            : []),
-                    ]}
-                </DropdownMenu>
+                <Dropdown.Popover placement="bottom end" className="min-w-44">
+                    <Dropdown.Menu
+                        aria-label="Actions"
+                        onAction={(key) => {
+                            if (key === "edit") router.push(asRoute(`/${plural}/${id}/edit`));
+                            if (key === "delete") deleteModal.open();
+                        }}
+                    >
+                        <Dropdown.Item id="edit" textValue={`Edit ${label}`}>
+                            <Pencil size={14} className="shrink-0 text-muted" />
+                            <Label>Edit {label}</Label>
+                        </Dropdown.Item>
+                        {canRemove ? (
+                            <Dropdown.Item id="delete" textValue={`Delete ${label}`} variant="danger">
+                                <Trash2 size={14} className="shrink-0 text-danger" />
+                                <Label>Delete {label}</Label>
+                            </Dropdown.Item>
+                        ) : null}
+                    </Dropdown.Menu>
+                </Dropdown.Popover>
             </Dropdown>
             {/* Rendered outside the Dropdown so it survives the menu closing */}
             <ConfirmDeleteModal
                 isOpen={deleteModal.isOpen}
-                onOpenChange={deleteModal.onOpenChange}
+                onOpenChange={deleteModal.setOpen}
                 title={`Delete ${type}?`}
                 description={`Delete "${title}"? This removes it for everyone and cannot be undone.`}
                 onConfirm={remove}
