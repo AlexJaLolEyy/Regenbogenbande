@@ -94,12 +94,10 @@ body {
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --color-surface: var(--surface);
   --color-elevated: var(--elevated);
   --color-faint: var(--faint);
   --color-gold: var(--gold);
   --color-theme-accent: var(--theme-accent);
-  --color-accent-soft: var(--accent-soft);
   --color-discord: var(--discord);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -107,15 +105,9 @@ body {
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
-  --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -162,129 +154,163 @@ body {
    Semantic tokens. Base = neutral / accent-agnostic.
    Light: vanilla-bone. Dark: blue-charcoal. Never inline hex in components.
    Surfaces: background -> surface (content box) -> card -> elevated.
+
+   These live in @layer theme, after @heroui/styles, as the HeroUI v3
+   theming guide asks. HeroUI reads some names with a fixed meaning, so
+   they are set from this palette, never reused for something else:
+     --accent   brand colour (primary buttons, selected states) = --theme-accent
+     --muted    secondary TEXT colour (not a fill; use --default / bg-default)
+     --default  neutral grey fill (default buttons, chips, hover rows)
+     --overlay  popovers, menus, modals = --elevated
+     --field-*  inputs, selects, text areas
    ------------------------------------------------------------------ */
-:root {
-  --radius: 0.75rem;
+@layer theme {
+  :root,
+  .light {
+    color-scheme: light;
+    --radius: 0.75rem;
+    --field-radius: var(--radius);
+    --field-border-width: 1px;
 
-  --shell: #DEDBD4;
-  --background: #EAE8E3;
-  --surface: #EEECE8;
-  --card: #F2F0EC;
-  --elevated: #F6F5F2;
-  --popover: #F6F5F2;
+    --shell: #DEDBD4;
+    --background: #EAE8E3;
+    --surface: #EEECE8;
+    --surface-secondary: #E8E5E0;
+    --surface-tertiary: #E3E0DA;
+    --card: #F2F0EC;
+    --elevated: #F6F5F2;
+    --popover: var(--elevated);
+    --overlay: var(--elevated);
+    --overlay-foreground: var(--foreground);
 
-  --foreground: #1F1F22;
-  --card-foreground: #1F1F22;
-  --popover-foreground: #1F1F22;
-  --muted-foreground: #66635C;
-  --faint: #8C887F;
+    --foreground: #1F1F22;
+    --card-foreground: #1F1F22;
+    --popover-foreground: #1F1F22;
+    --muted-foreground: #66635C;
+    --muted: var(--muted-foreground);
+    --faint: #8C887F;
 
-  --border: #D7D3CB;
-  --divider: #E0DDD6;
-  --input: #D7D3CB;
+    --border: #D7D3CB;
+    --divider: #E0DDD6;
+    --separator: var(--divider);
 
-  --primary: #1F1F22;
-  --primary-foreground: #EEECE8;
-  --secondary: #E3E0DA;
-  --secondary-foreground: #1F1F22;
-  --muted: #E3E0DA;
-  --accent: #E3E0DA;
-  --accent-foreground: #1F1F22;
+    --primary: #1F1F22;
+    --primary-foreground: #EEECE8;
+    --default: #E3E0DA;
+    --default-foreground: #1F1F22;
 
-  --success: #3F7D5B;
-  --warning: #C08A3E;
-  --danger: #B4433E;
-  --destructive: #B4433E;
-  --gold: #E0A93B;
+    --field-background: var(--default);
+    --field-foreground: var(--foreground);
+    --field-placeholder: var(--faint);
+    --field-border: var(--border);
+    --field-shadow: none;
 
-  /* Accent: neutral until a theme is selected via [data-accent] */
-  --theme-accent: #1F1F22;
-  --ring: var(--theme-accent);
-  --accent-soft: color-mix(in srgb, var(--theme-accent) 14%, transparent);
-  /* Neutral light aura (hero/login when accent = default) */
-  --aura-1: #7F9BD0;
-  --aura-2: #C9A0B8;
-  --discord: #5865F2;
+    --segment: var(--elevated);
+    --segment-foreground: var(--foreground);
+    --link: var(--foreground);
 
-  --chart-1: var(--theme-accent);
-  --chart-2: #3F7D5B;
-  --chart-3: #C08A3E;
-  --chart-4: #66635C;
-  --chart-5: #B4433E;
+    --success: #3F7D5B;
+    --success-foreground: #FFFFFF;
+    --warning: #C08A3E;
+    --warning-foreground: #1F1F22;
+    --danger: #B4433E;
+    --danger-foreground: #FFFFFF;
+    --destructive: var(--danger);
+    --gold: #E0A93B;
 
-  --sidebar: color-mix(in srgb, #EEECE8 80%, transparent);
-  --sidebar-foreground: #1F1F22;
-  --sidebar-primary: #1F1F22;
-  --sidebar-primary-foreground: #EEECE8;
-  --sidebar-accent: #E2DFD9;
-  --sidebar-accent-foreground: #1F1F22;
-  --sidebar-border: #D9D6CF;
-  --sidebar-ring: var(--theme-accent);
-}
+    /* Accent: neutral until a theme is selected via [data-accent] */
+    --theme-accent: #1F1F22;
+    --accent: var(--theme-accent);
+    --accent-foreground: var(--primary-foreground);
+    --focus: var(--theme-accent);
+    --ring: var(--theme-accent);
+    /* Neutral light aura (hero/login when accent = default) */
+    --aura-1: #7F9BD0;
+    --aura-2: #C9A0B8;
+    --discord: #5865F2;
 
-.dark {
-  --shell: #0B0B0D;
-  --background: #111113;
-  --surface: #161618;
-  --card: #1B1B1E;
-  --elevated: #222225;
-  --popover: #222225;
+    --chart-1: var(--theme-accent);
+    --chart-2: #3F7D5B;
+    --chart-3: #C08A3E;
+    --chart-4: #66635C;
+    --chart-5: #B4433E;
 
-  --foreground: #EDEDEF;
-  --card-foreground: #EDEDEF;
-  --popover-foreground: #EDEDEF;
-  --muted-foreground: #A1A1A8;
-  --faint: #6E6E76;
+    --sidebar: color-mix(in srgb, #EEECE8 80%, transparent);
+    --sidebar-foreground: #1F1F22;
+    --sidebar-primary: #1F1F22;
+    --sidebar-primary-foreground: #EEECE8;
+    --sidebar-accent: #E2DFD9;
+    --sidebar-accent-foreground: #1F1F22;
+    --sidebar-border: #D9D6CF;
+    --sidebar-ring: var(--theme-accent);
+  }
 
-  --border: #2A2A2E;
-  --divider: #202023;
-  --input: #2A2A2E;
+  .dark {
+    color-scheme: dark;
+    --shell: #0B0B0D;
+    --background: #111113;
+    --surface: #161618;
+    --surface-secondary: #1B1B1E;
+    --surface-tertiary: #222225;
+    --card: #1B1B1E;
+    --elevated: #222225;
 
-  --primary: #EDEDEF;
-  --primary-foreground: #111113;
-  --secondary: #222225;
-  --secondary-foreground: #EDEDEF;
-  --muted: #222225;
-  --accent: #222225;
-  --accent-foreground: #EDEDEF;
+    --foreground: #EDEDEF;
+    --card-foreground: #EDEDEF;
+    --popover-foreground: #EDEDEF;
+    --muted-foreground: #A1A1A8;
+    --faint: #6E6E76;
 
-  --theme-accent: #EDEDEF;
+    --border: #2A2A2E;
+    --divider: #202023;
 
-  --chart-2: #4E9A73;
-  --chart-3: #D09A4C;
-  --chart-4: #A1A1A8;
-  --chart-5: #CC5A54;
+    --primary: #EDEDEF;
+    --primary-foreground: #111113;
+    --default: #222225;
+    --default-foreground: #EDEDEF;
 
-  --sidebar: color-mix(in srgb, #161618 80%, transparent);
-  --sidebar-foreground: #EDEDEF;
-  --sidebar-primary: #EDEDEF;
-  --sidebar-primary-foreground: #111113;
-  --sidebar-accent: #222225;
-  --sidebar-accent-foreground: #EDEDEF;
-  --sidebar-border: #2A2A2E;
-}
+    --segment: #2E2E32;
 
-/* ------------------------------------------------------------------
-   Selectable accent themes (designed now, selector wired later).
-   Applied as <html data-accent="ocean">. Used sparingly: focus rings,
-   active nav/tab indicator, selection, links, charts.
-   ------------------------------------------------------------------ */
-html[data-accent="ocean"]  { --theme-accent: #3877B8; --heroui-focus: 209 56% 51%; }
-html[data-accent="forest"] { --theme-accent: #3A7455; --heroui-focus: 147 33% 37%; }
-html[data-accent="teal"]   { --theme-accent: #2A8383; --heroui-focus: 180 52% 38%; }
-html[data-accent="wine"]   { --theme-accent: #913644; --heroui-focus: 352 46% 43%; }
-html[data-accent="pink"]   { --theme-accent: #B8607F; --heroui-focus: 336 47% 58%; }
-html[data-accent="violet"] { --theme-accent: #6E5EBA; --heroui-focus: 250 48% 62%; }
+    --theme-accent: #EDEDEF;
 
-html.dark[data-accent="ocean"]  { --theme-accent: #5B9BDB; --heroui-focus: 209 64% 61%; }
-html.dark[data-accent="forest"] { --theme-accent: #54A07A; --heroui-focus: 148 31% 48%; }
-html.dark[data-accent="teal"]   { --theme-accent: #44AFAF; --heroui-focus: 180 44% 47%; }
-html.dark[data-accent="wine"]   { --theme-accent: #C25A69; --heroui-focus: 352 48% 58%; }
-html.dark[data-accent="pink"]   { --theme-accent: #DB86A6; --heroui-focus: 336 55% 69%; }
-html.dark[data-accent="violet"] { --theme-accent: #978ADB; --heroui-focus: 250 55% 70%; }
-html[data-accent] {
-  --aura-1: var(--theme-accent);
-  --aura-2: color-mix(in srgb, var(--theme-accent) 60%, #6B8FA3);
+    --chart-2: #4E9A73;
+    --chart-3: #D09A4C;
+    --chart-4: #A1A1A8;
+    --chart-5: #CC5A54;
+
+    --sidebar: color-mix(in srgb, #161618 80%, transparent);
+    --sidebar-foreground: #EDEDEF;
+    --sidebar-primary: #EDEDEF;
+    --sidebar-primary-foreground: #111113;
+    --sidebar-accent: #222225;
+    --sidebar-accent-foreground: #EDEDEF;
+    --sidebar-border: #2A2A2E;
+  }
+
+  /* ------------------------------------------------------------------
+     Selectable accent themes. Applied as <html data-accent="ocean">.
+     Used sparingly: focus rings, active nav/tab indicator, selection,
+     links, charts, primary buttons.
+     ------------------------------------------------------------------ */
+  html[data-accent="ocean"]  { --theme-accent: #3877B8; }
+  html[data-accent="forest"] { --theme-accent: #3A7455; }
+  html[data-accent="teal"]   { --theme-accent: #2A8383; }
+  html[data-accent="wine"]   { --theme-accent: #913644; }
+  html[data-accent="pink"]   { --theme-accent: #B8607F; }
+  html[data-accent="violet"] { --theme-accent: #6E5EBA; }
+
+  html.dark[data-accent="ocean"]  { --theme-accent: #5B9BDB; }
+  html.dark[data-accent="forest"] { --theme-accent: #54A07A; }
+  html.dark[data-accent="teal"]   { --theme-accent: #44AFAF; }
+  html.dark[data-accent="wine"]   { --theme-accent: #C25A69; }
+  html.dark[data-accent="pink"]   { --theme-accent: #DB86A6; }
+  html.dark[data-accent="violet"] { --theme-accent: #978ADB; }
+  html[data-accent] {
+    /* Coloured accents carry white text; the neutral accent keeps the inverted pair above. */
+    --accent-foreground: #FFFFFF;
+    --aura-1: var(--theme-accent);
+    --aura-2: color-mix(in srgb, var(--theme-accent) 60%, #6B8FA3);
+  }
 }
 ::selection {
   background: color-mix(in srgb, var(--theme-accent) 30%, transparent);
@@ -324,3 +350,11 @@ html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
   background: #000;
 }
 html[data-accent] .video-player { --video-brand: var(--theme-accent); }
+
+/* HeroUI component overrides (BEM, per the v3 theming guide). */
+@layer components {
+  /* Buttons keep the product's 12 px corner instead of HeroUI's pill. */
+  .button {
+    @apply rounded-xl;
+  }
+}
