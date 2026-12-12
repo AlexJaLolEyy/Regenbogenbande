@@ -382,51 +382,49 @@ export default function VideoUpload() {
       <PageHeader icon={Clapperboard} title="Upload clip" subtitle="Add a new video to the archive" />
 
         <Modal.Backdrop isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} variant="blur">
-<Modal.Container>
-<Modal.Dialog>
-            {({ close: onClose }) => (
-              <>
-                <Modal.Header><Modal.Heading>Import Error</Modal.Heading></Modal.Header>
-                <Modal.Body>
-                  <p>{errorMessage}</p>
-                </Modal.Body>
-                <Modal.Footer>
-                  <Button color="danger" variant="light" onPress={onClose}>
-                    Close
-                  </Button>
-                </Modal.Footer>
-              </>
-            )}
-          </Modal.Dialog>
-</Modal.Container>
+          <Modal.Container size="sm">
+            <Modal.Dialog>
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading>Import error</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <p>{errorMessage}</p>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button slot="close" variant="outline">
+                  Close
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
         </Modal.Backdrop>
 
-        {/* Video Editor Modal */}
+        {/* Video editor */}
         <Modal.Backdrop isOpen={isEditorOpen} onOpenChange={setIsEditorOpen} variant="blur">
-<Modal.Container>
-<Modal.Dialog className="max-h-[92dvh] max-w-[min(1280px,96vw)]">
-            {() => (
-              <>
-                <Modal.Header><Modal.Heading>Edit Clip</Modal.Heading></Modal.Header>
-                <Modal.Body className="overflow-hidden p-4">
-                  {editorClips.length > 0 && (
-                    <VideoEditor
-                      initialClips={editorClips}
-                      initialSegments={editorSegments}
-                      onSave={(result: VideoEditorResult) => {
-                        setEditorClips(result.clips);
-                        setEditorSegments(result.segments);
-                        setEditSpec(result.spec);
-                        setIsEditorOpen(false);
-                      }}
-                      onCancel={() => setIsEditorOpen(false)}
-                    />
-                  )}
-                </Modal.Body>
-              </>
-            )}
-          </Modal.Dialog>
-</Modal.Container>
+          <Modal.Container size="cover">
+            <Modal.Dialog className="max-w-[min(1280px,96vw)]">
+              <Modal.CloseTrigger />
+              <Modal.Header>
+                <Modal.Heading>Edit clip</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body className="overflow-hidden p-4">
+                {editorClips.length > 0 && (
+                  <VideoEditor
+                    initialClips={editorClips}
+                    initialSegments={editorSegments}
+                    onSave={(result: VideoEditorResult) => {
+                      setEditorClips(result.clips);
+                      setEditorSegments(result.segments);
+                      setEditSpec(result.spec);
+                      setIsEditorOpen(false);
+                    }}
+                    onCancel={() => setIsEditorOpen(false)}
+                  />
+                )}
+              </Modal.Body>
+            </Modal.Dialog>
+          </Modal.Container>
         </Modal.Backdrop>
 
         <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -450,7 +448,9 @@ export default function VideoUpload() {
                 />
               </div>
 
-              <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-border bg-black group/preview">
+              {/* The stage takes the height that is left and keeps 16:9 inside it, so the page never needs to scroll. */}
+              <div className="grid min-h-[160px] flex-1 place-items-center [container-type:size]">
+              <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-2xl border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {uploadMode === "file" ? (
                     <motion.div
@@ -536,8 +536,9 @@ export default function VideoUpload() {
                   )}
                 </AnimatePresence>
               </div>
+              </div>
 
-              <motion.div layout transition={LAYOUT} className="min-h-8">
+              <motion.div layout transition={LAYOUT} className="min-h-8 shrink-0">
                 <AnimatePresence mode="wait">
                   {hasStageMedia ? (
                     <motion.div
@@ -575,32 +576,22 @@ export default function VideoUpload() {
                 </AnimatePresence>
               </motion.div>
 
-            <div className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-default flex items-center justify-center shrink-0 border border-border text-muted-foreground">
-                  <Info size="1em" />
-                </div>
-                <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-foreground">Processing Info</h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {uploadMode === 'file'
-                      ? "Videos are automatically compressed using specialized codecs for optimal web performance without visible quality loss."
-                      : "Medal clips are already optimized. We'll import the source file directly to our secure storage."}
-                  </p>
-                </div>
-              </div>
-
-              {uploadMode === 'file' && (
-                <div className="pt-2 pl-14">
-                  <Checkbox
-                    isSelected={qualityMode}
-                    onValueChange={setQualityMode}
-                    size="sm"
-                    classNames={{ label: "text-muted-foreground text-xs font-bold", wrapper: "after:bg-primary" }}
-                  >
-                    Enable High Quality Mode (Maximum Bitrate)
-                  </Checkbox>
-                </div>
+            <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+              <Info size={16} className="shrink-0 text-muted-foreground" />
+              <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
+                {uploadMode === "file"
+                  ? "Videos are compressed automatically for fast playback without visible quality loss."
+                  : "Medal clips are already optimized. The source file is imported directly to storage."}
+              </p>
+              {uploadMode === "file" && (
+                <Checkbox
+                  isSelected={qualityMode}
+                  onValueChange={setQualityMode}
+                  size="sm"
+                  classNames={{ label: "text-muted-foreground text-xs font-medium", wrapper: "after:bg-primary" }}
+                >
+                  High quality
+                </Checkbox>
               )}
             </div>
           </div>
