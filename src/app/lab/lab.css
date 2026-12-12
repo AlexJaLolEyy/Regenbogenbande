@@ -1,0 +1,61 @@
+/* Design lab only. Each option overrides token variables for its own subtree; nothing here touches the app tokens. */
+
+/* Type scale from DESIGN.md section 3, defined here until DP-4 adds the real text tokens (then delete this block). */
+.text-caption { font-size: 12px; line-height: 16px; }
+.text-meta { font-size: 13px; line-height: 18px; }
+.text-body { font-size: 14px; line-height: 20px; }
+.text-body-lg { font-size: 16px; line-height: 24px; }
+.text-title-sm { font-size: 15px; line-height: 20px; font-weight: 500; }
+.text-title { font-size: 18px; line-height: 24px; }
+.text-h1 { font-size: 24px; line-height: 32px; letter-spacing: -0.015em; }
+
+.lab-opt { color: var(--foreground); }
+
+/* 1. Palette: light */
+.lab-opt[data-opt="pal-light-a"] { --shell:#F1F1EF; --background:#F8F8F7; --surface:#FCFCFB; --card:#FFFFFF; --elevated:#FFFFFF; --default:#EDEFF1; --border:#E3E3E1; --divider:#ECECEA; --foreground:#18181A; --muted-foreground:#5C5C5F; --faint:#6B6B6E; }
+.lab-opt[data-opt="pal-light-b"] { --shell:#F2F0ED; --background:#F9F8F6; --surface:#FDFCFA; --card:#FFFFFF; --elevated:#FFFFFF; --default:#F0EFEC; --border:#E6E4E0; --divider:#EEECE8; --foreground:#18181A; --muted-foreground:#5C5C5F; --faint:#6B6B6E; }
+.lab-opt[data-opt="pal-light-c"] { --shell:#EEF0F1; --background:#F6F7F8; --surface:#FBFCFC; --card:#FFFFFF; --elevated:#FFFFFF; --default:#ECEFF2; --border:#E1E4E7; --divider:#E9ECEE; --foreground:#18181A; --muted-foreground:#5C5C5F; --faint:#6B6B6E; }
+.lab-opt[data-opt="pal-light-d"] { --shell:#DEDBD4; --background:#EAE8E3; --surface:#EEECE8; --card:#F2F0EC; --elevated:#F6F5F2; --default:#E3E0DA; --border:#D7D3CB; --divider:#E0DDD6; --foreground:#1F1F22; --muted-foreground:#66635C; --faint:#8C887F; }
+/* 1. Palette: dark */
+.lab-opt[data-opt="pal-dark-a"] { --shell:#0A0A0A; --background:#0F0F10; --surface:#141415; --card:#19191A; --elevated:#202021; --default:#232324; --border:#2A2A2B; --divider:#1F1F20; --foreground:#EDEDED; --muted-foreground:#A1A1A1; --faint:#8B8B8B; }
+.lab-opt[data-opt="pal-dark-b"] { --shell:#0D0D0D; --background:#121212; --surface:#171717; --card:#1C1C1C; --elevated:#232323; --default:#262626; --border:#2E2E2E; --divider:#222222; --foreground:#EDEDED; --muted-foreground:#A1A1A1; --faint:#8B8B8B; }
+.lab-opt[data-opt="pal-dark-c"] { --shell:#0B0B0D; --background:#111113; --surface:#161618; --card:#1B1B1E; --elevated:#222225; --default:#222225; --border:#2A2A2E; --divider:#202023; --foreground:#EDEDEF; --muted-foreground:#A1A1A8; --faint:#6E6E76; }
+.lab-pal { background: var(--shell); color: var(--foreground); color-scheme: inherit; }
+
+/* 2. Radius */
+.lab-opt[data-opt="rad-a"] { --lab-r-btn:8px;  --lab-r-input:8px;  --lab-r-tile:12px; --lab-r-modal:16px; }
+.lab-opt[data-opt="rad-b"] { --lab-r-btn:6px;  --lab-r-input:6px;  --lab-r-tile:10px; --lab-r-modal:14px; }
+.lab-opt[data-opt="rad-c"] { --lab-r-btn:12px; --lab-r-input:12px; --lab-r-tile:16px; --lab-r-modal:20px; }
+
+/* 6. View transition crossfade for the route-change option C */
+::view-transition-old(lab-swap) { animation: lab-fade-out 200ms ease both; }
+::view-transition-new(lab-swap) { animation: lab-fade-in 200ms ease both; }
+@keyframes lab-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes lab-fade-out { from { opacity: 1 } to { opacity: 0 } }
+
+/* 7. Overlay motion options (applied through classNames on HeroUI parts) */
+@keyframes lab-pop-in { from { opacity: 0; transform: scale(.97) } to { opacity: 1; transform: none } }
+@keyframes lab-rise-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes lab-spring-in { 0% { opacity: 0; transform: scale(.96) } 60% { opacity: 1; transform: scale(1.012) } 100% { opacity: 1; transform: none } }
+.lab-ov-b-pop[data-entering]  { animation: lab-pop-in 200ms cubic-bezier(.22,1,.36,1) both !important; transform-origin: var(--trigger-anchor-point, top); }
+.lab-ov-b-dlg[data-entering]  { animation: lab-rise-in 280ms cubic-bezier(.22,1,.36,1) both !important; }
+.lab-ov-c-dlg[data-entering]  { animation: lab-spring-in 320ms cubic-bezier(.22,1,.36,1) both !important; }
+.lab-ov-d-pop[data-entering], .lab-ov-d-dlg[data-entering] { animation: lab-fade-in 150ms ease both !important; }
+.lab-ov-d-pop[data-exiting], .lab-ov-d-dlg[data-exiting] { animation: lab-fade-out 120ms ease both !important; }
+
+/* 10. Skeleton options */
+@keyframes lab-pulse { 0%,100% { opacity: 1 } 50% { opacity: .6 } }
+@keyframes lab-shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+.lab-skel { background: var(--default); border-radius: 8px; }
+.lab-skel-a .lab-skel { animation: lab-pulse 1.6s ease-in-out infinite; }
+.lab-skel-b .lab-skel { background: linear-gradient(90deg, var(--default) 25%, color-mix(in srgb, var(--default) 60%, var(--foreground) 8%) 50%, var(--default) 75%); background-size: 200% 100%; animation: lab-shimmer 1.6s linear infinite; }
+
+/* 13. Home glow drift */
+@keyframes lab-drift { 0%,100% { transform: translate3d(-3%, -2%, 0) } 50% { transform: translate3d(3%, 2%, 0) } }
+.lab-glow-drift { animation: lab-drift 20s ease-in-out infinite; }
+
+/* Reduced motion preview: wrapper class plus html flag for portalled overlays */
+.lab-reduced *, .lab-reduced *::before, .lab-reduced *::after,
+html[data-lab-reduced] .lab-ov-b-pop, html[data-lab-reduced] .lab-ov-b-dlg, html[data-lab-reduced] .lab-ov-c-dlg, html[data-lab-reduced] .lab-ov-d-pop, html[data-lab-reduced] .lab-ov-d-dlg {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+}
