@@ -2,13 +2,14 @@
 
 import { cn } from "@/src/lib/utils";
 import { UserMenu } from "@/src/lib/components/navigation/user-menu";
-import { MemoryField } from "@/src/lib/components/home/memory-field";
+import { MemoryGrid } from "@/src/lib/components/home/memory-grid";
+import { OnThisDay } from "@/src/lib/components/home/on-this-day";
 import { marqueeDissolveMaskStyle } from "@/src/lib/components/home/marquee-dissolve-mask";
 import { Marquee } from "@/src/lib/components/home/infinite-marquee";
 import { VideoCompactCard } from "@/src/lib/components/videos/video-compact-card";
 import { AnimatedGridItem } from "@/src/lib/components/motion/animated-grid-item";
 import { DURATION, EASE, staggerDelay } from "@/src/lib/motion";
-import type { HomeClip, HomeStats } from "@/src/lib/home/stats";
+import type { HomeClip, HomeMemory, HomeStats, OnThisDayItem } from "@/src/lib/home/stats";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Bomb, Crown, Diamond, Flame, Frown, Heart, HeartCrack, Lock, Mic, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
@@ -80,7 +81,8 @@ function TopBar() {
 export interface HomeViewProps {
     stats: HomeStats;
     latest: HomeClip[];
-    heroThumbnails: string[];
+    memories: HomeMemory[];
+    onThisDay: OnThisDayItem[];
     isGuest: boolean;
 }
 
@@ -181,7 +183,7 @@ function Footer() {
 
 const BTN = "inline-flex h-11 items-center justify-center rounded-xl px-6 text-sm font-medium transition-colors focus-visible:outline-2 outline-theme-accent";
 
-export function HomeView({ stats, latest, heroThumbnails, isGuest }: HomeViewProps) {
+export function HomeView({ stats, latest, memories, onThisDay, isGuest }: HomeViewProps) {
     const reduce = useReducedMotion();
     const enter = (delay: number) =>
         reduce
@@ -190,11 +192,10 @@ export function HomeView({ stats, latest, heroThumbnails, isGuest }: HomeViewPro
 
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <div className="relative isolate flex min-h-[88svh] flex-col">
-                <MemoryField thumbnails={heroThumbnails} />
+            <div className="relative isolate flex flex-col">
                 <div className="relative z-10 flex flex-1 flex-col">
                     <TopBar />
-                    <section className="flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-8 text-center">
+                    <section className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-16 text-center md:pt-24">
                         <motion.div {...enter(0)} className="space-y-5">
                             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1">
                                 <span className="h-2 w-2 rounded-full bg-success" />
@@ -218,6 +219,9 @@ export function HomeView({ stats, latest, heroThumbnails, isGuest }: HomeViewPro
                     </section>
                 </div>
             </div>
+
+            <MemoryGrid memories={memories} />
+            <OnThisDay items={onThisDay} />
 
             <section className="relative overflow-hidden border-y border-border bg-surface py-8">
                 <div className="[mask-composite:intersect]" style={marqueeDissolveMaskStyle}>

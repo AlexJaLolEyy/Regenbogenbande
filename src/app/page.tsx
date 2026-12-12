@@ -1,7 +1,7 @@
 import { getSession } from "@/src/lib/auth-utils";
 import { getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { HomeView } from "@/src/lib/components/home/home-view";
-import { getHomeStats, getLatestPublicClips, getPublicHeroThumbnails } from "@/src/lib/home/stats";
+import { getHomeStats, getLatestPublicClips, getOnThisDay, getPublicMemories } from "@/src/lib/home/stats";
 import { Suspense } from "react";
 
 function HomeFallback() {
@@ -16,12 +16,14 @@ function HomeFallback() {
 async function HomeContent() {
   const session = await getSession();
   const isGuest = getEffectiveRole(session) === "guest";
-  const [stats, latest, heroThumbnails] = await Promise.all([
+  const now = new Date();
+  const [stats, latest, memories, onThisDay] = await Promise.all([
     getHomeStats(isGuest ? "public" : "all"),
     getLatestPublicClips(),
-    getPublicHeroThumbnails(),
+    getPublicMemories(),
+    getOnThisDay(now.getUTCMonth() + 1, now.getUTCDate(), now.getUTCFullYear()),
   ]);
-  return <HomeView isGuest={isGuest} stats={stats} latest={latest} heroThumbnails={heroThumbnails} />;
+  return <HomeView isGuest={isGuest} stats={stats} latest={latest} memories={memories} onThisDay={onThisDay} />;
 }
 
 export default function Home() {
