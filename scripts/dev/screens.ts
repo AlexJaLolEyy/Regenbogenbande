@@ -4,6 +4,7 @@
  *   bun run dev:screens --out /mnt/project-files/screenshots/design-pass/baseline \
  *     [--base http://localhost:3000] [--routes /videos,/pictures] [--widths 390,1440] \
  *     [--roles guest,owner] [--themes light,dark] [--no-extras] [--no-axe]
+ *   bun run dev:screens --lab --out /mnt/project-files/design/lab     (design lab capture: PNG per section and theme, WEBM per motion section)
  *
  * The owner session comes from SESSION_COOKIE (env) or the .dev-session file written by `dev:seed`.
  */
@@ -54,7 +55,129 @@ async function settle(page: Page) {
   await page.waitForTimeout(500)
 }
 
+const LAB_SLUGS = ["palette", "radius", "video-tile", "tile-hover", "list-entrance", "route-change", "overlays", "lightbox", "navigation", "skeleton", "picture-grid", "accents", "home-glow"]
+const nn = (n: number) => String(n).padStart(2, "0")
+
+/** Lab capture: a PNG of every section in both themes, plus a recording of each motion section being driven. */
+async function labCapture() {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined })
+  const errors: string[] = []
+  const hideBadge = () => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const st = document.createElement("style")
+      st.textContent = "nextjs-portal{display:none!important}"
+      document.head.appendChild(st)
+    })
+  }
+  for (const theme of themes) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+    await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme)
+    await ctx.addInitScript(hideBadge)
+    const page = await ctx.newPage()
+    page.on("console", (m) => m.type() === "error" && errors.push(`[${theme}] ${m.text().split("\n")[0]}`))
+    page.on("pageerror", (e) => errors.push(`[${theme}] ${e.message.split("\n")[0]}`))
+    await page.goto(BASE + "/lab", { waitUntil: "domcontentloaded", timeout: 120_000 })
+    await settle(page)
+    for (let n = 1; n <= LAB_SLUGS.length; n++) {
+      const sec = page.locator(`[data-lab-section="${nn(n)}"]`)
+      // The lab lives inside the scrolling app frame: grow the viewport to the section so it is captured whole.
+      const box = await sec.boundingBox()
+      await page.setViewportSize({ width: 1440, height: Math.min(Math.ceil((box?.height ?? 800) + 140), 5000) })
+      await sec.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(500)
+      await sec.screenshot({ path: path.join(OUT!, `${nn(n)}-${LAB_SLUGS[n - 1]}-${theme}.png`) })
+      await page.setViewportSize({ width: 1440, height: 900 })
+    }
+    await ctx.close()
+  }
+
+  const motionSections: Record<number, (page: Page, sec: ReturnType<Page["locator"]>) => Promise<void>> = {
+    4: async (page, sec) => {
+      for (const tile of await sec.locator("a.group").all()) {
+        await tile.hover()
+        await page.waitForTimeout(1100)
+      }
+    },
+    5: async (page, sec) => {
+      for (let i = 0; i < 2; i++) {
+        await sec.locator("[data-lab-replay]").first().click()
+        await page.waitForTimeout(1800)
+      }
+    },
+    6: async (page, sec) => {
+      const tabs = sec.locator('[role="tab"]')
+      const count = await tabs.count()
+      for (let i = 0; i < count; i += 2) {
+        await tabs.nth(i + 1).click()
+        await page.waitForTimeout(600)
+        await tabs.nth(i).click()
+        await page.waitForTimeout(600)
+      }
+    },
+    7: async (page, sec) => {
+      const triggers = sec.locator("[data-lab-replay]")
+      const count = await triggers.count()
+      for (let i = 0; i < count; i++) {
+        await triggers.nth(i).click()
+        await page.waitForTimeout(700)
+        await page.keyboard.press("Escape")
+        await page.waitForTimeout(500)
+      }
+    },
+    8: async (page, sec) => {
+      for (const group of await sec.locator("figure[data-lab-option]").all()) {
+        await group.locator("[data-lab-replay]").first().click()
+        await page.waitForTimeout(900)
+        await page.keyboard.press("Escape")
+        await page.waitForTimeout(600)
+      }
+    },
+    9: async (page, sec) => {
+      for (const group of await sec.locator("figure[data-lab-option]").all()) {
+        const items = group.locator("[data-lab-replay]")
+        for (const i of [2, 3, 0, 1]) {
+          await items.nth(i).click()
+          await page.waitForTimeout(350)
+        }
+      }
+    },
+    10: async (page) => {
+      await page.waitForTimeout(3500)
+    },
+    13: async (page, sec) => {
+      await sec.locator('input[type="checkbox"]').first().check()
+      await page.waitForTimeout(4000)
+    },
+  }
+  for (const [nStr, drive] of Object.entries(motionSections)) {
+    const n = Number(nStr)
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, recordVideo: { dir: path.join(OUT!, ".tmp"), size: { width: 1440, height: 900 } } })
+    await ctx.addInitScript(() => localStorage.setItem("theme", "light"))
+    await ctx.addInitScript(hideBadge)
+    const page = await ctx.newPage()
+    page.on("pageerror", (e) => errors.push(`[video ${nn(n)}] ${e.message.split("\n")[0]}`))
+    try {
+      await page.goto(BASE + "/lab", { waitUntil: "domcontentloaded", timeout: 120_000 })
+      await settle(page)
+      const sec = page.locator(`[data-lab-section="${nn(n)}"]`)
+      await sec.scrollIntoViewIfNeeded()
+      await page.waitForTimeout(500)
+      await drive(page, sec)
+      await page.waitForTimeout(500)
+    } catch (e) {
+      errors.push(`[video ${nn(n)}] ${(e as Error).message.split("\n")[0]}`)
+    }
+    const video = page.video()
+    await ctx.close()
+    await video?.saveAs(path.join(OUT!, `${nn(n)}-${LAB_SLUGS[n - 1]}.webm`))
+  }
+  writeFileSync(path.join(OUT!, "lab-console.txt"), errors.length ? errors.join("\n") + "\n" : "no console or page errors\n")
+  console.log(`Lab capture done. ${errors.length} console/page errors. Output: ${OUT}`)
+  await browser.close()
+}
+
 async function main() {
+  if (flag("lab")) return labCapture().then(() => prisma.$disconnect())
   const ids = await firstPublicIds()
   const publicRoutes = ["/", "/login", "/videos", "/pictures", "/quotes"]
   if (ids.v) publicRoutes.push(`/videos/${ids.v}`)
@@ -171,7 +294,7 @@ async function extras(page: Page, theme: string, failures: string[]) {
     })
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" })
     await settle(page)
-    await page.evaluate(() => (window.location.href = "/videos?page=2"))
+    await page.goto(BASE + "/videos?page=2", { waitUntil: "commit" })
     await page.waitForTimeout(1000)
     await page.unroute("**/videos**")
   })
