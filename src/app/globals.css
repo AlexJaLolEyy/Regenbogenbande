@@ -357,4 +357,19 @@ html[data-accent] .video-player { --video-brand: var(--theme-accent); }
   .button {
     @apply rounded-xl;
   }
+
+  /* Dialogs and menus: one neutral surface with a hairline border. */
+  .modal__dialog {
+    @apply rounded-2xl border border-border p-6;
+  }
+  .modal__dialog--full {
+    @apply rounded-none border-0 p-0;
+  }
+  .modal__footer {
+    @apply pt-1;
+  }
+  .popover,
+  .dropdown__popover {
+    @apply border border-border;
+  }
 }
