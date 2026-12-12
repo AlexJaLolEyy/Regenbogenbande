@@ -2,7 +2,8 @@
 
 import { deletePicture, deleteQuote, deleteVideo } from '@/src/lib/actions/delete-actions';
 import { useSession } from '@/src/lib/auth-client';
-import { addToast, useDisclosure } from "@/src/lib/heroui";
+import { useOverlayState } from "@heroui/react";
+import { addToast } from "@/src/lib/heroui";
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { asRoute } from '@/src/lib/routes';
@@ -71,7 +72,7 @@ interface DeleteButtonProps extends DeleteContentOptions {
 
 /** Thin icon-button wrapper around the shared hook and modal. */
 export function DeleteButton({ title, ...options }: DeleteButtonProps) {
-    const { isOpen, onOpen, onOpenChange } = useDisclosure();
+    const { isOpen, open: onOpen, setOpen: onOpenChange } = useOverlayState();
     const { allowed, isDeleting, remove } = useDeleteContent(options);
 
     if (!allowed) return null;

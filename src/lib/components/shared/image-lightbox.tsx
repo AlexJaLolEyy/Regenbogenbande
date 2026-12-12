@@ -1,9 +1,9 @@
 "use client";
 import { Download, X } from "lucide-react";
 
-import { DURATION } from "@/src/lib/motion";
 import React from "react";
-import { Modal, ModalContent, Button } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
+import { Modal } from "@heroui/react";
 import NextImage from 'next/image';
 
 interface ImageLightboxProps {
@@ -34,37 +34,10 @@ export const ImageLightbox = ({ imageUrl, title, isOpen, onOpenChange }: ImageLi
   };
 
   return (
-    <Modal 
-      isOpen={isOpen} 
-      onOpenChange={onOpenChange}
-      size="full"
-      classNames={{
-        base: "bg-black/90 backdrop-blur-2xl",
-        closeButton: "hidden", // We use our own close button
-      }}
-      motionProps={{
-        variants: {
-          enter: {
-            y: 0,
-            opacity: 1,
-            transition: {
-              duration: DURATION.slow,
-              ease: "easeOut",
-            },
-          },
-          exit: {
-            y: 20,
-            opacity: 0,
-            transition: {
-              duration: 0.2,
-              ease: "easeIn",
-            },
-          },
-        }
-      }}
-    >
-      <ModalContent>
-        {(onClose) => (
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+      <Modal.Container size="full">
+        <Modal.Dialog aria-label={title} className="bg-black/90 backdrop-blur-2xl">
+        {({ close: onClose }) => (
           <div className="relative w-full h-full flex items-center justify-center p-4 md:p-12">
             {/* Toolbar */}
             <div className="absolute top-6 right-6 flex gap-4 z-50">
@@ -107,7 +80,8 @@ export const ImageLightbox = ({ imageUrl, title, isOpen, onOpenChange }: ImageLi
             </div>
           </div>
         )}
-      </ModalContent>
-    </Modal>
+        </Modal.Dialog>
+      </Modal.Container>
+    </Modal.Backdrop>
   );
 };

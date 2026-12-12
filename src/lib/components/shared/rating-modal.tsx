@@ -2,7 +2,8 @@
 
 import { getUserRating, rateMedia } from '@/src/lib/actions/ratings';
 import { cn } from '@/src/lib/utils';
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@/src/lib/heroui";
+import { Modal } from "@heroui/react";
+import { Button } from "@/src/lib/heroui";
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -40,21 +41,13 @@ export const RatingModal = ({ contentType, contentId, isOpen, onOpenChange }: Ra
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onOpenChange={onOpenChange}
-      backdrop="blur"
-      classNames={{
-        base: "bg-elevated border border-border",
-        header: "border-b border-divider",
-        footer: "border-t border-divider",
-      }}
-    >
-      <ModalContent>
-        {(onClose) => (
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+        {({ close: onClose }) => (
           <>
-            <ModalHeader className="flex flex-col gap-1 text-foreground">Rate this {contentType}</ModalHeader>
-            <ModalBody className="py-8">
+            <Modal.Header><Modal.Heading>Rate this {contentType}</Modal.Heading></Modal.Header>
+            <Modal.Body className="py-8">
               <div className="flex justify-center gap-2">
                 {[1, 2, 3, 4, 5].map((star) => {
                   const active = (hoveredRating || rating) >= star;
@@ -80,8 +73,8 @@ export const RatingModal = ({ contentType, contentId, isOpen, onOpenChange }: Ra
               <p className="mt-4 text-center text-sm text-muted-foreground">
                 {rating > 0 ? `You selected ${rating} star${rating > 1 ? 's' : ''}` : "Select your rating"}
               </p>
-            </ModalBody>
-            <ModalFooter>
+            </Modal.Body>
+            <Modal.Footer>
               <Button variant="light" onPress={onClose}>
                 Cancel
               </Button>
@@ -94,10 +87,11 @@ export const RatingModal = ({ contentType, contentId, isOpen, onOpenChange }: Ra
               >
                 Submit rating
               </Button>
-            </ModalFooter>
+            </Modal.Footer>
           </>
         )}
-      </ModalContent>
-    </Modal>
+      </Modal.Dialog>
+</Modal.Container>
+    </Modal.Backdrop>
   );
 };

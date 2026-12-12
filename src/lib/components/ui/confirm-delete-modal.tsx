@@ -1,7 +1,7 @@
 "use client";
 
-import { MODAL_CLASSNAMES } from "@/src/lib/components/ui/form-kit";
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader } from "@/src/lib/heroui";
+import { Modal } from "@heroui/react";
+import { Button } from "@/src/lib/heroui";
 
 interface ConfirmDeleteModalProps {
   isOpen: boolean;
@@ -24,25 +24,27 @@ export function ConfirmDeleteModal({
   confirmLabel = "Delete",
 }: ConfirmDeleteModalProps) {
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} classNames={MODAL_CLASSNAMES} backdrop="blur">
-      <ModalContent>
-        {(onClose) => (
+    <Modal.Backdrop isOpen={isOpen} onOpenChange={onOpenChange} variant="blur">
+<Modal.Container>
+<Modal.Dialog>
+        {({ close: onClose }) => (
           <>
-            <ModalHeader className="text-lg font-semibold">{title}</ModalHeader>
-            <ModalBody>
+            <Modal.Header><Modal.Heading>{title}</Modal.Heading></Modal.Header>
+            <Modal.Body>
               <p className="text-sm text-muted-foreground">{description}</p>
-            </ModalBody>
-            <ModalFooter>
+            </Modal.Body>
+            <Modal.Footer>
               <Button variant="light" onPress={onClose} isDisabled={isLoading}>
                 Cancel
               </Button>
               <Button color="danger" onPress={() => void onConfirm()} isLoading={isLoading}>
                 {confirmLabel}
               </Button>
-            </ModalFooter>
+            </Modal.Footer>
           </>
         )}
-      </ModalContent>
-    </Modal>
+      </Modal.Dialog>
+</Modal.Container>
+    </Modal.Backdrop>
   );
 }
