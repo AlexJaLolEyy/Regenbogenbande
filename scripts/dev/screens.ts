@@ -79,6 +79,14 @@ async function main() {
       for (const width of widths) {
         const ctx: BrowserContext = await browser.newContext({ viewport: { width, height: ALL_WIDTHS[width] ?? 900 }, deviceScaleFactor: 1 })
         await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme)
+        // Hide the Next.js dev badge so it never ends up in screenshots.
+        await ctx.addInitScript(() => {
+          document.addEventListener("DOMContentLoaded", () => {
+            const s = document.createElement("style")
+            s.textContent = "nextjs-portal{display:none!important}"
+            document.head.appendChild(s)
+          })
+        })
         if (cookie) await ctx.addCookies([{ ...cookie, url: BASE }])
         const page = await ctx.newPage()
         for (const route of routes) {
