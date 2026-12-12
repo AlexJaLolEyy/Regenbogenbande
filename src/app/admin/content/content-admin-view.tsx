@@ -5,8 +5,8 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatDate } from "@/src/lib/utils/format";
 import { Picture, PictureListItem, Quote, QuoteListItem, QuoteMessage, Video, VideoListItem } from "@/src/lib/types/types";
-import { Modal, useOverlayState } from "@heroui/react";
-import { Button, Pagination } from "@/src/lib/heroui";
+import { Button, Modal, useOverlayState } from "@heroui/react";
+import { PagePagination } from "@/src/lib/components/ui/page-pagination";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
 import { AdminPublishingSkeleton } from "@/src/lib/components/ui/admin-skeletons";
@@ -143,19 +143,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                             }
                             footer={
                                 total > 20 ? (
-                                    <Pagination
-                                        total={Math.ceil(total / 20)}
-                                        page={page}
-                                        onChange={setPage}
-                                        color="primary"
-                                        variant="flat"
-                                        classNames={{
-                                            cursor: "bg-accent-soft rounded-xl shadow-none",
-                                            item: "rounded-xl font-medium data-[active=true]:text-theme-accent",
-                                            prev: "rounded-xl",
-                                            next: "rounded-xl",
-                                        }}
-                                    />
+                                    <PagePagination total={Math.ceil(total / 20)} page={page} onChange={setPage} className="justify-center" />
                                 ) : undefined
                             }
                         >
@@ -184,12 +172,11 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>
                                             <Button
                                                 size="sm"
-                                                color="danger"
-                                                variant="flat"
+                                                variant="danger-soft"
                                                 className="rounded-lg font-medium"
-                                                startContent={<EyeOff size={14} />}
                                                 onPress={() => handleToggle(item.id, true)}
                                             >
+                                                <EyeOff size={14} />
                                                 Unpublish
                                             </Button>
                                         </li>
@@ -225,7 +212,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             className="h-11 w-full rounded-l-lg border border-r-0 border-border bg-default pl-9 pr-3 font-mono text-sm text-foreground placeholder:font-sans placeholder:text-faint focus:border-theme-accent focus:outline-none"
                                         />
                                     </div>
-                                    <Button type="submit" isLoading={isSearching} isDisabled={!searchId.trim()} className="h-11 rounded-l-none rounded-r-lg bg-primary px-5 font-medium text-primary-foreground">
+                                    <Button type="submit" isPending={isSearching} isDisabled={!searchId.trim()} className="h-11 rounded-l-none rounded-r-lg bg-primary px-5 font-medium text-primary-foreground">
                                         Find
                                     </Button>
                                 </form>
@@ -265,10 +252,10 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             <Button
                                                 fullWidth
                                                 className={`h-11 rounded-lg font-medium ${previewItem.isPublic ? "bg-danger/10 text-danger hover:bg-danger/20" : "bg-primary text-primary-foreground"}`}
-                                                startContent={previewItem.isPublic ? <EyeOff size={18} /> : <Eye size={18} />}
                                                 onPress={() => handleToggle(previewItem.id, previewItem.isPublic)}
-                                                isLoading={isPublishing}
+                                                isPending={isPublishing}
                                             >
+                                                {previewItem.isPublic ? <EyeOff size={18} /> : <Eye size={18} />}
                                                 {previewItem.isPublic ? "Unpublish" : "Publish"}
                                             </Button>
                                         </div>
@@ -289,8 +276,8 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                     <p className="text-sm text-muted-foreground">Guests will no longer see it. Members keep access and nothing is deleted.</p>
                                 </Modal.Body>
                                 <Modal.Footer>
-                                    <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                    <Button color="danger" className="h-11 rounded-xl font-medium" onPress={() => confirmUnpublish(onClose)}>Unpublish</Button>
+                                    <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                    <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={() => confirmUnpublish(onClose)}>Unpublish</Button>
                                 </Modal.Footer>
                             </>
                         )}

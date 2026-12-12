@@ -1,6 +1,7 @@
 "use client";
 
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
+
 import { useEffect } from "react";
 
 export default function AdminError({
@@ -20,7 +21,7 @@ export default function AdminError({
       <p className="max-w-md text-sm text-muted-foreground">
         Diese Admin-Ansicht konnte nicht geladen werden.
       </p>
-      <Button variant="flat" onPress={reset}>
+      <Button variant="tertiary" onPress={reset}>
         Erneut versuchen
       </Button>
     </div>

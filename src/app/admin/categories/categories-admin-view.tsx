@@ -1,12 +1,11 @@
-﻿"use client"
+"use client"
 
 import { SearchInput, TextInputField } from "@/src/lib/components/ui/form-fields";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { ModalHeading } from "@/src/lib/components/ui/modal-heading";
 import { cn } from "@/src/lib/utils";
 import { CategoryBadge } from "@/src/lib/components/ui/category-badge";
-import { Dropdown, Label, Modal, useOverlayState } from "@heroui/react";
-import { Button } from "@/src/lib/heroui";
+import { Button, Dropdown, Label, Modal, useOverlayState } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { ListPanel } from "@/src/lib/components/ui/media-card";
@@ -189,9 +188,9 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     actions={
                         <Button
                             className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
-                            startContent={<Plus size={16} />}
                             onPress={handleOpenAdd}
                         >
+                            <Plus size={16} />
                             Add category
                         </Button>
                     }
@@ -229,7 +228,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                         <p className="text-sm text-muted-foreground">{usage(category)}</p>
                                     </div>
                                     <Dropdown>
-                                            <Button isIconOnly size="sm" variant="light" aria-label={`Actions for ${category.name}`} className="rounded-xl text-muted-foreground">
+                                            <Button isIconOnly size="sm" variant="ghost" aria-label={`Actions for ${category.name}`} className="rounded-xl text-muted-foreground">
                                                 <MoreVertical size={16} />
                                             </Button>
                                         <Dropdown.Popover placement="bottom end" className="min-w-36">
@@ -308,7 +307,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                             <p className="text-xs text-muted-foreground">Square images work best.</p>
                                             {selectedFile && <p className="mt-1 truncate text-xs text-muted-foreground">{selectedFile.name}</p>}
                                         </div>
-                                        <Button size="sm" variant="bordered" className="rounded-lg border-border" onPress={() => document.getElementById("category-icon-upload")?.click()}>
+                                        <Button size="sm" variant="outline" className="rounded-lg border-border" onPress={() => document.getElementById("category-icon-upload")?.click()}>
                                             Browse
                                         </Button>
                                     </div>
@@ -340,8 +339,8 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 </div>
                                 {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-xs font-medium text-danger">{error}</p>}
                             </Modal.Body>                            <Modal.Footer>
-                                <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isLoading={isSubmitting}>
+                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isPending={isSubmitting}>
                                     {editingCategory ? "Save changes" : "Create category"}
                                 </Button>
                             </Modal.Footer>
@@ -372,8 +371,8 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 {deleteError && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-sm text-danger">{deleteError}</p>}
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button color="danger" className="h-11 rounded-xl font-medium" isDisabled={blocked} onPress={() => handleDelete(onClose)} isLoading={isSubmitting}>
+                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-xl font-medium" isDisabled={blocked} onPress={() => handleDelete(onClose)} isPending={isSubmitting}>
                                     Delete
                                 </Button>
                             </Modal.Footer>

@@ -9,8 +9,8 @@ import { ModalHeading } from "@/src/lib/components/ui/modal-heading"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { cn } from "@/src/lib/utils"
 import { formatDate } from "@/src/lib/utils/format"
-import { Modal, useOverlayState } from "@heroui/react";
-import { addToast, Button, SortDescriptor, Table, TableBody, TableCell, TableColumn, TableHeader, TableRow, Tooltip } from "@/src/lib/heroui";
+import { Button, Modal, Table, Tooltip, useOverlayState, type SortDescriptor } from "@heroui/react";
+import { addToast } from "@/src/lib/heroui";
 import { AnimatePresence, motion } from "motion/react"
 import { ListPanel } from "@/src/lib/components/ui/media-card"
 import { AdminUsersSkeleton } from "@/src/lib/components/ui/admin-skeletons"
@@ -278,18 +278,20 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
 
     const renderActions = (user: AdminUser) => {
         const copy = user.discordId ? (
-            <Tooltip content="Copy Discord ID" closeDelay={0}>
-                <Button isIconOnly size="sm" variant="light" aria-label="Copy Discord ID" className="rounded-xl text-muted-foreground hover:text-foreground" onPress={() => copyDiscordId(user.discordId!)}>
+            <Tooltip delay={0} closeDelay={0}>
+                <Button isIconOnly size="sm" variant="ghost" aria-label="Copy Discord ID" className="rounded-xl text-muted-foreground hover:text-foreground" onPress={() => copyDiscordId(user.discordId!)}>
                     <Copy size={16} />
                 </Button>
+                <Tooltip.Content>Copy Discord ID</Tooltip.Content>
             </Tooltip>
         ) : null
         if (user.role === "owner") {
             return (
                 <>
                     {copy}
-                    <Tooltip content="The owner cannot be changed" closeDelay={0}>
-                        <span className="flex h-8 w-8 items-center justify-center text-faint"><Lock size={16} /></span>
+                    <Tooltip delay={0} closeDelay={0}>
+                        <span tabIndex={0} className="flex h-8 w-8 items-center justify-center text-faint"><Lock size={16} /></span>
+                        <Tooltip.Content>The owner cannot be changed</Tooltip.Content>
                     </Tooltip>
                 </>
             )
@@ -306,29 +308,32 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
         return (
             <>
                 {copy}
-                <Tooltip content={isAdmin ? "Make member" : "Make admin"} closeDelay={0}>
+                <Tooltip delay={0} closeDelay={0}>
                     <Button
                         isIconOnly
                         size="sm"
-                        variant="light"
+                        variant="ghost"
                         aria-label={isAdmin ? "Make member" : "Make admin"}
                         className="rounded-xl text-muted-foreground hover:text-foreground"
                         onPress={() => handleRoleChange(user.id, isAdmin ? "member" : "admin")}
                     >
                         {isAdmin ? <ShieldMinus size={18} /> : <ShieldPlus size={18} />}
                     </Button>
+                    <Tooltip.Content>{isAdmin ? "Make member" : "Make admin"}</Tooltip.Content>
                 </Tooltip>
                 {user.status === "DISABLED" ? (
-                    <Tooltip content="Restore access" closeDelay={0}>
-                        <Button isIconOnly size="sm" variant="light" aria-label="Restore access" className="rounded-xl text-success hover:bg-success/10" onPress={() => handleRestore(user.id)}>
+                    <Tooltip delay={0} closeDelay={0}>
+                        <Button isIconOnly size="sm" variant="ghost" aria-label="Restore access" className="rounded-xl text-success hover:bg-success/10" onPress={() => handleRestore(user.id)}>
                             <RotateCcw size={18} />
                         </Button>
+                        <Tooltip.Content>Restore access</Tooltip.Content>
                     </Tooltip>
                 ) : (
-                    <Tooltip color="danger" content="Remove access" closeDelay={0}>
-                        <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Remove access" className="rounded-xl hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
+                    <Tooltip delay={0} closeDelay={0}>
+                        <Button isIconOnly size="sm" variant="ghost" aria-label="Remove access" className="rounded-xl text-danger hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
                             <Trash2 size={18} />
                         </Button>
+                        <Tooltip.Content>Remove access</Tooltip.Content>
                     </Tooltip>
                 )}
             </>
@@ -344,8 +349,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                         <Button
                             onPress={() => { setCreateResult(null); setNewRole("member"); onOpen(); }}
                             className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
-                            startContent={<UserPlus size={16} />}
                         >
+                            <UserPlus size={16} />
                             New invite
                         </Button>
                     }
@@ -416,32 +421,44 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             </div>
 
                             <div className="hidden md:block">
-                                <Table aria-label="Users" removeWrapper className="bg-transparent" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
-                                    <TableHeader>
-                                        <TableColumn key="name" allowsSorting className={cn(tableHead, "pl-6")}>User</TableColumn>
-                                        <TableColumn key="discordId" className={tableHead}>Discord ID</TableColumn>
-                                        <TableColumn key="role" allowsSorting className={tableHead}>Role</TableColumn>
-                                        <TableColumn key="status" allowsSorting className={tableHead}>Status</TableColumn>
-                                        <TableColumn key="createdAt" allowsSorting className={tableHead}>Joined</TableColumn>
-                                        <TableColumn align="end" className={cn(tableHead, "pr-6")}>Actions</TableColumn>
-                                    </TableHeader>
-                                    <TableBody
-                                        items={sortedUsers}
-                                        emptyContent={<div className="py-16 text-sm text-muted-foreground">No users match your filters.</div>}
-                                    >
-                                        {(user) => (
-                                            <TableRow key={user.id} className="border-b border-border transition-colors last:border-0 hover:bg-default/50">
-                                                <TableCell className="pl-6"><Identity user={user} /></TableCell>
-                                                <TableCell>
-                                                    <code className="rounded-lg border border-border bg-default px-2 py-1 font-mono text-[11px] text-muted-foreground">{user.discordId || "N/A"}</code>
-                                                </TableCell>
-                                                <TableCell><RolePill role={asRole(user.role)} /></TableCell>
-                                                <TableCell><StatusDot status={user.status} /></TableCell>
-                                                <TableCell><span className="text-sm text-muted-foreground">{formatDate(user.createdAt)}</span></TableCell>
-                                                <TableCell className="pr-6"><div className="flex items-center justify-end gap-1">{renderActions(user)}</div></TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
+                                <Table className="bg-transparent">
+                                    <Table.ScrollContainer>
+                                        <Table.Content aria-label="Users" className="min-w-190" sortDescriptor={sortDescriptor} onSortChange={setSortDescriptor}>
+                                            <Table.Header>
+                                                <Table.Column id="name" isRowHeader allowsSorting className={cn(tableHead, "pl-6")}>
+                                                    {({ sortDirection }) => <Table.SortableColumnHeader sortDirection={sortDirection}>User</Table.SortableColumnHeader>}
+                                                </Table.Column>
+                                                <Table.Column id="discordId" className={tableHead}>Discord ID</Table.Column>
+                                                <Table.Column id="role" allowsSorting className={tableHead}>
+                                                    {({ sortDirection }) => <Table.SortableColumnHeader sortDirection={sortDirection}>Role</Table.SortableColumnHeader>}
+                                                </Table.Column>
+                                                <Table.Column id="status" allowsSorting className={tableHead}>
+                                                    {({ sortDirection }) => <Table.SortableColumnHeader sortDirection={sortDirection}>Status</Table.SortableColumnHeader>}
+                                                </Table.Column>
+                                                <Table.Column id="createdAt" allowsSorting className={tableHead}>
+                                                    {({ sortDirection }) => <Table.SortableColumnHeader sortDirection={sortDirection}>Joined</Table.SortableColumnHeader>}
+                                                </Table.Column>
+                                                <Table.Column id="actions" className={cn(tableHead, "pr-6 text-end")}>Actions</Table.Column>
+                                            </Table.Header>
+                                            <Table.Body
+                                                items={sortedUsers}
+                                                renderEmptyState={() => <div className="py-16 text-center text-sm text-muted-foreground">No users match your filters.</div>}
+                                            >
+                                                {(user) => (
+                                                    <Table.Row id={user.id}>
+                                                        <Table.Cell className="pl-6"><Identity user={user} /></Table.Cell>
+                                                        <Table.Cell>
+                                                            <code className="rounded-lg border border-border bg-default px-2 py-1 font-mono text-[11px] text-muted-foreground">{user.discordId || "N/A"}</code>
+                                                        </Table.Cell>
+                                                        <Table.Cell><RolePill role={asRole(user.role)} /></Table.Cell>
+                                                        <Table.Cell><StatusDot status={user.status} /></Table.Cell>
+                                                        <Table.Cell><span className="text-sm text-muted-foreground">{formatDate(user.createdAt)}</span></Table.Cell>
+                                                        <Table.Cell className="pr-6"><div className="flex items-center justify-end gap-1">{renderActions(user)}</div></Table.Cell>
+                                                    </Table.Row>
+                                                )}
+                                            </Table.Body>
+                                        </Table.Content>
+                                    </Table.ScrollContainer>
                                 </Table>
                             </div>
                             </>
@@ -456,41 +473,48 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 {isLoading ? (
                                     <AdminUsersSkeleton />
                                 ) : (
-                                <Table aria-label="Invites" removeWrapper className="bg-transparent">
-                                    <TableHeader>
-                                        <TableColumn className={cn(tableHead, "pl-6")}>Person</TableColumn>
-                                        <TableColumn className={tableHead}>Role</TableColumn>
-                                        <TableColumn className={tableHead}>Status</TableColumn>
-                                        <TableColumn className={tableHead}>Created</TableColumn>
-                                        <TableColumn align="end" className={cn(tableHead, "pr-6")}>Actions</TableColumn>
-                                    </TableHeader>
-                                    <TableBody items={invites} emptyContent={<div className="py-16 text-sm text-muted-foreground">No pending invites.</div>}>
-                                        {(invite) => (
-                                            <TableRow key={invite.id} className="border-b border-border transition-colors last:border-0 hover:bg-default/50">
-                                                <TableCell className="pl-6">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-default text-muted-foreground">
-                                                            <Mail size={16} />
-                                                        </div>
-                                                        <div className="flex flex-col">
-                                                            <span className="text-sm font-medium text-foreground">{invite.discordName || "Unnamed"}</span>
-                                                            <code className="font-mono text-[11px] text-muted-foreground">{invite.discordId}</code>
-                                                        </div>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell><RolePill role={asRole(invite.role)} /></TableCell>
-                                                <TableCell><StatusDot status="INVITED" /></TableCell>
-                                                <TableCell><span className="text-sm text-muted-foreground">{formatDate(invite.createdAt)}</span></TableCell>
-                                                <TableCell className="pr-6">
-                                                    <div className="flex items-center justify-end">
-                                                        <Button isIconOnly size="sm" variant="light" color="danger" aria-label="Delete invite" className="rounded-xl hover:bg-danger/10" onPress={() => handleDeleteInvite(invite.id)}>
-                                                            <Trash2 size={18} />
-                                                        </Button>
-                                                    </div>
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
+                                <Table className="bg-transparent">
+                                    <Table.ScrollContainer>
+                                        <Table.Content aria-label="Invites" className="min-w-160">
+                                            <Table.Header>
+                                                <Table.Column id="person" isRowHeader className={cn(tableHead, "pl-6")}>Person</Table.Column>
+                                                <Table.Column id="role" className={tableHead}>Role</Table.Column>
+                                                <Table.Column id="status" className={tableHead}>Status</Table.Column>
+                                                <Table.Column id="createdAt" className={tableHead}>Created</Table.Column>
+                                                <Table.Column id="actions" className={cn(tableHead, "pr-6 text-end")}>Actions</Table.Column>
+                                            </Table.Header>
+                                            <Table.Body
+                                                items={invites}
+                                                renderEmptyState={() => <div className="py-16 text-center text-sm text-muted-foreground">No pending invites.</div>}
+                                            >
+                                                {(invite) => (
+                                                    <Table.Row id={invite.id}>
+                                                        <Table.Cell className="pl-6">
+                                                            <div className="flex items-center gap-3">
+                                                                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-default text-muted-foreground">
+                                                                    <Mail size={16} />
+                                                                </div>
+                                                                <div className="flex flex-col">
+                                                                    <span className="text-sm font-medium text-foreground">{invite.discordName || "Unnamed"}</span>
+                                                                    <code className="font-mono text-[11px] text-muted-foreground">{invite.discordId}</code>
+                                                                </div>
+                                                            </div>
+                                                        </Table.Cell>
+                                                        <Table.Cell><RolePill role={asRole(invite.role)} /></Table.Cell>
+                                                        <Table.Cell><StatusDot status="INVITED" /></Table.Cell>
+                                                        <Table.Cell><span className="text-sm text-muted-foreground">{formatDate(invite.createdAt)}</span></Table.Cell>
+                                                        <Table.Cell className="pr-6">
+                                                            <div className="flex items-center justify-end">
+                                                                <Button isIconOnly size="sm" variant="ghost" aria-label="Delete invite" className="rounded-xl text-danger hover:bg-danger/10" onPress={() => handleDeleteInvite(invite.id)}>
+                                                                    <Trash2 size={18} />
+                                                                </Button>
+                                                            </div>
+                                                        </Table.Cell>
+                                                    </Table.Row>
+                                                )}
+                                            </Table.Body>
+                                        </Table.Content>
+                                    </Table.ScrollContainer>
                                 </Table>
                                 )}
                             </ListPanel>
@@ -567,8 +591,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                     </Button>
                                 ) : (
                                     <>
-                                        <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                        <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={handleCreateInvite} isLoading={isCreating}>
+                                        <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                        <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={handleCreateInvite} isPending={isCreating}>
                                             Create invite
                                         </Button>
                                     </>
@@ -591,8 +615,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 <p className="text-sm text-muted-foreground">This user will lose access immediately. This cannot be undone.</p>
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button color="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteUser} isLoading={isLoading}>Remove</Button>
+                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteUser} isPending={isLoading}>Remove</Button>
                             </Modal.Footer>
                         </>
                     )}
@@ -611,8 +635,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 <p className="text-sm text-muted-foreground">This person will no longer be able to sign in with this invite.</p>
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="light" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button color="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteInvite} isLoading={isLoading}>Delete</Button>
+                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteInvite} isPending={isLoading}>Delete</Button>
                             </Modal.Footer>
                         </>
                     )}
