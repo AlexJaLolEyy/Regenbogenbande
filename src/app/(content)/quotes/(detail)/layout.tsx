@@ -14,7 +14,7 @@ export default function DetailViewLayout({
     children: React.ReactNode
 }) {
     return (
-        <div>
+        <div className="h-full">
             <DynamicMarker />
             {children}
         </div>
