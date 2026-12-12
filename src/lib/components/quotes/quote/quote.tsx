@@ -6,7 +6,7 @@ import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import Link from 'next/link';
 import { QuoteListItem } from '../../../types/types';
 import { Rating } from '../../shared/rating';
-import { MediaCard, ParticipantStack, Views } from '../../ui/media-card';
+import { MediaCard, Views } from '../../ui/media-card';
 import { formatDate, relativeDate } from "@/src/lib/utils/format";
 
 const MAX_PREVIEW = 4;
@@ -67,34 +67,18 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
 
 function QuoteCardFooter({ quote, remaining }: { quote: QuoteListItem; remaining: number }) {
   return (
-    <div className="shrink-0 space-y-2 border-t border-divider bg-card p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <UploaderLine user={quote.uploadedBy} />
-          {quote.participants?.length > 0 && (
-            <div className="mt-1.5 pl-0.5">
-              <ParticipantStack
-                participants={quote.participants}
-                max={4}
-                tone="card"
-                avatarClassName="h-5 w-5 -ml-1.5 text-[10px] first:ml-0"
-              />
-            </div>
-          )}
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
+    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-divider bg-card px-4 py-3">
+      <UploaderBlock user={quote.uploadedBy} />
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <div className="flex items-center gap-3">
           {remaining > 0 && (
             <span className="rounded-full bg-default px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-              +{remaining} messages
+              +{remaining}
             </span>
           )}
-          <div className="flex items-center gap-3">
-            <Views count={quote.views} />
-            <Rating value={quote.averageRating} />
-          </div>
+          <Views count={quote.views} />
+          <Rating value={quote.averageRating} />
         </div>
-      </div>
-      <div className="flex justify-end">
         <span className="text-xs text-muted-foreground" title={formatDate(quote.createdAt)}>
           {relativeDate(quote.createdAt)}
         </span>
@@ -103,15 +87,18 @@ function QuoteCardFooter({ quote, remaining }: { quote: QuoteListItem; remaining
   );
 }
 
-function UploaderLine({ user }: { user: QuoteListItem["uploadedBy"] }) {
+function UploaderBlock({ user }: { user: QuoteListItem["uploadedBy"] }) {
   return (
-    <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-2.5">
       <UserAvatar
         src={user?.profilePicture || undefined}
         name={user?.username?.[0]?.toUpperCase() || "?"}
-        className="h-6 w-6 shrink-0 text-[11px]"
+        className="h-9 w-9 shrink-0 text-sm"
       />
-      <span className="truncate font-medium text-foreground">{user?.username || "Unknown"}</span>
+      <span className="flex min-w-0 flex-col leading-tight">
+        <span className="text-[11px] text-muted-foreground">Uploaded by</span>
+        <span className="truncate text-sm font-medium text-foreground">{user?.username || "Unknown"}</span>
+      </span>
     </span>
   );
 }
