@@ -1,5 +1,3 @@
-"use client";
-
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
 import { ArrowLeft, Plus, type LucideIcon } from "lucide-react";
