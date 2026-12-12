@@ -15,6 +15,8 @@ interface UsePagedListOptions<T> {
     pageSize: number;
     /** Server-rendered first page; only used for page 1 with default filters */
     initialData?: PagedList<T>;
+    /** Page size the server used for `initialData`; the data is skipped when the client uses another size */
+    initialPageSize?: number;
 }
 
 async function fetchPage<T>(
@@ -38,7 +40,7 @@ async function fetchPage<T>(
 }
 
 /** Shared numbered-pagination query used by the video, picture and quote lists. */
-export function usePagedList<T>({ endpoint, queryKey, filters, page, pageSize, initialData }: UsePagedListOptions<T>) {
+export function usePagedList<T>({ endpoint, queryKey, filters, page, pageSize, initialData, initialPageSize }: UsePagedListOptions<T>) {
     const isDefault =
         filters.search === DEFAULT_FILTERS.search &&
         filters.sort === DEFAULT_FILTERS.sort &&
@@ -46,10 +48,11 @@ export function usePagedList<T>({ endpoint, queryKey, filters, page, pageSize, i
         filters.dateRange === DEFAULT_FILTERS.dateRange &&
         filters.participantId === DEFAULT_FILTERS.participantId &&
         filters.unseenOnly === DEFAULT_FILTERS.unseenOnly &&
-        page === 1;
+        page === 1 &&
+        pageSize === (initialPageSize ?? pageSize);
 
     return useQuery({
-        queryKey: [...queryKey, page],
+        queryKey: [...queryKey, page, pageSize],
         queryFn: ({ signal }) => fetchPage<T>(endpoint, filters, page, pageSize, signal),
         initialData: initialData && isDefault ? initialData : undefined,
         placeholderData: (previous) => previous,

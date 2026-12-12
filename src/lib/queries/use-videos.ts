@@ -5,13 +5,14 @@ import { PagedList, usePagedList } from './use-paged-list';
 
 export const VIDEOS_PER_PAGE = 15;
 
-export function useVideos(filters: FilterState, page: number, initialData?: PagedList<VideoListItem>) {
+export function useVideos(filters: FilterState, page: number, initialData?: PagedList<VideoListItem>, pageSize: number = VIDEOS_PER_PAGE) {
     return usePagedList<VideoListItem>({
         endpoint: '/api/videos',
         queryKey: queryKeys.videos.list(filters),
         filters,
         page,
-        pageSize: VIDEOS_PER_PAGE,
+        pageSize,
+        initialPageSize: VIDEOS_PER_PAGE,
         initialData,
     });
 }

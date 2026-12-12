@@ -5,13 +5,14 @@ import { PagedList, usePagedList } from './use-paged-list';
 
 export const QUOTES_PER_PAGE = 20;
 
-export function useQuotes(filters: FilterState, page: number, initialData?: PagedList<QuoteListItem>) {
+export function useQuotes(filters: FilterState, page: number, initialData?: PagedList<QuoteListItem>, pageSize: number = QUOTES_PER_PAGE) {
     return usePagedList<QuoteListItem>({
         endpoint: '/api/quotes',
         queryKey: queryKeys.quotes.list(filters),
         filters,
         page,
-        pageSize: QUOTES_PER_PAGE,
+        pageSize,
+        initialPageSize: QUOTES_PER_PAGE,
         initialData,
     });
 }
