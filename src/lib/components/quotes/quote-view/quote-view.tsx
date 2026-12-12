@@ -70,7 +70,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                                     if (msg.isContext) {
                                         return (
                                             <div key={msg.id ?? idx} className="flex w-full justify-center py-3">
-                                                <div className="max-w-[85%] rounded-xl border border-border bg-muted px-5 py-2 text-center text-xs text-muted-foreground">
+                                                <div className="max-w-[85%] rounded-xl border border-border bg-default px-5 py-2 text-center text-xs text-muted-foreground">
                                                     {msg.message}
                                                 </div>
                                             </div>
@@ -99,7 +99,7 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                                                 <div
                                                     className={cn(
                                                         'rounded-2xl border border-border p-4 text-sm leading-relaxed md:text-base',
-                                                        isRight ? 'rounded-tr-sm bg-muted' : 'rounded-tl-sm bg-card'
+                                                        isRight ? 'rounded-tr-sm bg-default' : 'rounded-tl-sm bg-card'
                                                     )}
                                                 >
                                                     {msg.message}

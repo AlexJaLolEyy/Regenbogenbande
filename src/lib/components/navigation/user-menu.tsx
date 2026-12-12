@@ -32,7 +32,7 @@ function AppearanceRow() {
 
   return (
     <div className="flex flex-col gap-3 px-1 py-1.5" onKeyDown={(e) => e.stopPropagation()}>
-      <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted p-0.5">
+      <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-default p-0.5">
         {THEMES.map(({ id, label, icon: Icon }) => {
           const active = mounted && theme === id;
           return (

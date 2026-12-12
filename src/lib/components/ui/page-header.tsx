@@ -64,13 +64,13 @@ export function PageHeader({
           {backHref && (
             <Link
               href={asRoute(backHref)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent md:hidden"
               aria-label="Back"
             >
               <ArrowLeft size={16} strokeWidth={ICON_STROKE} />
             </Link>
           )}
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground">
+          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-default text-foreground">
             <Icon size={18} strokeWidth={ICON_STROKE} />
           </div>
           <div className="min-w-0">

@@ -5,19 +5,19 @@
 const focus = "focus-within:border-theme-accent! data-[focus=true]:border-theme-accent!";
 
 export const FIELD_INPUT = {
-    inputWrapper: `bg-muted border-border h-12 hover:border-foreground/30 transition-colors ${focus}`,
+    inputWrapper: `bg-default border-border h-12 hover:border-foreground/30 transition-colors ${focus}`,
     input: "text-foreground placeholder:text-faint",
     label: "text-sm font-medium text-muted-foreground",
 };
 
 export const FIELD_TEXTAREA = {
-    inputWrapper: `bg-muted border-border hover:border-foreground/30 transition-colors ${focus}`,
+    inputWrapper: `bg-default border-border hover:border-foreground/30 transition-colors ${focus}`,
     input: "text-foreground leading-relaxed placeholder:text-faint",
     label: "text-sm font-medium text-muted-foreground",
 };
 
 export const FIELD_SELECT = {
-    trigger: `bg-muted border-border min-h-12 hover:border-foreground/30 transition-colors ${focus}`,
+    trigger: `bg-default border-border min-h-12 hover:border-foreground/30 transition-colors ${focus}`,
     label: "text-sm font-medium text-muted-foreground",
     value: "text-foreground",
 };
@@ -34,10 +34,10 @@ export const MODAL_CLASSNAMES = {
 };
 
 export const PRIMARY_CTA = "flex-1 h-12 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90";
-export const SECONDARY_CTA = "h-12 rounded-xl border-border px-8 font-medium text-foreground hover:bg-muted";
+export const SECONDARY_CTA = "h-12 rounded-xl border-border px-8 font-medium text-foreground hover:bg-default";
 
 export const PROGRESS_CLASSNAMES = {
     base: "h-1.5",
     indicator: "bg-theme-accent",
-    track: "bg-muted",
+    track: "bg-default",
 };

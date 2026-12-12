@@ -48,7 +48,7 @@ export function RecommendationsSection({
             />
           ) : (
             <Link key={item.id} href={`/pictures/${item.id}`} className="group block rounded-xl focus-visible:outline-2 outline-theme-accent">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-default">
                 <NextImage
                   src={item.imageUrl || item.thumbnailUrl}
                   alt=""
@@ -93,13 +93,13 @@ export function RecommendationsFallback({
           <div key={i} className={cn("animate-pulse", isStack && "flex gap-3")}>
             <div
               className={cn(
-                "rounded-xl bg-muted",
+                "rounded-xl bg-default",
                 isStack ? "aspect-video w-40 shrink-0" : contentType === "video" ? "aspect-video" : "aspect-[4/3]"
               )}
             />
             <div className={isStack ? "min-w-0 flex-1 space-y-2 pt-1" : undefined}>
-              <div className={cn("h-3 rounded bg-muted", isStack ? "w-full" : "mt-2 w-3/4")} />
-              <div className={cn("h-2.5 rounded bg-muted", isStack ? "w-2/3" : "mt-1.5 w-1/2")} />
+              <div className={cn("h-3 rounded bg-default", isStack ? "w-full" : "mt-2 w-3/4")} />
+              <div className={cn("h-2.5 rounded bg-default", isStack ? "w-2/3" : "mt-1.5 w-1/2")} />
             </div>
           </div>
         ))}

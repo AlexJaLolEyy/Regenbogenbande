@@ -85,7 +85,7 @@ export function MessageListEditor({
           <Button
             size="sm"
             variant="flat"
-            className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+            className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
             startContent={<Plus size={14} />}
             onPress={() => add(false)}
           >
@@ -94,7 +94,7 @@ export function MessageListEditor({
           <Button
             size="sm"
             variant="flat"
-            className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-muted-foreground"
+            className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-muted-foreground"
             startContent={<Info size={14} />}
             onPress={() => add(true)}
           >
@@ -165,7 +165,7 @@ function MessageRow({
         }}
         aria-label="Drag to reorder"
         role="button"
-        className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-faint transition-colors hover:bg-muted hover:text-foreground active:cursor-grabbing"
+        className="flex h-10 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-faint transition-colors hover:bg-default hover:text-foreground active:cursor-grabbing"
       >
         <GripVertical size={16} />
       </div>
@@ -180,7 +180,7 @@ function MessageRow({
                 variant="bordered"
                 aria-label="Speaker"
                 classNames={{
-                  trigger: "h-10 min-h-10 max-w-[240px] rounded-lg border-border bg-muted text-foreground",
+                  trigger: "h-10 min-h-10 max-w-[240px] rounded-lg border-border bg-default text-foreground",
                   value: "text-sm font-medium",
                 }}
                 selectedKeys={msg.userId ? [msg.userId] : []}
@@ -225,7 +225,7 @@ function MessageRow({
               isIconOnly
               size="sm"
               variant="flat"
-              className="h-9 w-9 min-w-9 rounded-lg border border-border bg-muted text-muted-foreground hover:text-foreground"
+              className="h-9 w-9 min-w-9 rounded-lg border border-border bg-default text-muted-foreground hover:text-foreground"
               onPress={() => onChange({ isContext: !msg.isContext })}
               aria-label={msg.isContext ? "Switch to message" : "Switch to note"}
               title={msg.isContext ? "Switch to message" : "Switch to note"}

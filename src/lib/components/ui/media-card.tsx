@@ -104,7 +104,7 @@ export const ParticipantStack = ({
                 />
             ))}
             {rest > 0 && (
-                <span className={cn("-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 px-1 text-[11px] font-medium", tone === "card" ? "border-card bg-muted text-muted-foreground" : "border-black/60 bg-black/70 text-white")}>
+                <span className={cn("-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 px-1 text-[11px] font-medium", tone === "card" ? "border-card bg-default text-muted-foreground" : "border-black/60 bg-black/70 text-white")}>
                     +{rest}
                 </span>
             )}

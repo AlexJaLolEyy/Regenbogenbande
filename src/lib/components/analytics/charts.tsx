@@ -165,7 +165,7 @@ export function Heatmap({ data }: { data: number[][] }) {
                                 <div
                                     key={hour}
                                     title={`${DAYS[dow]} ${hour}:00 – ${count} action${count === 1 ? "" : "s"}`}
-                                    className={cn("aspect-square rounded-[3px] bg-muted")}
+                                    className={cn("aspect-square rounded-[3px] bg-default")}
                                     style={count > 0 ? { background: `color-mix(in srgb, var(--theme-accent) ${Math.round(15 + (count / max) * 85)}%, transparent)` } : undefined}
                                 />
                             ))}

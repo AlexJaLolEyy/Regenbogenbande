@@ -220,7 +220,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                         onClear={() => setFilterValue("")}
                         onValueChange={setFilterValue}
                         variant="bordered"
-                        classNames={{ inputWrapper: "bg-muted border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
+                        classNames={{ inputWrapper: "bg-default border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
                     />
                 </div>
 
@@ -240,7 +240,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                         {filteredCategories.map((category) => (
                             <div key={category.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card/70 p-4 shadow-sm backdrop-blur-md transition-colors hover:border-foreground/20">
                                 <div className="flex items-start gap-4">
-                                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-lg font-semibold uppercase text-muted-foreground">
+                                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-default text-lg font-semibold uppercase text-muted-foreground">
                                         {category.iconUrl ? (
                                             <Image src={category.iconUrl} alt="" fill className="object-cover" />
                                         ) : (
@@ -307,10 +307,10 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                         }}
                                         className={cn(
                                             "flex items-center gap-4 rounded-xl border-2 border-dashed p-3 transition-colors",
-                                            isDragging ? "border-theme-accent bg-accent-soft" : "border-border bg-muted/50"
+                                            isDragging ? "border-theme-accent bg-accent-soft" : "border-border bg-default/50"
                                         )}
                                     >
-                                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted text-muted-foreground">
+                                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-default text-muted-foreground">
                                             {previewUrl ? (
                                                 <Image src={previewUrl} alt="Icon preview" fill unoptimized className="object-cover" />
                                             ) : (
@@ -359,8 +359,8 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 />
                                 <div className="flex flex-col gap-2">
                                     <span className="text-xs text-faint">Preview</span>
-                                    <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-border bg-muted">
-                                        <div className="absolute inset-0 bg-linear-to-br from-muted to-border" />
+                                    <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-border bg-default">
+                                        <div className="absolute inset-0 bg-linear-to-br from-default to-border" />
                                         <CategoryBadge
                                             overlay
                                             className="absolute left-2 top-2"

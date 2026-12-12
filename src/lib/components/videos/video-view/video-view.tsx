@@ -53,7 +53,7 @@ function VideoDetailsPanel({
             <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
-                className="w-full border-t border-divider px-4 py-2.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                className="w-full border-t border-divider px-4 py-2.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-default"
             >
                 {expanded ? "Show less" : "Show more"}
             </button>

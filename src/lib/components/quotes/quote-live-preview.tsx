@@ -35,7 +35,7 @@ export function QuoteLivePreview({
                   exit={{ opacity: 0 }}
                   className="flex justify-center"
                 >
-                  <div className="max-w-[90%] rounded-xl border border-border bg-muted px-5 py-2 text-center text-xs italic leading-relaxed text-muted-foreground">
+                  <div className="max-w-[90%] rounded-xl border border-border bg-default px-5 py-2 text-center text-xs italic leading-relaxed text-muted-foreground">
                     {msg.message || "Scene description..."}
                   </div>
                 </motion.div>
@@ -66,7 +66,7 @@ export function QuoteLivePreview({
                   </div>
                   <div
                     className={`rounded-2xl border border-border p-3.5 text-sm leading-relaxed text-foreground ${
-                      isRight ? "rounded-tr-none bg-muted" : "rounded-tl-none bg-card"
+                      isRight ? "rounded-tr-none bg-default" : "rounded-tl-none bg-card"
                     }`}
                   >
                     <p className="whitespace-pre-wrap wrap-break-word">

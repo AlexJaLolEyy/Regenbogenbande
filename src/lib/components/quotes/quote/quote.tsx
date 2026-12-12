@@ -25,7 +25,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
             if (msg.isContext) {
               return (
                 <div key={msg.id} className="flex w-full justify-center px-2">
-                  <div className="max-w-[90%] rounded-full border border-border bg-muted px-4 py-1.5 text-center text-[11px] italic text-muted-foreground">
+                  <div className="max-w-[90%] rounded-full border border-border bg-default px-4 py-1.5 text-center text-[11px] italic text-muted-foreground">
                     {msg.message}
                   </div>
                 </div>
@@ -46,7 +46,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
                   className={cn(
                     'max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl border border-border p-3 text-sm leading-relaxed',
                     idx === 0 && 'text-base',
-                    isRight ? 'rounded-tr-none bg-muted' : 'rounded-tl-none bg-card'
+                    isRight ? 'rounded-tr-none bg-default' : 'rounded-tl-none bg-card'
                   )}
                 >
                   {!sameAsPrev && (
@@ -84,7 +84,7 @@ function QuoteCardFooter({ quote, remaining }: { quote: QuoteListItem; remaining
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           {remaining > 0 && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="rounded-full bg-default px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
               +{remaining} messages
             </span>
           )}

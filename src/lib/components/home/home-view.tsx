@@ -49,7 +49,7 @@ function ThemeIconButton() {
             type="button"
             onClick={() => setTheme(isDark ? "light" : "dark")}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent"
         >
             {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
         </button>
@@ -206,7 +206,7 @@ export function HomeView({ stats, latest, heroThumbnails, isGuest }: HomeViewPro
                                 <Link href="/videos" className={cn(BTN, "bg-foreground text-background hover:bg-foreground/90")}>Browse clips</Link>
                                 <Link
                                     href={isGuest ? "/login" : "/videos/upload"}
-                                    className={cn(BTN, "border border-border bg-card/70 text-foreground hover:bg-muted")}
+                                    className={cn(BTN, "border border-border bg-card/70 text-foreground hover:bg-default")}
                                 >
                                     {isGuest ? "Sign in" : "Upload"}
                                 </Link>

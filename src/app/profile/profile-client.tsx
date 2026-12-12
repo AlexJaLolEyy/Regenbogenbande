@@ -22,7 +22,7 @@ import { updateDisplayName, updateProfilePicture } from "./actions"
 
 const ImageCropper = dynamic(
     () => import("@/src/lib/components/pictures/picture-upload/image-cropper").then((m) => ({ default: m.ImageCropper })),
-    { ssr: false, loading: () => <div className="h-[60dvh] animate-pulse rounded-xl bg-muted" /> }
+    { ssr: false, loading: () => <div className="h-[60dvh] animate-pulse rounded-xl bg-default" /> }
 )
 
 const THEME_OPTIONS = [
@@ -315,9 +315,9 @@ export default function ProfileClient() {
                             })}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+                        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-default/50 px-3 py-2">
                             <span className="text-xs text-faint">Preview · {accentLabel}</span>
-                            <span className="inline-flex items-center gap-2 rounded-lg bg-muted px-3 py-1.5 text-sm">
+                            <span className="inline-flex items-center gap-2 rounded-lg bg-default px-3 py-1.5 text-sm">
                                 <span className="h-4 w-0.5 rounded-full bg-theme-accent" />
                                 <span className="text-theme-accent">Active item</span>
                             </span>

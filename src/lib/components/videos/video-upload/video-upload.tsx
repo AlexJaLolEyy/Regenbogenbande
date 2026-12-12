@@ -49,7 +49,7 @@ import { SegmentPreviewPlayer } from "./video-editor/segment-preview-player";
 
 const VideoEditor = dynamic(
   () => import("./video-editor/video-editor").then((m) => ({ default: m.VideoEditor })),
-  { ssr: false, loading: () => <div className="min-h-[240px] animate-pulse rounded-xl bg-muted" /> }
+  { ssr: false, loading: () => <div className="min-h-[240px] animate-pulse rounded-xl bg-default" /> }
 );
 import { postFormWithProgress } from "@/src/lib/utils/upload-xhr";
 
@@ -465,7 +465,7 @@ export default function VideoUpload() {
                     }
                   }}
                   classNames={{
-                    tabList: "bg-muted border border-border backdrop-blur-md p-1",
+                    tabList: "bg-default border border-border backdrop-blur-md p-1",
                     cursor: "bg-accent-soft shadow-none",
                     tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground font-bold"
                   }}
@@ -506,7 +506,7 @@ export default function VideoUpload() {
                           onFileSelect={handleFileChange}
                           title="Upload Video"
                           subtitle="MP4, WebM (Max 500MB)"
-                          className="h-full min-h-0 rounded-2xl border-none bg-muted/40"
+                          className="h-full min-h-0 rounded-2xl border-none bg-default/40"
                         />
                       )}
                     </motion.div>
@@ -539,7 +539,7 @@ export default function VideoUpload() {
                         <ImportProgress step={importStep} />
                       ) : (
                         <div className="w-full max-w-sm space-y-6 text-center">
-                          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-muted">
+                          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-default">
                             <LinkIcon size={28} className="text-foreground" />
                           </div>
                           <h3 className="text-xl font-bold text-foreground">Import from Medal.tv</h3>
@@ -583,7 +583,7 @@ export default function VideoUpload() {
                           <Button
                             size="sm"
                             variant="flat"
-                            className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+                            className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
                             startContent={<Scissors size={14} />}
                             onPress={() => setIsEditorOpen(true)}
                           >
@@ -608,7 +608,7 @@ export default function VideoUpload() {
 
             <div className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0 border border-border text-muted-foreground">
+                <div className="w-10 h-10 rounded-xl bg-default flex items-center justify-center shrink-0 border border-border text-muted-foreground">
                   <Info size="1em" />
                 </div>
                 <div className="space-y-1">
@@ -659,7 +659,7 @@ export default function VideoUpload() {
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="space-y-3 rounded-2xl border border-border bg-muted p-4"
+                      className="space-y-3 rounded-2xl border border-border bg-default p-4"
                     >
                       <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">{uploadStatus.message}</span>

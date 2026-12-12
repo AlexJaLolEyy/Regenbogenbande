@@ -262,7 +262,7 @@ export function VideoEditor({
             variant="bordered"
             size="sm"
             classNames={{
-              tabList: "bg-muted border border-border",
+              tabList: "bg-default border border-border",
               tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground",
               cursor: "bg-primary",
             }}

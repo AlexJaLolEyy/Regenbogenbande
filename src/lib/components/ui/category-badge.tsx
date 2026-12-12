@@ -19,7 +19,7 @@ export function CategoryBadge({
                 "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium",
                 overlay
                     ? "border-white/10 bg-black/60 text-white backdrop-blur-md"
-                    : "border-border bg-muted text-muted-foreground",
+                    : "border-border bg-default text-muted-foreground",
                 className
             )}
         >

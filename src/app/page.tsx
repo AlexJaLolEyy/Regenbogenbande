@@ -7,8 +7,8 @@ import { Suspense } from "react";
 function HomeFallback() {
   return (
     <div className="flex min-h-screen animate-pulse flex-col gap-8 p-8">
-      <div className="h-10 w-64 rounded-xl bg-muted" />
-      <div className="h-48 w-full max-w-4xl rounded-2xl bg-muted" />
+      <div className="h-10 w-64 rounded-xl bg-default" />
+      <div className="h-48 w-full max-w-4xl rounded-2xl bg-default" />
     </div>
   );
 }

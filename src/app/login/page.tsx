@@ -102,7 +102,7 @@ function LoginContent() {
                             onPress={handleGuestAccess}
                             variant="bordered"
                             size="lg"
-                            className="h-12 rounded-xl border-border font-semibold text-foreground hover:bg-muted"
+                            className="h-12 rounded-xl border-border font-semibold text-foreground hover:bg-default"
                             isDisabled={isLoading}
                         >
                             Continue as guest

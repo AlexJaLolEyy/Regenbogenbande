@@ -37,7 +37,7 @@ export function MediaPillRow({ items, className, children }: { items: MediaPillI
             "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium",
             tone === "success"
               ? "border-success/30 bg-success/10 text-success"
-              : "border-border bg-muted text-foreground"
+              : "border-border bg-default text-foreground"
           )}
         >
           <Icon size={14} className={tone === "success" ? undefined : "text-muted-foreground"} />

@@ -158,7 +158,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                     onClear={() => setTitleFilter("")}
                                     variant="bordered"
                                     className="sm:max-w-64"
-                                    classNames={{ inputWrapper: "bg-muted border-border h-10 rounded-lg focus-within:border-theme-accent!" }}
+                                    classNames={{ inputWrapper: "bg-default border-border h-10 rounded-lg focus-within:border-theme-accent!" }}
                                 />
                             }
                             footer={
@@ -189,8 +189,8 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                     className="divide-y divide-divider"
                                 >
                                     {items.map((item) => (
-                                        <li key={item.id} className="flex items-center gap-4 py-3 transition-colors hover:bg-muted/50">
-                                            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                                        <li key={item.id} className="flex items-center gap-4 py-3 transition-colors hover:bg-default/50">
+                                            <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-default">
                                                 {activeTab === "quote" ? (
                                                     <div className="flex h-full items-center justify-center text-[11px] font-medium text-muted-foreground">Quote</div>
                                                 ) : (
@@ -242,7 +242,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             placeholder="Paste an ID"
                                             value={searchId}
                                             onChange={(e) => setSearchId(e.target.value)}
-                                            className="h-11 w-full rounded-l-lg border border-r-0 border-border bg-muted pl-9 pr-3 font-mono text-sm text-foreground placeholder:font-sans placeholder:text-faint focus:border-theme-accent focus:outline-none"
+                                            className="h-11 w-full rounded-l-lg border border-r-0 border-border bg-default pl-9 pr-3 font-mono text-sm text-foreground placeholder:font-sans placeholder:text-faint focus:border-theme-accent focus:outline-none"
                                         />
                                     </div>
                                     <Button type="submit" isLoading={isSearching} isDisabled={!searchId.trim()} className="h-11 rounded-l-none rounded-r-lg bg-primary px-5 font-medium text-primary-foreground">
@@ -257,14 +257,14 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                 )}
 
                                 {notFound && (
-                                    <p role="alert" className="rounded-xl border border-border bg-muted p-4 text-center text-sm text-muted-foreground">
+                                    <p role="alert" className="rounded-xl border border-border bg-default p-4 text-center text-sm text-muted-foreground">
                                         No {activeTab} found with that ID. Check the ID and the selected tab.
                                     </p>
                                 )}
 
                                 {previewItem && (
                                     <div className="overflow-hidden rounded-xl border border-border">
-                                        <div className="relative aspect-video bg-muted">
+                                        <div className="relative aspect-video bg-default">
                                             {(activeTab === "video" || activeTab === "picture") && (
                                                 <Image src={(previewItem as Video | Picture).thumbnailUrl} alt="" fill className="object-cover" />
                                             )}

@@ -42,7 +42,7 @@ import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 const ImageCropper = dynamic(
   () => import("./image-cropper").then((m) => ({ default: m.ImageCropper })),
-  { ssr: false, loading: () => <div className="min-h-[320px] animate-pulse rounded-xl bg-muted" /> }
+  { ssr: false, loading: () => <div className="min-h-[320px] animate-pulse rounded-xl bg-default" /> }
 );
 
 export default function PictureUpload() {
@@ -316,7 +316,7 @@ export default function PictureUpload() {
                         title="Upload Picture"
                         subtitle="PNG, JPEG, WebP (Max 20MB)"
                         icon={ImageIcon}
-                        className="h-full min-h-0 rounded-2xl border-none bg-muted/40"
+                        className="h-full min-h-0 rounded-2xl border-none bg-default/40"
                       />
                     </motion.div>
                   )}
@@ -331,7 +331,7 @@ export default function PictureUpload() {
                         <Button
                           size="sm"
                           variant="flat"
-                          className="h-8 rounded-lg border border-border bg-muted px-3 font-medium text-foreground"
+                          className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
                           startContent={<Crop size={14} />}
                           onPress={() => setIsCropOpen(true)}
                         >
@@ -349,7 +349,7 @@ export default function PictureUpload() {
 
             <div className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center shrink-0 border border-border text-muted-foreground">
+                <div className="w-10 h-10 rounded-xl bg-default flex items-center justify-center shrink-0 border border-border text-muted-foreground">
                   <Info size="1em" />
                 </div>
                 <div className="space-y-1">
@@ -393,7 +393,7 @@ export default function PictureUpload() {
                 </div>
                 <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
                   {uploadStatus.stage !== "idle" && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-2xl border border-border bg-muted p-4">
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-2xl border border-border bg-default p-4">
                       <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">{uploadStatus.message}</span>
                         {uploadStatus.progress !== undefined && (

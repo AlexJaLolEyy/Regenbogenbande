@@ -170,7 +170,7 @@ export default function QuoteUpload() {
 
           <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
             {uploadStatus.stage !== "idle" && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-xl border border-border bg-muted p-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-xl border border-border bg-default p-4">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-foreground">{uploadStatus.message}</span>
                   {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}

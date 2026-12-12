@@ -115,7 +115,7 @@ const CommentItem = ({ comment, isReply = false, session, mounted, onDelete, onV
 
   return (
     <div>
-      <div className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-muted/40">
+      <div className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-default/40">
         <UserAvatar
           src={comment.user.profilePicture || ""}
           size={isReply ? "sm" : "md"}
@@ -140,7 +140,7 @@ const CommentItem = ({ comment, isReply = false, session, mounted, onDelete, onV
           <p className="whitespace-pre-wrap wrap-break-word text-sm text-muted-foreground">{comment.content}</p>
 
           <div className="flex items-center gap-3 pt-1">
-            <div className="flex items-center gap-1 rounded-full bg-muted px-2 py-1">
+            <div className="flex items-center gap-1 rounded-full bg-default px-2 py-1">
               <button
                 onClick={() => onVote(comment.id, 1, comment.userVote)}
                 aria-label="Upvote"

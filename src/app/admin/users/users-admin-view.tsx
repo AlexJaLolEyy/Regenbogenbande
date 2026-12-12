@@ -315,7 +315,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
             return (
                 <>
                     {copy}
-                    <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">You</span>
+                    <span className="rounded-full border border-border bg-default px-2 py-0.5 text-[11px] text-muted-foreground">You</span>
                 </>
             )
         }
@@ -396,7 +396,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                     onClear={() => setFilterValue("")}
                                     onValueChange={setFilterValue}
                                     variant="bordered"
-                                    classNames={{ inputWrapper: "bg-muted border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
+                                    classNames={{ inputWrapper: "bg-default border-border hover:border-foreground/30 focus-within:border-theme-accent! rounded-xl" }}
                                 />
                                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by role">
                                     {ROLE_FILTERS.map((r) => (
@@ -458,10 +458,10 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                         emptyContent={<div className="py-16 text-sm text-muted-foreground">No users match your filters.</div>}
                                     >
                                         {(user) => (
-                                            <TableRow key={user.id} className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                                            <TableRow key={user.id} className="border-b border-border transition-colors last:border-0 hover:bg-default/50">
                                                 <TableCell className="pl-6"><Identity user={user} /></TableCell>
                                                 <TableCell>
-                                                    <code className="rounded-lg border border-border bg-muted px-2 py-1 font-mono text-[11px] text-muted-foreground">{user.discordId || "N/A"}</code>
+                                                    <code className="rounded-lg border border-border bg-default px-2 py-1 font-mono text-[11px] text-muted-foreground">{user.discordId || "N/A"}</code>
                                                 </TableCell>
                                                 <TableCell><RolePill role={asRole(user.role)} /></TableCell>
                                                 <TableCell><StatusDot status={user.status} /></TableCell>
@@ -494,10 +494,10 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                     </TableHeader>
                                     <TableBody items={invites} emptyContent={<div className="py-16 text-sm text-muted-foreground">No pending invites.</div>}>
                                         {(invite) => (
-                                            <TableRow key={invite.id} className="border-b border-border transition-colors last:border-0 hover:bg-muted/50">
+                                            <TableRow key={invite.id} className="border-b border-border transition-colors last:border-0 hover:bg-default/50">
                                                 <TableCell className="pl-6">
                                                     <div className="flex items-center gap-3">
-                                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+                                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-default text-muted-foreground">
                                                             <Mail size={16} />
                                                         </div>
                                                         <div className="flex flex-col">
@@ -536,7 +536,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             <ModalHeader><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></ModalHeader>
                             <ModalBody className="gap-4 py-6">
                                 {createResult?.success ? (
-                                    <div className="rounded-2xl border border-border bg-muted p-8 text-center">
+                                    <div className="rounded-2xl border border-border bg-default p-8 text-center">
                                         <UserPlus size={28} className="mx-auto mb-3 text-theme-accent" />
                                         <p className="mb-1 text-lg font-semibold text-foreground">Invite created</p>
                                         <p className="text-sm text-muted-foreground">This person can now sign in with Discord.</p>
@@ -589,7 +589,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                 )
                                             })}
                                         </div>
-                                        <div className="rounded-xl border border-border bg-muted/50 p-3">
+                                        <div className="rounded-xl border border-border bg-default/50 p-3">
                                             <p className="mb-2 text-xs text-faint">Preview</p>
                                             <div className="flex items-center gap-3">
                                                 <UserAvatar name={(newDiscordName || "?")[0]?.toUpperCase()} className="h-9 w-9 shrink-0" />

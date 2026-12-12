@@ -48,7 +48,7 @@ export function Pagination({
           disabled={page <= 1}
           onClick={() => onChange(Math.max(1, page - 1))}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted disabled:opacity-40",
+            "flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-default disabled:opacity-40",
             classNames?.prev
           )}
         >
@@ -65,7 +65,7 @@ export function Pagination({
             "flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm",
             p === page
               ? cn("bg-accent-soft font-semibold text-foreground", classNames?.cursor)
-              : cn("text-muted-foreground hover:bg-muted", classNames?.item)
+              : cn("text-muted-foreground hover:bg-default", classNames?.item)
           )}
         >
           {p}
@@ -78,7 +78,7 @@ export function Pagination({
           disabled={page >= total}
           onClick={() => onChange(Math.min(total, page + 1))}
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted disabled:opacity-40",
+            "flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-default disabled:opacity-40",
             classNames?.next
           )}
         >

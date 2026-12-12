@@ -122,7 +122,7 @@ export function ImageCropper({
           value={zoom}
           onChange={(v) => handleZoom(v as number)}
           classNames={{
-            track: "bg-muted",
+            track: "bg-default",
             filler: "bg-theme-accent",
             thumb: "bg-theme-accent",
           }}
@@ -136,7 +136,7 @@ export function ImageCropper({
           variant="bordered"
           size="sm"
           classNames={{
-            tabList: "bg-muted border border-border",
+            tabList: "bg-default border border-border",
             tabContent: "text-muted-foreground group-data-[selected=true]:text-foreground text-xs",
             cursor: "bg-primary",
           }}

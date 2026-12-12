@@ -86,7 +86,7 @@ export async function MeSections({ userId, range }: { userId: string; range: Res
                                             {p.seen} / {p.total} ({percent}%)
                                         </span>
                                     </div>
-                                    <div className="h-2 overflow-hidden rounded-full bg-muted">
+                                    <div className="h-2 overflow-hidden rounded-full bg-default">
                                         <div className="h-full rounded-full bg-theme-accent" style={{ width: `${percent}%` }} />
                                     </div>
                                     {p.seen < p.total && (

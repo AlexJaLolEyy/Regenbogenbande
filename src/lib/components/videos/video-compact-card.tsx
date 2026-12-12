@@ -26,7 +26,7 @@ export function VideoCompactCard({ id, title, thumbnailUrl, createdAt, subline, 
         >
             <div
                 className={cn(
-                    "relative shrink-0 overflow-hidden rounded-xl border border-border bg-muted",
+                    "relative shrink-0 overflow-hidden rounded-xl border border-border bg-default",
                     row ? "aspect-video w-[168px]" : "aspect-video w-full"
                 )}
             >

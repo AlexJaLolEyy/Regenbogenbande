@@ -46,8 +46,8 @@ export function SegmentList({
           value={seg}
           className={`flex items-center gap-3 p-3 rounded-xl border cursor-grab active:cursor-grabbing transition-colors ${
             seg.id === selectedSegmentId
-              ? "bg-muted border-theme-accent"
-              : "bg-muted border-border hover:bg-foreground/10"
+              ? "bg-default border-theme-accent"
+              : "bg-default border-border hover:bg-foreground/10"
           }`}
           onClick={() => onSelect(seg.id)}
         >

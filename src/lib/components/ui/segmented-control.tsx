@@ -33,7 +33,7 @@ export function SegmentedControl({ items, value, onChange, className, ...rest }:
         <div
             role={items.some((i) => i.href) ? undefined : "tablist"}
             aria-label={rest["aria-label"]}
-            className={cn("inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1", className)}
+            className={cn("inline-flex flex-wrap gap-1 rounded-xl bg-default p-1", className)}
         >
             {items.map((item) => {
                 const active = item.key === value;

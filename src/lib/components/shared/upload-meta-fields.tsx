@@ -37,7 +37,7 @@ export function UploadedByField({ session, isPending, label = "Uploaded by" }: {
   return (
     <div className="space-y-1.5">
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <div className="flex h-12 items-center gap-3 rounded-xl border border-border bg-muted px-3">
+      <div className="flex h-12 items-center gap-3 rounded-xl border border-border bg-default px-3">
         {isPending ? (
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-theme-accent border-t-transparent" />
         ) : session?.user ? (
@@ -79,7 +79,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
           labelPlacement="outside"
           isInvalid={isInvalid}
           classNames={{
-            inputWrapper: "bg-muted border-border h-12 hover:border-foreground/30 focus-within:border-theme-accent!",
+            inputWrapper: "bg-default border-border h-12 hover:border-foreground/30 focus-within:border-theme-accent!",
             label: "text-sm font-medium text-muted-foreground",
           }}
           value={value ? fromDate(value, getLocalTimeZone()) : null}
@@ -92,7 +92,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
               onChange(autoDate);
               setEditing(false);
             }}
-            className="flex h-12 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-12 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-default hover:text-foreground"
           >
             <RotateCcw size={14} /> Reset
           </button>
@@ -119,7 +119,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
         type="button"
         onClick={() => setEditing(true)}
         aria-label="Edit date"
-        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-default hover:text-foreground"
       >
         <Pencil size={14} />
       </button>
@@ -259,7 +259,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
               renderValue={(items) => (
                 <div className="flex flex-wrap gap-1 py-1">
                   {items.map((item) => (
-                    <Chip key={item.key} size="sm" variant="flat" className="border border-border bg-muted text-xs font-medium text-foreground">
+                    <Chip key={item.key} size="sm" variant="flat" className="border border-border bg-default text-xs font-medium text-foreground">
                       {item.textValue}
                     </Chip>
                   ))}

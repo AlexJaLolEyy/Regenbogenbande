@@ -18,7 +18,7 @@ const label = (option: string) =>
     option.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
 const selectClassNames = {
-    trigger: "bg-muted border border-border hover:border-foreground/20 h-10 min-h-10 rounded-xl shadow-none data-[focus=true]:border-theme-accent",
+    trigger: "bg-default border border-border hover:border-foreground/20 h-10 min-h-10 rounded-xl shadow-none data-[focus=true]:border-theme-accent",
     value: "text-foreground text-sm",
 };
 
@@ -206,7 +206,7 @@ export const FilterBar = ({
                     className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
                         filters.unseenOnly
                             ? "border-transparent bg-primary text-primary-foreground"
-                            : "border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                            : "border-border text-muted-foreground hover:bg-default hover:text-foreground"
                     }`}
                 >
                     <Eye size={14} />
@@ -230,7 +230,7 @@ export const FilterBar = ({
                         type="text"
                         placeholder="Search..."
                         aria-label="Search"
-                        className="h-10 w-full rounded-xl border border-border bg-muted pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-theme-accent"
+                        className="h-10 w-full rounded-xl border border-border bg-default pl-10 pr-4 text-sm text-foreground transition-colors placeholder:text-faint focus:border-theme-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-theme-accent"
                         value={localSearch}
                         onChange={(e) => setLocalSearch(e.target.value)}
                         onFocus={() => setSearchFocused(true)}
@@ -244,7 +244,7 @@ export const FilterBar = ({
                         <button
                             type="button"
                             onClick={reset}
-                            className="flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                            className="flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent"
                         >
                             <RotateCcw size={14} />
                             Reset
@@ -255,7 +255,7 @@ export const FilterBar = ({
                 <button
                     type="button"
                     onClick={onOpen}
-                    className="relative flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden"
+                    className="relative flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground sm:hidden"
                 >
                     <SlidersHorizontal size={14} />
                     Filters
@@ -320,7 +320,7 @@ function FilterChip({ label, onClear }: { label: string; onClear: () => void }) 
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: DURATION.fast }}
             onClick={onClear}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-muted px-3 text-xs text-foreground hover:bg-elevated"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-default px-3 text-xs text-foreground hover:bg-elevated"
         >
             {label}
             <X size={12} className="text-muted-foreground" aria-hidden />

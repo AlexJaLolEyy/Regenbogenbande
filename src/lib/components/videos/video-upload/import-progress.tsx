@@ -14,7 +14,7 @@ export function ImportProgress({ step }: { step: number }) {
     <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
       <div className="relative h-14 w-14">
         <svg viewBox="0 0 48 48" className="h-full w-full -rotate-90">
-          <circle cx="24" cy="24" r={radius} fill="none" strokeWidth="3" className="stroke-muted" />
+          <circle cx="24" cy="24" r={radius} fill="none" strokeWidth="3" className="stroke-default" />
           <circle
             cx="24"
             cy="24"

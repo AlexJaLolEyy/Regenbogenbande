@@ -118,7 +118,7 @@ export const ActionBar = ({
     const deleteModal = useDisclosure();
     const { allowed: canRemove, isDeleting, remove } = useDeleteContent({ id, type, ownerId, redirectUrl: `/${plural}` });
 
-    const buttonClass = "h-9 rounded-lg border border-border bg-transparent px-3 font-medium text-foreground hover:bg-muted";
+    const buttonClass = "h-9 rounded-lg border border-border bg-transparent px-3 font-medium text-foreground hover:bg-default";
 
     return (
         <div className={cn("flex items-center gap-2", className)}>

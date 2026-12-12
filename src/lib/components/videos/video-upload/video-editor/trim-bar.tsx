@@ -134,7 +134,7 @@ export function TrimBar({
 
       <div
         ref={barRef}
-        className="relative h-12 rounded-xl bg-muted border border-border cursor-pointer select-none"
+        className="relative h-12 rounded-xl bg-default border border-border cursor-pointer select-none"
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
@@ -151,7 +151,7 @@ export function TrimBar({
               className={`absolute top-1 bottom-1 rounded-md ${isSelected && isMoving ? "" : "transition-colors"} ${
                 isSelected
                   ? `bg-theme-accent/30 border border-theme-accent ${isMoving ? "cursor-grabbing" : "cursor-grab"}`
-                  : "bg-muted border border-border hover:bg-foreground/10 cursor-pointer"
+                  : "bg-default border border-border hover:bg-foreground/10 cursor-pointer"
               }`}
               style={{ left: `${left}%`, width: `${width}%` }}
               onPointerDown={handleBandPointerDown(seg)}
@@ -201,7 +201,7 @@ export function TrimBar({
         type="button"
         onClick={onSplitAtPlayhead}
         disabled={!canSplit}
-        className="text-xs px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+        className="text-xs px-3 py-1.5 rounded-lg border border-border text-muted-foreground hover:bg-default disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
       >
         Split at playhead (cut mid-part)
       </button>
