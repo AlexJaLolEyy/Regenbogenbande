@@ -26,13 +26,6 @@ export const FIELD_SELECT = {
 export const FORM_CARD =
     "rounded-2xl border border-border bg-card/70 p-6 shadow-sm backdrop-blur-md lg:p-8";
 
-/** Modal surface for crop/preview/confirm dialogs. */
-export const MODAL_CLASSNAMES = {
-    base: "bg-elevated border border-border",
-    header: "border-b border-divider",
-    footer: "border-t border-divider",
-};
-
 export const PRIMARY_CTA = "flex-1 h-12 rounded-xl bg-primary text-primary-foreground font-medium hover:opacity-90";
 export const SECONDARY_CTA = "h-12 rounded-xl border-border px-8 font-medium text-foreground hover:bg-default";
 
