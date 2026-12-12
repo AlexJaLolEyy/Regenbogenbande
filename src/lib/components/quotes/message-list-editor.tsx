@@ -1,9 +1,9 @@
 "use client";
 
-import { FIELD_TEXTAREA } from "@/src/lib/components/ui/form-kit";
+import { SelectField, TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { User } from "@/src/lib/types/types";
-import { Button, Chip, Select, SelectItem, Textarea } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { GripVertical, Info, MessageCircleMore, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
@@ -174,44 +174,24 @@ function MessageRow({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             {!msg.isContext ? (
-              <Select
-                placeholder="Select speaker"
-                size="sm"
-                variant="bordered"
+              <SelectField
                 aria-label="Speaker"
-                classNames={{
-                  trigger: "h-10 min-h-10 max-w-[240px] rounded-lg border-border bg-default text-foreground",
-                  value: "text-sm font-medium",
-                }}
-                selectedKeys={msg.userId ? [msg.userId] : []}
-                onChange={(e) => onChange({ userId: e.target.value })}
-                items={participants}
-                renderValue={() => {
-                  const participant = participants.find((p) => p.id === msg.userId);
-                  if (!participant) return null;
-                  return (
-                    <div className="flex items-center gap-2">
-                      <UserAvatar src={participant.profilePicture || undefined} size="sm" className="h-5 w-5 border border-border" />
-                      <span className="truncate">{participant.username}</span>
-                    </div>
-                  );
-                }}
-              >
-                {(p) => (
-                  <SelectItem
-                    key={p.id}
-                    textValue={p.username}
-                    startContent={<UserAvatar src={p.profilePicture || undefined} size="sm" className="h-5 w-5 border border-border" />}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="text-sm">{p.username}</span>
-                      {p.status === "INVITED" && (
-                        <Chip size="sm" variant="flat" color="warning" className="h-5 text-[11px] font-medium">Pending</Chip>
-                      )}
-                    </div>
-                  </SelectItem>
-                )}
-              </Select>
+                placeholder="Select speaker"
+                className="max-w-[240px]"
+                options={participants.map((p) => ({
+                  id: p.id,
+                  label: p.username,
+                  content: (
+                    <span className="flex w-full items-center gap-2">
+                      <UserAvatar src={p.profilePicture || undefined} size="sm" className="h-5 w-5 border border-border" />
+                      <span className="truncate text-sm">{p.username}</span>
+                      {p.status === "INVITED" && <span className="ml-auto text-[11px] font-medium text-warning">Pending</span>}
+                    </span>
+                  ),
+                }))}
+                value={msg.userId || null}
+                onChange={(userId) => onChange({ userId: userId ?? "" })}
+              />
             ) : (
               <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 <Info size={14} />
@@ -246,16 +226,13 @@ function MessageRow({
           </div>
         </div>
 
-        <Textarea
+        <TextAreaField
           placeholder={msg.isContext ? "Describe the scene..." : "What was said?"}
           aria-label={msg.isContext ? "Note" : "Message"}
-          minRows={1}
-          maxRows={5}
-          variant="bordered"
+          rows={1}
           autoFocus={autoFocus}
-          classNames={FIELD_TEXTAREA}
           value={msg.message}
-          onValueChange={(message) => onChange({ message })}
+          onChange={(message) => onChange({ message })}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
               e.preventDefault();

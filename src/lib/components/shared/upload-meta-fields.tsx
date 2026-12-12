@@ -1,9 +1,8 @@
 "use client"
 import { getAllCategories, getAllSelectableParticipants, getAllUsers } from "@/src/lib/actions/data-fetching";
-import { FIELD_SELECT, FIELD_TEXTAREA } from "@/src/lib/components/ui/form-kit";
+import { DateInputField, MultiSelectField, SelectField, TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { Category, User, VideoUploadForm } from "@/src/lib/types/types";
-import { Chip, DateInput, Select, SelectItem, Textarea } from "@/src/lib/heroui";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { format } from "date-fns";
 import { Pencil, RotateCcw } from "lucide-react";
@@ -73,15 +72,9 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
   if (editing) {
     return (
       <div className="flex items-end gap-2">
-        <DateInput
+        <DateInputField
           label={`${verb} on`}
-          variant="bordered"
-          labelPlacement="outside"
           isInvalid={isInvalid}
-          classNames={{
-            inputWrapper: "bg-default border-border h-12 hover:border-foreground/30 focus-within:border-theme-accent!",
-            label: "text-sm font-medium text-muted-foreground",
-          }}
           value={value ? fromDate(value, getLocalTimeZone()) : null}
           onChange={(date) => onChange(date ? date.toDate(getLocalTimeZone()) : new Date())}
         />
@@ -176,42 +169,24 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
             <span className="text-sm font-medium text-muted-foreground">
               Category <span className="text-danger">*</span>
             </span>
-            <Select
-            aria-label="Category"
-            variant="bordered"
-            placeholder="Select category"
-            isRequired
-            isInvalid={!!errors.categoryId}
-            errorMessage="Category is required"
-            classNames={{
-              ...FIELD_SELECT,
-              trigger: `${FIELD_SELECT.trigger} h-11 min-h-11`,
-            }}
-            items={categories}
-            selectedKeys={field.value ? [field.value] : []}
-            onSelectionChange={(keys) => field.onChange(Array.from(keys)[0] ?? "")}
-            renderValue={(items) =>
-              items.map((item) => {
-                const category = categories.find((c) => c.id === item.key);
-                return (
-                  <div key={item.key} className="flex items-center gap-2">
-                    {category?.iconUrl && <UserAvatar src={category.iconUrl} className="h-5 w-5" />}
-                    <span>{item.textValue}</span>
-                  </div>
-                );
-              })
-            }
-          >
-            {(category) => (
-              <SelectItem
-                key={category.id}
-                textValue={category.name}
-                startContent={category.iconUrl ? <UserAvatar src={category.iconUrl} alt="" className="h-5 w-5" /> : undefined}
-              >
-                {category.name}
-              </SelectItem>
-            )}
-          </Select>
+            <SelectField
+              aria-label="Category"
+              placeholder="Select category"
+              isRequired
+              isInvalid={!!errors.categoryId}
+              options={categories.map((c) => ({
+                id: c.id,
+                label: c.name,
+                content: (
+                  <span className="flex items-center gap-2">
+                    {c.iconUrl && <UserAvatar src={c.iconUrl} alt="" className="h-5 w-5" />}
+                    {c.name}
+                  </span>
+                ),
+              }))}
+              value={field.value || null}
+              onChange={(id) => field.onChange(id ?? "")}
+            />
             {errors.categoryId && <p className="text-xs text-danger">Category is required</p>}
           </div>
         )}
@@ -220,14 +195,13 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         name="description"
         control={control}
         render={({ field }) => (
-          <Textarea
-            {...field}
+          <TextAreaField
             label="Description"
-            variant="bordered"
-            labelPlacement="outside"
             placeholder={props.descriptionPlaceholder}
-            minRows={4}
-            classNames={FIELD_TEXTAREA}
+            rows={4}
+            value={field.value ?? ""}
+            onChange={field.onChange}
+            name={field.name}
           />
         )}
       />
@@ -239,45 +213,26 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
           control={control}
           rules={{ required: true }}
           render={({ field }) => (
-            <Select
+            <MultiSelectField
               label="Participants"
-              variant="bordered"
-              labelPlacement="outside"
               placeholder={props.participantsPlaceholder}
-              selectionMode="multiple"
               isRequired
               isInvalid={!!errors.participants}
               errorMessage="Pick at least one participant"
-              classNames={FIELD_SELECT}
-              items={participants}
-              isMultiline
-              selectedKeys={new Set(participantIds(field.value))}
-              onSelectionChange={(keys) => {
-                const ids = keys === "all" ? participants.map((p) => p.id) : (Array.from(keys) as string[]);
-                field.onChange(participants.filter((p) => ids.includes(p.id)));
-              }}
-              renderValue={(items) => (
-                <div className="flex flex-wrap gap-1 py-1">
-                  {items.map((item) => (
-                    <Chip key={item.key} size="sm" variant="flat" className="border border-border bg-default text-xs font-medium text-foreground">
-                      {item.textValue}
-                    </Chip>
-                  ))}
-                </div>
-              )}
-            >
-              {(participant) => (
-                <SelectItem key={participant.id} textValue={participant.username}>
-                  <div className="flex items-center gap-2">
-                    <UserAvatar size="sm" src={participant.profilePicture || undefined} className={participant.status === "INVITED" ? "bg-warning/20" : ""} />
-                    <span className="font-normal">{participant.username}</span>
-                    {participant.status === "INVITED" && (
-                      <Chip size="sm" variant="flat" color="warning" className="ml-auto h-5 text-[11px] font-medium">Pending</Chip>
-                    )}
-                  </div>
-                </SelectItem>
-              )}
-            </Select>
+              options={participants.map((p) => ({
+                id: p.id,
+                label: p.username,
+                content: (
+                  <span className="flex w-full items-center gap-2">
+                    <UserAvatar size="sm" src={p.profilePicture || undefined} className={p.status === "INVITED" ? "bg-warning/20" : ""} />
+                    <span>{p.username}</span>
+                    {p.status === "INVITED" && <span className="ml-auto text-[11px] font-medium text-warning">Pending</span>}
+                  </span>
+                ),
+              }))}
+              values={participantIds(field.value)}
+              onChange={(ids) => field.onChange(participants.filter((p) => ids.includes(p.id)))}
+            />
           )}
         />      </div>
 
