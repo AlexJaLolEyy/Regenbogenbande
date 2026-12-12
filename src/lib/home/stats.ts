@@ -1,3 +1,5 @@
+import type { Route } from "next"
+import { asRoute } from "@/src/lib/routes"
 import { prisma } from "@/src/lib/prisma"
 import { cacheLife, cacheTag } from "next/cache"
 
@@ -52,7 +54,7 @@ export interface HomeMemory {
   kind: "video" | "picture"
   title: string
   thumbnailUrl: string
-  href: string
+  href: Route
 }
 
 export interface OnThisDayItem extends HomeMemory {
@@ -85,8 +87,8 @@ export async function getPublicMemories(): Promise<HomeMemory[]> {
   for (let i = 0; i < Math.max(videos.length, pictures.length); i++) {
     const v = videos[i]
     const p = pictures[i]
-    if (v) out.push({ id: v.id, kind: "video", title: v.title, thumbnailUrl: v.thumbnailUrl, href: `/videos/${v.id}` })
-    if (p) out.push({ id: p.id, kind: "picture", title: p.title, thumbnailUrl: p.thumbnailUrl, href: `/pictures/${p.id}` })
+    if (v) out.push({ id: v.id, kind: "video", title: v.title, thumbnailUrl: v.thumbnailUrl, href: asRoute(`/videos/${v.id}`) })
+    if (p) out.push({ id: p.id, kind: "picture", title: p.title, thumbnailUrl: p.thumbnailUrl, href: asRoute(`/pictures/${p.id}`) })
   }
   return out
 }
@@ -116,8 +118,8 @@ export async function getOnThisDay(month: number, day: number, currentYear: numb
       ORDER BY "createdAt" DESC LIMIT 6`,
   ])
   return [
-    ...videos.map((v) => ({ id: v.id, kind: "video" as const, title: v.title, thumbnailUrl: v.thumbnailUrl, href: `/videos/${v.id}`, year: v.year })),
-    ...pictures.map((p) => ({ id: p.id, kind: "picture" as const, title: p.title, thumbnailUrl: p.thumbnailUrl, href: `/pictures/${p.id}`, year: p.year })),
+    ...videos.map((v) => ({ id: v.id, kind: "video" as const, title: v.title, thumbnailUrl: v.thumbnailUrl, href: asRoute(`/videos/${v.id}`), year: v.year })),
+    ...pictures.map((p) => ({ id: p.id, kind: "picture" as const, title: p.title, thumbnailUrl: p.thumbnailUrl, href: asRoute(`/pictures/${p.id}`), year: p.year })),
   ]
     .sort((x, y) => y.year - x.year)
     .slice(0, 6)
