@@ -3,7 +3,8 @@
 import { useSession } from "@/src/lib/auth-client";
 import { isGuest } from "@/src/lib/auth-utils-shared";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
-import { Button, Drawer, DrawerBody, DrawerContent, DrawerFooter, DrawerHeader, Select, SelectItem, useDisclosure } from "@/src/lib/heroui";
+import { Button, Select, SelectItem } from "@/src/lib/heroui";
+import { Drawer, useOverlayState } from "@heroui/react";
 import { DURATION, LAYOUT } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
@@ -45,7 +46,7 @@ export const FilterBar = ({
     const [localSearch, setLocalSearch] = useState(filters.search);
     const [prevSearch, setPrevSearch] = useState(filters.search);
     const [searchFocused, setSearchFocused] = useState(false);
-    const { isOpen, onOpen, onOpenChange } = useDisclosure();
+    const { isOpen, open: onOpen, setOpen: onOpenChange } = useOverlayState();
 
     if (filters.search !== prevSearch) {
         setLocalSearch(filters.search);
@@ -286,26 +287,26 @@ export const FilterBar = ({
                 )}
             </AnimatePresence>
 
-            <Drawer isOpen={isOpen} onOpenChange={onOpenChange} placement="bottom" size="lg">
-                <DrawerContent>
-                    {(onClose) => (
-                        <>
-                            <DrawerHeader>Filters</DrawerHeader>
-                            <DrawerBody className="gap-3">
-                                {controls({ sort: "w-full", category: "w-full", person: "w-full", date: "w-full" })}
-                            </DrawerBody>
-                            <DrawerFooter>
-                                <Button variant="light" onPress={reset} isDisabled={!isDirty} startContent={<RotateCcw size={14} />}>
-                                    Reset
-                                </Button>
-                                <Button color="primary" onPress={onClose}>
-                                    Show results
-                                </Button>
-                            </DrawerFooter>
-                        </>
-                    )}
-                </DrawerContent>
-            </Drawer>
+            <Drawer.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
+                <Drawer.Content placement="bottom">
+                    <Drawer.Dialog>
+                        <Drawer.Header>
+                            <Drawer.Heading>Filters</Drawer.Heading>
+                        </Drawer.Header>
+                        <Drawer.Body className="gap-3">
+                            {controls({ sort: "w-full", category: "w-full", person: "w-full", date: "w-full" })}
+                        </Drawer.Body>
+                        <Drawer.Footer>
+                            <Button variant="light" onPress={reset} isDisabled={!isDirty} startContent={<RotateCcw size={14} />}>
+                                Reset
+                            </Button>
+                            <Button color="primary" slot="close">
+                                Show results
+                            </Button>
+                        </Drawer.Footer>
+                    </Drawer.Dialog>
+                </Drawer.Content>
+            </Drawer.Backdrop>
         </motion.div>
     );
 };
