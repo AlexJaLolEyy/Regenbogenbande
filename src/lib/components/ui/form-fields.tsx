@@ -301,9 +301,21 @@ export function DateInputField({
   isInvalid,
   errorMessage,
   className,
-}: FieldShellProps & { value: DateValue | null; onChange: (value: DateValue | null) => void }) {
+  granularity,
+}: FieldShellProps & {
+  value: DateValue | null;
+  onChange: (value: DateValue | null) => void;
+  granularity?: "day" | "hour" | "minute" | "second";
+}) {
   return (
-    <DateField className={cn("w-full", className)} value={value} onChange={onChange} isInvalid={isInvalid} aria-label={label}>
+    <DateField
+      className={cn("w-full", className)}
+      value={value}
+      onChange={onChange}
+      isInvalid={isInvalid}
+      aria-label={label}
+      granularity={granularity}
+    >
       {label ? <Label>{label}</Label> : null}
       <DateField.Group>
         <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>

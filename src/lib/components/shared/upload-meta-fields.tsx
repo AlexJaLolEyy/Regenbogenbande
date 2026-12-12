@@ -73,7 +73,8 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
     return (
       <div className="flex items-end gap-2">
         <DateInputField
-          label={`${verb} on`}
+          label={verb.endsWith(" on") ? verb : `${verb} on`}
+          granularity="day"
           isInvalid={isInvalid}
           value={value ? fromDate(value, getLocalTimeZone()) : null}
           onChange={(date) => onChange(date ? date.toDate(getLocalTimeZone()) : new Date())}
