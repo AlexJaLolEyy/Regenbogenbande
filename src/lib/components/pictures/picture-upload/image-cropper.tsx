@@ -94,7 +94,7 @@ export function ImageCropper({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="relative h-[60dvh] w-full overflow-hidden rounded-xl bg-black">
+      <div className="relative h-[clamp(220px,44dvh,560px)] w-full overflow-hidden rounded-xl bg-black">
         {imageSrc ? (
           <Cropper
             ref={cropperRef}
