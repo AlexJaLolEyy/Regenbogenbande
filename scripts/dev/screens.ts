@@ -3,7 +3,7 @@
  *
  *   bun run dev:screens --out /mnt/project-files/screenshots/design-pass/baseline \
  *     [--base http://localhost:3000] [--routes /videos,/pictures] [--widths 390,1440] \
- *     [--roles guest,owner] [--themes light,dark] [--no-extras] [--no-axe]
+ *     [--roles guest,owner] [--themes light,dark] [--no-extras] [--only-extras] [--no-axe]
  *   bun run dev:screens --lab --out /mnt/project-files/design/lab     (design lab capture: PNG per section and theme, WEBM per motion section)
  *
  * The owner session comes from SESSION_COOKIE (env) or the .dev-session file written by `dev:seed`.
@@ -51,6 +51,15 @@ function sessionCookie() {
 }
 
 async function settle(page: Page) {
+  await page.waitForLoadState("networkidle").catch(() => {})
+  // Scroll the window once so lazy images below the fold are loaded before a full-page capture.
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y)
+      await new Promise((r) => setTimeout(r, 60))
+    }
+    window.scrollTo(0, 0)
+  })
   await page.waitForLoadState("networkidle").catch(() => {})
   await page.waitForTimeout(500)
 }
@@ -197,7 +206,7 @@ async function main() {
       console.warn("No owner session found (run `bun run dev:seed`); skipping owner.")
       continue
     }
-    const routes = (role === "owner" ? [...publicRoutes, ...ownerOnly] : publicRoutes).filter((r) => !filter || filter.includes(r))
+    const routes = (role === "owner" ? [...publicRoutes, ...ownerOnly] : publicRoutes).filter((r) => !flag("only-extras") && (!filter || filter.includes(r)))
     for (const theme of themes) {
       for (const width of widths) {
         const ctx: BrowserContext = await browser.newContext({ viewport: { width, height: ALL_WIDTHS[width] ?? 900 }, deviceScaleFactor: 1 })
@@ -229,7 +238,7 @@ async function main() {
             failures.push(`${name}: ${(e as Error).message.split("\n")[0]}`)
           }
         }
-        if (width === 1440 && role === "owner" && !flag("no-extras") && !filter) await extras(page, theme, failures)
+        if (width === 1440 && role === "owner" && !flag("no-extras") && (!filter || flag("only-extras"))) await extras(page, theme, failures)
         await ctx.close()
       }
     }
@@ -272,16 +281,19 @@ async function extras(page: Page, theme: string, failures: string[]) {
     await page.getByRole("button", { name: /categor|filter|sort/i }).first().click()
   })
   await step("rating-modal", async () => {
-    const first = await page.locator('a[href^="/videos/"]').first().getAttribute("href")
+    const first = await page.locator('a[href^="/videos/c"]').first().getAttribute("href")
     await page.goto(BASE + first, { waitUntil: "domcontentloaded" })
     await settle(page)
     await page.getByRole("button", { name: /rate/i }).first().click()
   })
-  await step("lightbox", async () => {
+  await step("picture-detail", async () => {
     await page.goto(BASE + "/pictures", { waitUntil: "domcontentloaded" })
     await settle(page)
-    await page.locator('a[href^="/pictures/"]').first().click()
+    await page.locator('a[href^="/pictures/c"]').first().click()
     await settle(page)
+    // Open the full-size view if the detail page offers one (replaced by the grid lightbox in DP-10/DP-12).
+    const full = page.getByRole("button", { name: /full|enlarge|zoom|expand/i }).first()
+    if (await full.count()) await full.click().catch(() => {})
   })
   await step("empty-list", async () => {
     await page.goto(BASE + "/videos?q=zzzz", { waitUntil: "domcontentloaded" })
