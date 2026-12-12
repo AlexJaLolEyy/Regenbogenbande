@@ -47,36 +47,80 @@ export async function getHomeStats(scope: "public" | "all"): Promise<HomeStats> 
   return computeHomeStats(scope)
 }
 
-/** Public video + picture thumbnails for the home memory-field hero (deduped). */
-export async function getPublicHeroThumbnails(): Promise<string[]> {
+export interface HomeMemory {
+  id: string
+  kind: "video" | "picture"
+  title: string
+  thumbnailUrl: string
+  href: string
+}
+
+export interface OnThisDayItem extends HomeMemory {
+  /** Year the moment happened. */
+  year: number
+}
+
+/** A calm, mixed selection of public videos and pictures for the home page grid. */
+export async function getPublicMemories(): Promise<HomeMemory[]> {
   "use cache"
   cacheLife("minutes")
   cacheTag("videos")
   cacheTag("pictures")
-  cacheTag("analytics")
   const [videos, pictures] = await Promise.all([
     prisma.video.findMany({
       where: { isPublic: true, thumbnailUrl: { not: "" } },
-      take: 12,
+      take: 6,
       orderBy: { createdAt: "desc" },
-      select: { thumbnailUrl: true },
+      select: { id: true, title: true, thumbnailUrl: true },
     }),
     prisma.picture.findMany({
       where: { isPublic: true, thumbnailUrl: { not: "" } },
-      take: 12,
+      take: 6,
       orderBy: { createdAt: "desc" },
-      select: { thumbnailUrl: true },
+      select: { id: true, title: true, thumbnailUrl: true },
     }),
   ])
-  const seen = new Set<string>()
-  const urls: string[] = []
-  for (const row of [...videos, ...pictures]) {
-    if (!seen.has(row.thumbnailUrl)) {
-      seen.add(row.thumbnailUrl)
-      urls.push(row.thumbnailUrl)
-    }
+  const out: HomeMemory[] = []
+  // Interleave so the grid mixes clips and pictures.
+  for (let i = 0; i < Math.max(videos.length, pictures.length); i++) {
+    const v = videos[i]
+    const p = pictures[i]
+    if (v) out.push({ id: v.id, kind: "video", title: v.title, thumbnailUrl: v.thumbnailUrl, href: `/videos/${v.id}` })
+    if (p) out.push({ id: p.id, kind: "picture", title: p.title, thumbnailUrl: p.thumbnailUrl, href: `/pictures/${p.id}` })
   }
-  return urls
+  return out
+}
+
+/** Public videos and pictures whose moment happened on today's day and month in an earlier year. */
+export async function getOnThisDay(month: number, day: number, currentYear: number): Promise<OnThisDayItem[]> {
+  "use cache"
+  cacheLife("hours")
+  cacheTag("videos")
+  cacheTag("pictures")
+  const [videos, pictures] = await Promise.all([
+    prisma.$queryRaw<{ id: string; title: string; thumbnailUrl: string; year: number }[]>`
+      SELECT id, title, "thumbnailUrl", EXTRACT(YEAR FROM "createdAt")::int AS year
+      FROM videos
+      WHERE "isPublic" = true AND "thumbnailUrl" <> ''
+        AND EXTRACT(MONTH FROM "createdAt")::int = ${month}
+        AND EXTRACT(DAY FROM "createdAt")::int = ${day}
+        AND EXTRACT(YEAR FROM "createdAt")::int < ${currentYear}
+      ORDER BY "createdAt" DESC LIMIT 6`,
+    prisma.$queryRaw<{ id: string; title: string; thumbnailUrl: string; year: number }[]>`
+      SELECT id, title, "thumbnailUrl", EXTRACT(YEAR FROM "createdAt")::int AS year
+      FROM pictures
+      WHERE "isPublic" = true AND "thumbnailUrl" <> ''
+        AND EXTRACT(MONTH FROM "createdAt")::int = ${month}
+        AND EXTRACT(DAY FROM "createdAt")::int = ${day}
+        AND EXTRACT(YEAR FROM "createdAt")::int < ${currentYear}
+      ORDER BY "createdAt" DESC LIMIT 6`,
+  ])
+  return [
+    ...videos.map((v) => ({ id: v.id, kind: "video" as const, title: v.title, thumbnailUrl: v.thumbnailUrl, href: `/videos/${v.id}`, year: v.year })),
+    ...pictures.map((p) => ({ id: p.id, kind: "picture" as const, title: p.title, thumbnailUrl: p.thumbnailUrl, href: `/pictures/${p.id}`, year: p.year })),
+  ]
+    .sort((x, y) => y.year - x.year)
+    .slice(0, 6)
 }
 
 export async function getLatestPublicClips(): Promise<HomeClip[]> {
