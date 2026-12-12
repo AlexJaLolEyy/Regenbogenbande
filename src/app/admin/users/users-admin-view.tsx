@@ -507,7 +507,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                     {({ close: onClose }) => (
                         <>
                             <Modal.Header><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></Modal.Header>
-                            <Modal.Body className="gap-4 py-6">
+                            <Modal.Body className="flex flex-col gap-4 py-6">
                                 {createResult?.success ? (
                                     <div className="rounded-2xl border border-border bg-default p-8 text-center">
                                         <UserPlus size={28} className="mx-auto mb-3 text-theme-accent" />

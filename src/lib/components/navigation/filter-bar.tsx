@@ -264,7 +264,7 @@ export const FilterBar = ({
                         <Drawer.Header>
                             <Drawer.Heading>Filters</Drawer.Heading>
                         </Drawer.Header>
-                        <Drawer.Body className="gap-3">
+                        <Drawer.Body className="flex flex-col gap-3">
                             {controls({ sort: "w-full", category: "w-full", person: "w-full", date: "w-full" })}
                         </Drawer.Body>
                         <Drawer.Footer>

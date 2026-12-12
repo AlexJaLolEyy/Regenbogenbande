@@ -279,7 +279,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                     description="Shown as a badge on videos and pictures."
                                 />
                             </Modal.Header>
-                            <Modal.Body className="gap-5 py-6">
+                            <Modal.Body className="flex flex-col gap-5 py-6">
                                 <div className="flex flex-col gap-2">
                                     <span className="text-sm font-medium text-muted-foreground">Icon</span>
                                     <div
@@ -358,7 +358,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     {({ close: onClose }) => (
                         <>
                             <Modal.Header><Modal.Heading>Delete category?</Modal.Heading></Modal.Header>
-                            <Modal.Body className="gap-3 py-6">
+                            <Modal.Body className="flex flex-col gap-3 py-6">
                                 {categoryToDelete && <CategoryBadge category={categoryToDelete} className="self-start" />}
                                 {blocked ? (
                                     <p className="text-sm text-muted-foreground">
