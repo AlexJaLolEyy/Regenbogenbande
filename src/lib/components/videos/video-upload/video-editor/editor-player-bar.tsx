@@ -1,6 +1,6 @@
 "use client";
 
-import { Slider } from "@/src/lib/heroui";
+import { Slider } from "@heroui/react";
 import { formatDuration } from "@/src/lib/utils/format";
 import { Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
@@ -113,14 +113,18 @@ export function EditorPlayerBar({
       </button>
       <Slider
         aria-label="Volume"
-        size="sm"
         step={0.05}
         minValue={0}
         maxValue={1}
         value={muted ? 0 : volume}
         onChange={(v) => onVolumeChange(v as number)}
         className="w-24 shrink-0"
-      />
+      >
+        <Slider.Track>
+          <Slider.Fill />
+          <Slider.Thumb />
+        </Slider.Track>
+      </Slider>
     </div>
   );
 }

@@ -216,10 +216,12 @@ export function VideoEditor({
   };
 
   return (
-    <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px] lg:max-h-[calc(92dvh-5.5rem)]">
+    <div className="grid h-full min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-h-0 flex-col gap-3">
-        <div className="relative aspect-video max-h-[58dvh] w-full overflow-hidden rounded-2xl border border-border bg-black">
-          <video ref={videoRef} className="h-full w-full object-contain" onClick={togglePlay} playsInline />
+        <div className="grid min-h-[120px] flex-1 place-items-center [container-type:size]">
+          <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-2xl border border-border bg-black">
+            <video ref={videoRef} className="h-full w-full object-contain" onClick={togglePlay} playsInline />
+          </div>
         </div>
         <div ref={barRef} className="shrink-0 overflow-hidden rounded-xl">
           <EditorPlayerBar

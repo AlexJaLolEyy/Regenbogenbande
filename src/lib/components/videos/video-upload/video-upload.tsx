@@ -403,12 +403,12 @@ export default function VideoUpload() {
         {/* Video editor */}
         <Modal.Backdrop isOpen={isEditorOpen} onOpenChange={setIsEditorOpen} variant="blur">
           <Modal.Container size="cover">
-            <Modal.Dialog className="max-w-[min(1280px,96vw)]">
+            <Modal.Dialog className="flex h-[min(92dvh,860px)] max-w-[min(1280px,96vw)] flex-col">
               <Modal.CloseTrigger />
               <Modal.Header>
                 <Modal.Heading>Edit clip</Modal.Heading>
               </Modal.Header>
-              <Modal.Body className="overflow-hidden p-4">
+              <Modal.Body className="min-h-0 flex-1 overflow-hidden p-4">
                 {editorClips.length > 0 && (
                   <VideoEditor
                     initialClips={editorClips}
