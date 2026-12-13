@@ -484,7 +484,7 @@ export default function VideoUpload() {
                           onFileSelect={handleFileChange}
                           title="Upload Video"
                           subtitle="MP4, WebM (Max 500MB)"
-                          className="h-full min-h-0 rounded-lg border-none bg-default/40"
+                          className="h-full min-h-0 rounded-lg"
                         />
                       )}
                     </motion.div>
