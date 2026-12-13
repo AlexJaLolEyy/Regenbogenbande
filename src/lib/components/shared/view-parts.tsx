@@ -63,7 +63,7 @@ export const ViewPage = ({
                 <div className="mx-auto max-w-450">
                     <div className="mb-6 flex items-start gap-3">
                         <PageHeader backHref={backHref} icon={icon} title={title} subtitle={subtitle} crumbs={crumbs} className="min-w-0 flex-1" />
-                        <kbd className="mt-2 hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-[11px] text-faint md:inline">Esc</kbd>
+                        <kbd className="mt-2 hidden shrink-0 rounded border border-border px-1.5 py-0.5 text-caption text-faint md:inline">Esc</kbd>
                     </div>
 
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px]">

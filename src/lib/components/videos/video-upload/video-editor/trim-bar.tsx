@@ -190,7 +190,7 @@ export function TrimBar({
       </div>
 
       {selectedSegment && (
-        <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono">
+        <div className="flex items-center justify-between text-caption text-muted-foreground font-mono">
           <span>In: {formatDuration(selectedSegment.start)}</span>
           <span>Out: {formatDuration(selectedSegment.end)}</span>
           <span>Len: {formatDuration(selectedSegment.end - selectedSegment.start)}</span>

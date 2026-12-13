@@ -5,8 +5,8 @@ import { PageShell } from "./page-shell";
 export function ListLoading({ masonry = false, count = 12 }: { title?: string; masonry?: boolean; count?: number }) {
   return (
     <PageShell>
-      <div className="h-14 shrink-0 rounded-lg border border-border bg-card/40" />
-      <div className="h-16 shrink-0 rounded-lg border border-border bg-card/40" />
+      <div className="h-14 shrink-0 rounded-lg border border-border bg-card" />
+      <div className="h-16 shrink-0 rounded-lg border border-border bg-card" />
       <ListPanel>
         <div className={masonry ? LIST_MASONRY : LIST_GRID}>
           {Array.from({ length: count }).map((_, i) => (

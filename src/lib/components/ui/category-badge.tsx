@@ -9,14 +9,14 @@ export function CategoryBadge({
 }: {
     category?: Pick<Category, "name" | "iconUrl"> | null;
     className?: string;
-    /** Use the dark glass style when sitting on top of media. */
+    /** Use the dark overlay style when sitting on top of media. */
     overlay?: boolean;
 }) {
     if (!category) return null;
     return (
         <span
             className={cn(
-                "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium",
+                "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2 py-1 text-caption font-medium",
                 overlay
                     ? "border-white/10 bg-black/60 text-white backdrop-blur-md"
                     : "border-border bg-default text-muted-foreground",
@@ -30,7 +30,7 @@ export function CategoryBadge({
                 <span
                     aria-hidden
                     className={cn(
-                        "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm text-[9px] font-semibold uppercase",
+                        "flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm text-caption font-semibold uppercase",
                         overlay ? "bg-white/15" : "bg-foreground/10"
                     )}
                 >

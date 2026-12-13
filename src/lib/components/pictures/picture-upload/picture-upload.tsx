@@ -24,7 +24,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import type { Category, PictureUploadForm, User } from "../../../types/types";
-import { GlassDropZone } from "../../ui/glass-drop-zone";
+import { DropZone } from "../../ui/drop-zone";
 import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 const ImageCropper = dynamic(
@@ -290,7 +290,7 @@ export default function PictureUpload() {
                     </motion.div>
                   ) : (
                     <motion.div key="dropzone" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      <GlassDropZone
+                      <DropZone
                         onFileSelect={handleFileChange}
                         accept="image/*"
                         title="Upload Picture"
@@ -333,7 +333,7 @@ export default function PictureUpload() {
                   <Info size="1em" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-foreground">Image Processing</h4>
+                  <h4 className="text-sm font-semibold text-foreground">Image Processing</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Images are automatically optimized and converted to modern formats like WebP or high-quality JPEG to ensure fast loading times without quality loss.
                   </p>
@@ -345,7 +345,7 @@ export default function PictureUpload() {
                   isSelected={qualityMode}
                   onValueChange={setQualityMode}
                   size="sm"
-                  classNames={{ label: "text-muted-foreground text-xs font-bold", wrapper: "after:bg-primary" }}
+                  classNames={{ label: "text-muted-foreground text-xs font-semibold", wrapper: "after:bg-primary" }}
                 >
                   Enable High Quality Mode (Maximum Detail / Q95)
                 </Checkbox>

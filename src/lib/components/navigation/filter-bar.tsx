@@ -193,7 +193,7 @@ export const FilterBar = ({
 
     return (
         <motion.div layout transition={LAYOUT} className="flex shrink-0 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
                 <div
                     className={cn(
                         "relative transition-[width] duration-150",
@@ -232,7 +232,7 @@ export const FilterBar = ({
                     <SlidersHorizontal size={14} />
                     Filters
                     {activeCount > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-[11px] font-semibold text-foreground">
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-caption font-semibold text-foreground">
                             {activeCount}
                         </span>
                     )}

@@ -3,7 +3,7 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { formatDuration } from "@/src/lib/utils/format";
 import { Button } from "@/src/lib/heroui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GlassDropZone } from "../../../ui/glass-drop-zone";
+import { DropZone } from "../../../ui/drop-zone";
 import { buildJobSpec } from "./build-job-spec";
 import { SegmentList } from "./segment-list";
 import { TrimBar } from "./trim-bar";
@@ -268,7 +268,7 @@ export function VideoEditor({
         )}
 
         <div className="space-y-2">
-          <h4 className="text-sm font-bold text-muted-foreground">Sequence (drag to reorder)</h4>
+          <h4 className="text-sm font-semibold text-muted-foreground">Sequence (drag to reorder)</h4>
           <SegmentList
             segments={segments}
             clips={clips}
@@ -281,7 +281,7 @@ export function VideoEditor({
 
         {clips.length < MAX_CLIPS && (
           <div className="rounded-lg border border-dashed border-border p-2">
-            <GlassDropZone
+            <DropZone
               onFileSelect={(file) => void handleAddClip(file)}
               title={`Add Clip (${clips.length}/${MAX_CLIPS})`}
               subtitle="Merge up to 3 clips"

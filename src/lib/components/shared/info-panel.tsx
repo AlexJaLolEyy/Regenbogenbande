@@ -152,7 +152,7 @@ export function InfoPanel({
                     <div className="flex items-center justify-between gap-4">
                         <dt className="text-muted-foreground">Visibility</dt>
                         <dd>
-                            <span className="rounded-md border border-border bg-default px-1.5 py-0.5 text-[11px] font-medium text-foreground">
+                            <span className="rounded-md border border-border bg-default px-1.5 py-0.5 text-caption font-medium text-foreground">
                                 {isPublic ? "Public" : "Private"}
                             </span>
                         </dd>

@@ -214,7 +214,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
                     >
                         {filteredCategories.map((category) => (
-                            <div key={category.id} className="flex flex-col gap-4 rounded-lg border border-border bg-card/70 p-4 shadow-sm backdrop-blur-md transition-colors hover:border-foreground/20">
+                            <div key={category.id} className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 transition-colors hover:border-foreground/20">
                                 <div className="flex items-start gap-4">
                                     <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-default text-lg font-semibold uppercase text-muted-foreground">
                                         {category.iconUrl ? (

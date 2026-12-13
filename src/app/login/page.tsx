@@ -62,7 +62,7 @@ function LoginContent() {
                 transition={{ duration: DURATION.slow, ease: EASE }}
                 className="relative z-10 w-full max-w-md"
             >
-                <div className="rounded-lg border border-black/5 bg-card/40 p-8 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08)] backdrop-blur-xl dark:border-white/10">
+                <div className="rounded-lg border border-border bg-card p-8">
                     <div className="mb-8 text-center">
                         <NextImage src="/rainbow.svg" alt="" width={48} height={48} className="mx-auto mb-4" />
                         <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Welcome</h1>

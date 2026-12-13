@@ -17,7 +17,7 @@ interface StatTileProps {
 }
 
 export const StatTile = ({ label, value, hint, delta, color, icon: Icon, className }: StatTileProps) => (
-    <div className={cn("flex flex-col rounded-lg border border-border bg-card/70 p-5 shadow-sm backdrop-blur-md", className)}>
+    <div className={cn("flex flex-col rounded-lg border border-border bg-card p-5", className)}>
         <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs text-faint">{label}</p>
             {Icon && (
@@ -26,7 +26,7 @@ export const StatTile = ({ label, value, hint, delta, color, icon: Icon, classNa
                 </span>
             )}
         </div>
-        <p className="font-mono text-3xl font-semibold tracking-tight" style={color ? { color } : undefined}>
+        <p className="text-3xl font-semibold tracking-tight tabular-nums" style={color ? { color } : undefined}>
             {value}
         </p>
         <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">

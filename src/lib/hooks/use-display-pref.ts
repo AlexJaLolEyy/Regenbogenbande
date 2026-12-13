@@ -7,7 +7,7 @@ import { useCallback, useSyncExternalStore } from "react";
  * (see the inline script in app/layout.tsx). The default value removes the attribute.
  */
 export const DISPLAY_PREFS = {
-    surface: { attr: "data-surface", key: "surface", default: "cool", values: ["cool", "warm"] },
+    surface: { attr: "data-surface", key: "surface", default: "warm", values: ["warm", "cool", "stone"] },
     radius: { attr: "data-radius", key: "radius", default: "standard", values: ["standard", "soft"] },
 } as const;
 

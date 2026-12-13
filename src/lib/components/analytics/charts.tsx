@@ -152,14 +152,14 @@ export function Heatmap({ data }: { data: number[][] }) {
     return (
         <div className="overflow-x-auto">
             <div className="min-w-[520px]">
-                <div className="mb-1 ml-9 grid gap-0.5 text-[9px] text-faint" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
+                <div className="mb-1 ml-9 grid gap-0.5 text-caption text-faint" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
                     {Array.from({ length: 24 }, (_, h) => (
                         <span key={h} className="text-center">{h % 6 === 0 ? h : ""}</span>
                     ))}
                 </div>
                 {data.map((row, dow) => (
                     <div key={dow} className="mb-0.5 flex items-center gap-1">
-                        <span className="w-8 text-[11px] text-faint">{DAYS[dow]}</span>
+                        <span className="w-8 text-caption text-faint">{DAYS[dow]}</span>
                         <div className="grid flex-1 gap-0.5" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
                             {row.map((count, hour) => (
                                 <div
