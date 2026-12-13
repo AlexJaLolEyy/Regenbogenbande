@@ -175,8 +175,7 @@ export default function VideoView({
 
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                 <div className="min-w-0">
-                                    <h1 className="text-lg font-semibold tracking-tight text-foreground">{video.title}</h1>
-                                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+                                    <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
                                         <span>{video.views.toLocaleString()} views</span>
                                         <span className="text-faint">·</span>
                                         <span className="inline-flex items-center gap-1">
