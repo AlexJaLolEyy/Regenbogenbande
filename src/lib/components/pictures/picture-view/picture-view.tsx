@@ -118,8 +118,8 @@ export default function PictureView({
             />
 
             <ImageLightbox
-                imageUrl={picture.imageUrl}
-                title={picture.title}
+                images={[{ url: picture.imageUrl, title: picture.title }]}
+                index={0}
                 isOpen={isLightboxOpen}
                 onOpenChange={setIsLightboxOpen}
             />
