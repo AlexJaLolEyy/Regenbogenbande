@@ -80,6 +80,7 @@
     @apply border-border outline-ring/50;
   }
 
+  time, td, th { font-variant-numeric: tabular-nums; }
   body {
     @apply bg-background text-foreground;
   }
