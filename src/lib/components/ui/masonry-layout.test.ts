@@ -13,7 +13,7 @@ describe("masonry layout", () => {
   });
 
   it("clamps extreme ratios", () => {
-    expect(clampRatio(1000, 100)).toBe(2.4);
+    expect(clampRatio(1000, 100)).toBe(2);
     expect(clampRatio(100, 1000)).toBe(0.5);
   });
 

@@ -1,6 +1,6 @@
 export const MASONRY_GAP = 16;
 const MIN_RATIO = 0.5;
-const MAX_RATIO = 2.4;
+const MAX_RATIO = 2;
 export const DEFAULT_RATIO = 4 / 3;
 
 export interface MasonryMetrics {

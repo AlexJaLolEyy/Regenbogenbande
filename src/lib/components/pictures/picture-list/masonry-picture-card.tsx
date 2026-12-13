@@ -9,14 +9,16 @@ import { relativeDate } from "@/src/lib/utils/format";
 import Image from "next/image";
 import Link from "next/link";
 
-/** Height of the title row under each picture; the masonry layout reserves it. */
-export const PICTURE_CARD_FOOTER = 40;
+/** No footer under pictures any more: the title lives in the hover scrim. */
+export const PICTURE_CARD_FOOTER = 0;
+/** Pictures may be shown up to 1.5x their native width before they stay smaller than the column. */
+const MAX_UPSCALE = 1.5;
 /** Used when a picture has no stored size yet (older uploads). */
 const FALLBACK_MAX_WIDTH = 800;
 
 export function pictureMetrics(picture: Pick<PictureListItem, "width" | "height">): MasonryMetrics {
   if (picture.width && picture.height) {
-    return { ratio: clampRatio(picture.width, picture.height), maxWidth: picture.width };
+    return { ratio: clampRatio(picture.width, picture.height), maxWidth: Math.round(picture.width * MAX_UPSCALE) };
   }
   return { ratio: DEFAULT_RATIO, maxWidth: FALLBACK_MAX_WIDTH };
 }
@@ -48,27 +50,24 @@ export function MasonryPictureCard({
             fill
             quality={85}
             sizes={`${Math.ceil(tileWidth)}px`}
-            className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+            className="object-cover"
           />
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
           <div className="absolute inset-0 flex flex-col justify-end gap-2 p-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             {picture.category?.name && <CategoryBadge category={picture.category} overlay className="self-start" />}
-            <div className="flex flex-wrap items-center gap-2 text-caption text-white/90">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="min-w-0 truncate text-title-sm font-semibold text-white" title={picture.title}>
+                {picture.title || "Untitled"}
+              </h2>
+              <Rating value={picture.averageRating} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-caption tabular-nums text-white/90">
               <Views count={picture.views} />
               <span>{relativeDate(picture.createdAt)}</span>
             </div>
             {picture.participants?.length > 0 && <ParticipantStack participants={picture.participants} max={4} />}
           </div>
         </div>
-        <h3
-          className="flex items-center justify-between gap-2 px-3 text-xs"
-          style={{ height: PICTURE_CARD_FOOTER }}
-        >
-          <span className="min-w-0 truncate font-medium text-foreground" title={picture.title}>
-            {picture.title || "Untitled"}
-          </span>
-          <Rating value={picture.averageRating} />
-        </h3>
       </Link>
     </div>
   );
