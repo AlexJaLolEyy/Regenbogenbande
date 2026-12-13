@@ -193,7 +193,7 @@ export const FilterBar = ({
 
     return (
         <motion.div layout transition={LAYOUT} className="flex shrink-0 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
+            <div className="flex flex-wrap items-center gap-2">
                 <div
                     className={cn(
                         "relative transition-[width] duration-150",
