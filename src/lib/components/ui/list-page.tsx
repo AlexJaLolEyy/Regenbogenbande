@@ -8,7 +8,7 @@ import { PageShell } from "./page-shell";
 
 /**
  * Shared layout for the video, picture and quote lists, so the order and sizing cannot drift:
- * filter bar, then title row with actions, then the content box, with pagination pinned to its bottom.
+ * title row with actions, then the filter row, then the content, with pagination pinned to its bottom.
  * On desktop the page is exactly one viewport tall and only the content box scrolls.
  */
 export function ListPage({
@@ -34,8 +34,8 @@ export function ListPage({
 }) {
   return (
     <PageShell>
-      {filterBar}
       <PageHeader icon={icon} title={title} subtitle={subtitle} actions={actions} />
+      {filterBar}
       <ListPanel scrollRef={scrollRef} scrollResetKey={scrollResetKey} footer={pagination}>
         {children}
       </ListPanel>
