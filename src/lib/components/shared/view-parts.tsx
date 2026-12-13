@@ -1,8 +1,9 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
-import { addToast, Button } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { Dropdown, Label, useOverlayState } from "@heroui/react";
 import { MoreHorizontal, Pencil, Share2, Star, Trash2, type LucideIcon } from "lucide-react";
 import type { PageCrumb } from "../ui/page-header";
@@ -111,7 +112,7 @@ export const ActionBar = ({
 }) => {
     const handleShare = async () => {
         await navigator.clipboard.writeText(window.location.href);
-        addToast({ title: "Link copied", color: "success" });
+        toast("Link copied", { variant: "success" });
     };
     const plural = `${type}s`;
     const label = type.charAt(0).toUpperCase() + type.slice(1);

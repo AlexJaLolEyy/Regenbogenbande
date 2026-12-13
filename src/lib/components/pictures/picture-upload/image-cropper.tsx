@@ -1,7 +1,8 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
-import { addToast, Button, Slider } from "@/src/lib/heroui";
+import { Button, Slider } from "@/src/lib/heroui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleStencil, Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
@@ -66,7 +67,7 @@ export function ImageCropper({
   const handleApply = useCallback(async () => {
     const coordinates = cropperRef.current?.getCoordinates();
     if (!coordinates) {
-      addToast({ title: "Select a crop area first", color: "danger" });
+      toast("Select a crop area first", { variant: "danger" });
       return;
     }
     if (!imageSrc) return;
@@ -86,7 +87,7 @@ export function ImageCropper({
       );
       onApply(croppedFile);
     } catch {
-      addToast({ title: "Could not apply crop", color: "danger" });
+      toast("Could not apply crop", { variant: "danger" });
     } finally {
       setIsApplying(false);
     }

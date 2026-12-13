@@ -2,7 +2,6 @@
 
 import { Toast as HeroToast } from "@heroui/react";
 
-export { addToast } from "./toast";
 export { Button } from "./button";
 
 export { Avatar } from "./avatar";

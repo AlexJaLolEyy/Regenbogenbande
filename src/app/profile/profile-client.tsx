@@ -1,5 +1,6 @@
 "use client"
 
+import { toast } from "@heroui/react";
 import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { signOut, useSession } from "@/src/lib/auth-client"
 import { getEffectiveRole } from "@/src/lib/auth-utils-shared"
@@ -11,7 +12,7 @@ import { useAccent } from "@/src/lib/hooks/use-accent"
 import { useDisplayPref } from "@/src/lib/hooks/use-display-pref"
 import { cn } from "@/src/lib/utils"
 import { Modal } from "@heroui/react";
-import { addToast, Button } from "@/src/lib/heroui";
+import { Button } from "@/src/lib/heroui";
 import { Skeleton } from "@heroui/react";
 import dynamic from "next/dynamic"
 import { motion } from "motion/react"
@@ -135,10 +136,10 @@ export default function ProfileClient() {
         setIsLoading(true)
         const res = await updateDisplayName(displayName)
         if (res.success) {
-            addToast({ title: "Display name updated", color: "success" })
+            toast("Display name updated", { variant: "success" })
             setLocalDisplayName(null)
         } else {
-            addToast({ title: res.error || "Failed to update display name", color: "danger" })
+            toast(res.error || "Failed to update display name", { variant: "danger" })
         }
         setIsLoading(false)
     }
@@ -161,10 +162,10 @@ export default function ProfileClient() {
             if (!uploadRes.ok || !uploadData.url) throw new Error(uploadData.error || "Upload failed")
             const res = await updateProfilePicture(uploadData.url)
             if (!res.success) throw new Error(res.error)
-            addToast({ title: "Profile picture updated", color: "success" })
+            toast("Profile picture updated", { variant: "success" })
             router.refresh()
         } catch (err) {
-            addToast({ title: err instanceof Error ? err.message : "Failed to update profile picture", color: "danger" })
+            toast(err instanceof Error ? err.message : "Failed to update profile picture", { variant: "danger" })
         } finally {
             setIsUploading(false)
         }
