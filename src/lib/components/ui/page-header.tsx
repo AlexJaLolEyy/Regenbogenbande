@@ -13,7 +13,7 @@ export type PageCrumb = {
 const ICON_STROKE = 1.75;
 
 export function PageHeader({
-  icon: Icon,
+  icon: _icon,
   title,
   subtitle,
   crumbs,
@@ -21,7 +21,8 @@ export function PageHeader({
   backHref,
   className,
 }: {
-  icon: LucideIcon;
+  /** Kept for call sites; the header no longer shows an icon tile. */
+  icon?: LucideIcon;
   title: string;
   subtitle?: string;
   crumbs?: PageCrumb[];
@@ -70,12 +71,9 @@ export function PageHeader({
               <ArrowLeft size={16} strokeWidth={ICON_STROKE} />
             </Link>
           )}
-          <div className="grid size-9 shrink-0 place-items-center rounded-md bg-default text-foreground">
-            <Icon size={18} strokeWidth={ICON_STROKE} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-xl font-semibold tracking-tight text-foreground">{title}</h1>
-            {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h1 className="truncate text-h1 font-semibold text-foreground">{title}</h1>
+            {subtitle && <p className="truncate text-meta text-muted-foreground">{subtitle}</p>}
           </div>
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

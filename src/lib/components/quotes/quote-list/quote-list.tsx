@@ -63,7 +63,7 @@ export default function QuoteList({ initial, categories, people }: { people: { i
       {loading && quotes.length === 0 ? (
         <div className={LIST_MASONRY}>
           {Array.from({ length: 12 }).map((_, i) => (
-            <CardSkeleton key={i} media={i % 2 ? 'h-40' : 'h-28'} className="mb-6 break-inside-avoid" />
+            <CardSkeleton key={i} media={i % 2 ? 'h-40' : 'h-28'} className="mb-3 break-inside-avoid md:mb-4" />
           ))}
         </div>
       ) : quotes.length > 0 ? (
