@@ -6,7 +6,7 @@ import { CloudUpload, FileVideo } from "lucide-react";
 import type { IconComponent } from "@/src/lib/components/ui/discord-icon";
 
 
-interface GlassDropZoneProps {
+interface DropZoneProps {
     onFileSelect: (file: File) => void;
     accept?: string;
     className?: string;
@@ -15,14 +15,14 @@ interface GlassDropZoneProps {
     icon?: IconComponent;
 }
 
-export function GlassDropZone({
+export function DropZone({
     onFileSelect,
     accept = "video/*",
     className,
     title,
     subtitle,
     icon
-}: GlassDropZoneProps) {
+}: DropZoneProps) {
     const [isDragging, setIsDragging] = useState(false);
     const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -72,10 +72,10 @@ export function GlassDropZone({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={cn(
-                "relative group cursor-pointer overflow-hidden rounded-lg border-2 border-dashed transition-[transform,border-color,background-color] duration-150 min-h-50 flex flex-col items-center justify-center gap-4 text-center p-6",
+                "relative group cursor-pointer overflow-hidden rounded-lg border border-dashed transition-[transform,border-color,background-color] duration-150 min-h-50 flex flex-col items-center justify-center gap-4 text-center p-6",
                 isDragging
                     ? "scale-[1.01] border-theme-accent bg-default"
-                    : "border-border bg-default/40 hover:bg-default hover:border-foreground/30",
+                    : "border-border-strong bg-surface hover:bg-default",
                 className
             )}
         >

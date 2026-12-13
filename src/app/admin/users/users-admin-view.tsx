@@ -403,7 +403,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             <>
                             <div className="space-y-3 md:hidden">
                                 {sortedUsers.map((user) => (
-                                    <div key={user.id} className="space-y-3 rounded-lg border border-border bg-card/70 p-4">
+                                    <div key={user.id} className="space-y-3 rounded-lg border border-border bg-card p-4">
                                         <div className="flex items-start justify-between gap-2">
                                             <Identity user={user} />
                                             <div className="flex shrink-0 items-center">{renderActions(user)}</div>

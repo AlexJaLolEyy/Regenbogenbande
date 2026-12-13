@@ -1,14 +1,14 @@
-import { GlassCard } from "@/src/lib/components/ui/glass-card";
+import { Surface } from "@/src/lib/components/ui/surface";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { asRoute } from "@/src/lib/routes";
 import Link from "next/link";
 import React from "react";
 
 export const Section = ({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) => (
-    <GlassCard hoverEffect={false} className={`p-6 ${className ?? ""}`}>
+    <Surface className={`p-6 ${className ?? ""}`}>
         <h3 className="mb-4 text-sm font-medium text-muted-foreground">{title}</h3>
         {children}
-    </GlassCard>
+    </Surface>
 );
 
 export const ChartBox = ({ children, empty }: { children: React.ReactNode; empty?: boolean }) =>

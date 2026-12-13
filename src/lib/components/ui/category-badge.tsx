@@ -9,7 +9,7 @@ export function CategoryBadge({
 }: {
     category?: Pick<Category, "name" | "iconUrl"> | null;
     className?: string;
-    /** Use the dark glass style when sitting on top of media. */
+    /** Use the dark overlay style when sitting on top of media. */
     overlay?: boolean;
 }) {
     if (!category) return null;

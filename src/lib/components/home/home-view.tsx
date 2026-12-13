@@ -69,7 +69,7 @@ function TopBar() {
         <header
             className={cn(
                 "sticky top-0 z-30 flex h-14 items-center justify-between border-b px-4 transition-colors duration-200 md:px-8",
-                scrolled ? "border-border bg-background/70 backdrop-blur-md" : "border-transparent bg-transparent"
+                scrolled ? "border-border bg-background" : "border-transparent bg-transparent"
             )}
         >
             <Logo />
@@ -197,7 +197,7 @@ export function HomeView({ stats, latest, memories, onThisDay, isGuest }: HomeVi
                     <TopBar />
                     <section className="flex flex-1 flex-col items-center justify-center px-4 pb-12 pt-16 text-center md:pt-24">
                         <motion.div {...enter(0)} className="space-y-5">
-                            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
                                 <span className="h-2 w-2 rounded-full bg-success" />
                                 <span className="text-xs font-medium text-muted-foreground">Beta</span>
                             </div>
@@ -207,7 +207,7 @@ export function HomeView({ stats, latest, memories, onThisDay, isGuest }: HomeVi
                                 <Link href="/videos" className={cn(BTN, "bg-foreground text-background hover:bg-foreground/90")}>Browse clips</Link>
                                 <Link
                                     href={isGuest ? "/login" : "/videos/upload"}
-                                    className={cn(BTN, "border border-border bg-card/70 text-foreground hover:bg-default")}
+                                    className={cn(BTN, "border border-border bg-card text-foreground hover:bg-default")}
                                 >
                                     {isGuest ? "Sign in" : "Upload"}
                                 </Link>

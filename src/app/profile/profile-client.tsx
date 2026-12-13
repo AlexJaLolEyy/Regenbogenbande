@@ -238,7 +238,7 @@ export default function ProfileClient() {
                     subtitle="Manage your profile, appearance and account"
                 />
 
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-lg border border-border bg-card/70 px-6 py-8 shadow-sm backdrop-blur-md md:px-8">
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-lg border border-border bg-card px-6 py-8 md:px-8">
                     <Section title="Profile" description="Your avatar and the name other people see.">
                         <div className="flex flex-col gap-6">
                             <div className="flex items-center gap-5">

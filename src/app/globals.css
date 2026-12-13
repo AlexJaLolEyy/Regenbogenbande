@@ -48,13 +48,6 @@
   }
 }
 
-@utility glass-panel {
-  @apply bg-card/70 backdrop-blur-md border border-border shadow-sm;
-}
-
-@utility glass-card {
-  @apply bg-card/70 backdrop-blur-md border border-border shadow-sm transition-[background-color,border-color,box-shadow] duration-200 hover:bg-card/90 hover:border-foreground/20 hover:shadow-md;
-}
 @utility custom-scrollbar {
   &::-webkit-scrollbar {
     width: 6px;

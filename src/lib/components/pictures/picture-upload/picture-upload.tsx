@@ -24,7 +24,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import type { Category, PictureUploadForm, User } from "../../../types/types";
-import { GlassDropZone } from "../../ui/glass-drop-zone";
+import { DropZone } from "../../ui/drop-zone";
 import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 const ImageCropper = dynamic(
@@ -290,7 +290,7 @@ export default function PictureUpload() {
                     </motion.div>
                   ) : (
                     <motion.div key="dropzone" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                      <GlassDropZone
+                      <DropZone
                         onFileSelect={handleFileChange}
                         accept="image/*"
                         title="Upload Picture"

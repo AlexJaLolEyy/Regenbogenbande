@@ -26,7 +26,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { GlassDropZone } from "../../ui/glass-drop-zone";
+import { DropZone } from "../../ui/drop-zone";
 import { PageHeader } from "../../ui/page-header";
 import { PageShell } from "../../ui/page-shell";
 import type { EditorSegment, VideoClip, VideoEditorResult, VideoJobSpec } from "./video-editor/types";
@@ -477,7 +477,7 @@ export default function VideoUpload() {
                           </button>
                         </div>
                       ) : (
-                        <GlassDropZone
+                        <DropZone
                           onFileSelect={handleFileChange}
                           title="Upload Video"
                           subtitle="MP4, WebM (Max 500MB)"

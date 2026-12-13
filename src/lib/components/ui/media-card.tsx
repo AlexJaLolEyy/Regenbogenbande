@@ -15,7 +15,7 @@ export const LIST_GRID =
 export const LIST_MASONRY =
     "columns-1 md:columns-2 lg:columns-3 2xl:columns-4 gap-6";
 
-/** Card surface: token glass, 2px lift + stronger shadow on hover, no colored glow. */
+/** Card surface: opaque token fill, border darkens on hover. */
 export const MediaCard = ({
     children,
     className,
@@ -28,8 +28,8 @@ export const MediaCard = ({
 }) => (
     <div
         className={cn(
-            "group relative overflow-hidden rounded-lg border border-border bg-card/70 text-card-foreground shadow-sm backdrop-blur-md",
-            "transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-card/90 hover:shadow-lg",
+            "group relative overflow-hidden rounded-lg border border-border bg-card text-card-foreground",
+            "transition-[background-color,border-color] duration-150 hover:border-border-strong",
             className
         )}
     >
@@ -172,7 +172,7 @@ export const CardFooter = ({
 );
 /** Shared skeleton card for all list types. `media` = thumbnail aspect class. */
 export const CardSkeleton = ({ media = "aspect-video", className }: { media?: string; className?: string }) => (
-    <div className={cn("overflow-hidden rounded-lg border border-border bg-card/70", className)}>
+    <div className={cn("overflow-hidden rounded-lg border border-border bg-card", className)}>
         <Skeleton className={cn("w-full rounded-none", media)} />
         <div className="space-y-3 p-3">
             <Skeleton className="h-4 w-3/4 rounded" />
