@@ -1,7 +1,6 @@
 "use client";
 
 import { Rating } from "@/src/lib/components/shared/rating";
-import { CategoryBadge } from "@/src/lib/components/ui/category-badge";
 import { ParticipantStack, Views } from "@/src/lib/components/ui/media-card";
 import { DEFAULT_RATIO, clampRatio, type MasonryMetrics } from "@/src/lib/components/ui/masonry-layout";
 import type { PictureListItem } from "@/src/lib/types/types";
@@ -40,7 +39,7 @@ export function MasonryPictureCard({
     <div className={smallerThanColumn ? "flex justify-center rounded-lg bg-default" : undefined}>
       <Link
         href={`/pictures/${picture.id}`}
-        className="group relative block overflow-hidden rounded-lg border border-border bg-card focus-visible:outline-2 outline-theme-accent"
+        className="group relative block overflow-hidden rounded-lg bg-card focus-visible:outline-2 outline-theme-accent"
         style={{ width: tileWidth }}
       >
         <div className="relative overflow-hidden bg-default" style={{ aspectRatio: ratio }}>
@@ -54,7 +53,6 @@ export function MasonryPictureCard({
           />
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
           <div className="absolute inset-0 flex flex-col justify-end gap-2 p-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
-            {picture.category?.name && <CategoryBadge category={picture.category} overlay className="self-start" />}
             <div className="flex items-center justify-between gap-2">
               <h2 className="min-w-0 truncate text-title-sm font-semibold text-white" title={picture.title}>
                 {picture.title || "Untitled"}
@@ -62,6 +60,7 @@ export function MasonryPictureCard({
               <Rating value={picture.averageRating} />
             </div>
             <div className="flex flex-wrap items-center gap-2 text-caption tabular-nums text-white/90">
+              {picture.category?.name && <span className="truncate">{picture.category.name}</span>}
               <Views count={picture.views} />
               <span>{relativeDate(picture.createdAt)}</span>
             </div>
