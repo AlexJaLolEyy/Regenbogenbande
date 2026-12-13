@@ -61,8 +61,8 @@ const THEME_OPTIONS = [
 
 /** Fixed preview colors, independent of the active theme (same values as globals.css). */
 const PREVIEW_PALETTE = {
-    light: { bg: "#E7E5E0", surface: "#F4F3EF", line: "#D9D6CF", ink: "#1F1F22" },
-    dark: { bg: "#111113", surface: "#1B1B1E", line: "#2A2A2E", ink: "#EDEDEF" },
+    light: { bg: "#F1F1EF", surface: "#FFFFFF", line: "#E3E3E1", ink: "#18181A" },
+    dark: { bg: "#0A0A0A", surface: "#19191A", line: "#2A2A2B", ink: "#EDEDED" },
 } as const
 
 /** Tiny window mock: sidebar + content lines, in fixed preview colors. */
