@@ -81,7 +81,7 @@ export default function VideoList({
         ) : (
           videos.map((video: VideoListItem, idx: number) => (
             <ListStaggerItem key={video.id} enabled={shouldStagger} index={idx}>
-              <VideoComponent video={video} />
+              <VideoComponent video={video} priority={idx < 3} />
             </ListStaggerItem>
           ))
         )}
