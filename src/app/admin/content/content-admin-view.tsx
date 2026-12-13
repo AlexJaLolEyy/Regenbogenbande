@@ -172,7 +172,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             <span className="rounded-full bg-success/15 px-2 py-0.5 text-caption font-medium text-success">Public</span>
                                             <Button
                                                 size="sm"
-                                                variant="danger-soft"
+                                                variant="outline"
                                                 className="rounded-lg font-medium"
                                                 onPress={() => handleToggle(item.id, true)}
                                             >
