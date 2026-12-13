@@ -6,7 +6,7 @@ import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
-import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { LAYOUT } from "@/src/lib/motion";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
@@ -572,7 +572,7 @@ export default function VideoUpload() {
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.15 }}
                     >
-                      <MediaPillPlaceholderRow />
+                      {null}
                     </motion.div>
                   )}
                 </AnimatePresence>
