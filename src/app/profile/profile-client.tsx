@@ -11,7 +11,8 @@ import { useAccent } from "@/src/lib/hooks/use-accent"
 import { useDisplayPref } from "@/src/lib/hooks/use-display-pref"
 import { cn } from "@/src/lib/utils"
 import { Modal } from "@heroui/react";
-import { addToast, Button, Skeleton } from "@/src/lib/heroui";
+import { addToast, Button } from "@/src/lib/heroui";
+import { Skeleton } from "@heroui/react";
 import dynamic from "next/dynamic"
 import { motion } from "motion/react"
 import { PageHeader } from "@/src/lib/components/ui/page-header"

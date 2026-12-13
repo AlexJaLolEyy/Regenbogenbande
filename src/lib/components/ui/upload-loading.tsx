@@ -1,4 +1,4 @@
-import { Skeleton } from "@/src/lib/heroui";
+import { Skeleton } from "@heroui/react";
 import { PageShell } from "./page-shell";
 
 export function UploadLoading() {

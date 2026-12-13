@@ -6,7 +6,6 @@ export { addToast } from "./toast";
 export { Button } from "./button";
 
 export { Avatar } from "./avatar";
-export { Tooltip } from "./tooltip";
 export { Checkbox } from "./checkbox";
 export { Skeleton } from "@heroui/react";
 export { Slider } from "./slider";
