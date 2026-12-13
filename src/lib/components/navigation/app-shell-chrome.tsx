@@ -41,7 +41,7 @@ export function AppShellChrome({ children }: { children: React.ReactNode }) {
 
         <div
           className={cn(
-            "flex min-h-0 flex-1 flex-col",
+            "flex min-h-0 flex-1 flex-col md:flex-none",
             "md:my-2 md:mr-2 md:h-[calc(100dvh-1rem)] md:max-h-[calc(100dvh-1rem)]",
             "md:overflow-hidden md:rounded-xl md:border md:border-border md:bg-background md:shadow-(--shadow-frame)"
           )}
