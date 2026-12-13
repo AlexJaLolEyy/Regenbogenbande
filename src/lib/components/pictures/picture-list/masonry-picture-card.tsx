@@ -32,7 +32,7 @@ export function MasonryPictureCard({
   columnWidth: number;
   tileWidth: number;
   /** Plain left click opens the lightbox; modified clicks still follow the link. */
-  onOpen?: () => void;
+  onOpen?: (tile: HTMLElement) => void;
 }) {
   const { ratio } = pictureMetrics(picture);
   const src = picture.imageUrl || picture.thumbnailUrl || "/bg-1.jpg";
@@ -42,10 +42,11 @@ export function MasonryPictureCard({
     <div className={smallerThanColumn ? "flex justify-center rounded-lg bg-default" : undefined}>
       <Link
         href={`/pictures/${picture.id}`}
+        data-picture-id={picture.id}
         onClick={(e) => {
           if (!onOpen || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
-          onOpen();
+          onOpen(e.currentTarget);
         }}
         className="group relative block overflow-hidden rounded-lg bg-card focus-visible:outline-2 outline-theme-accent"
         style={{ width: tileWidth }}

@@ -10,7 +10,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { canUpload, getEffectiveRole } from "@/src/lib/auth-utils-shared";
 import { Images } from "lucide-react";
 import { useState } from "react";
-import { ImageLightbox } from "../../shared/image-lightbox";
+import { ImageLightbox, type LightboxOrigin } from "../../shared/image-lightbox";
 import { cn } from "@/src/lib/utils";
 import { MasonryGrid } from "../../ui/masonry-grid";
 import { MasonryPictureCard, PICTURE_CARD_FOOTER, pictureMetrics } from "./masonry-picture-card";
@@ -44,6 +44,7 @@ export default function PictureList({ initial, categories, people }: { people: {
   };
 
   const [lightbox, setLightbox] = useState<number | null>(null);
+  const [origin, setOrigin] = useState<LightboxOrigin | null>(null);
   const subtitle = data ? `${total} ${total === 1 ? "picture" : "pictures"}` : undefined;
 
   return (
@@ -78,12 +79,17 @@ export default function PictureList({ initial, categories, people }: { people: {
             getKey={(picture) => picture.id}
             metricsOf={pictureMetrics}
             footer={PICTURE_CARD_FOOTER}
-            renderItem={(picture, size) => <MasonryPictureCard picture={picture} {...size} onOpen={() => setLightbox(pictures.findIndex((p) => p.id === picture.id))} />}
+            renderItem={(picture, size) => <MasonryPictureCard picture={picture} {...size} onOpen={(tile) => {
+              const box = tile.firstElementChild?.getBoundingClientRect();
+              setOrigin(box && box.width > 0 ? { rect: box, ratio: box.width / box.height } : null);
+              setLightbox(pictures.findIndex((p) => p.id === picture.id));
+            }} />}
           />
         </div>
       )}
       <ImageLightbox
-        images={pictures.map((p) => ({ url: p.imageUrl || p.thumbnailUrl || "/bg-1.jpg", title: p.title || "Untitled", href: `/pictures/${p.id}` }))}
+        images={pictures.map((p) => ({ url: p.imageUrl || p.thumbnailUrl || "/bg-1.jpg", title: p.title || "Untitled", href: `/pictures/${p.id}`, id: p.id }))}
+        origin={origin}
         index={lightbox ?? 0}
         isOpen={lightbox !== null}
         onOpenChange={(open) => !open && setLightbox(null)}

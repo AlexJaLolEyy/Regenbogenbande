@@ -4,17 +4,26 @@ import { Button, Modal } from "@heroui/react";
 import { ChevronLeft, ChevronRight, Download, ExternalLink, X } from "lucide-react";
 import NextImage from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { asRoute } from "@/src/lib/routes";
 
 export interface LightboxImage {
   url: string;
+  /** Matches `data-picture-id` on the grid tile; focus returns to that tile on close. */
+  id?: string;
   title: string;
   /** Detail page of the picture; shown as a "Details" link in the toolbar. */
   href?: string;
 }
 
+/** Where the opened picture sat on screen, so the lightbox can zoom out of it. */
+export interface LightboxOrigin {
+  rect: DOMRect;
+  ratio: number;
+}
+
 interface ImageLightboxProps {
+  origin?: LightboxOrigin | null;
   images: LightboxImage[];
   index: number;
   isOpen: boolean;
@@ -42,7 +51,53 @@ async function downloadImage(url: string, title: string) {
   }
 }
 
-export const ImageLightbox = ({ images, index, isOpen, onOpenChange, onIndexChange }: ImageLightboxProps) => {
+/** Zooms the picture out of its grid tile (FLIP on the stage, transform only). Skipped for reduced motion. */
+function useZoomFromOrigin(stage: RefObject<HTMLDivElement | null>, origin: LightboxOrigin | null | undefined) {
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el || !origin) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = el.getBoundingClientRect();
+    // Visible (object-contain) rectangle of the picture inside the stage.
+    const w = Math.min(box.width, box.height * origin.ratio);
+    const scale = origin.rect.width / w;
+    const dx = origin.rect.left + origin.rect.width / 2 - (box.left + box.width / 2);
+    const dy = origin.rect.top + origin.rect.height / 2 - (box.top + box.height / 2);
+    const animation = el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }],
+      { duration: 280, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+    // Cancelling also keeps a double-run of the effect (Strict Mode) from measuring a half-animated box.
+    return () => animation.cancel();
+  }, [stage, origin]);
+}
+
+const LightboxStage = ({ image, origin }: { image: LightboxImage; origin?: LightboxOrigin | null }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useZoomFromOrigin(ref, origin);
+  return (
+    <div ref={ref} className="relative h-[calc(100dvh-112px)] w-full max-w-[calc(100vw-32px)] md:max-w-[calc(100vw-160px)]">
+      <NextImage key={image.url} src={image.url} alt={image.title} fill priority sizes="100vw" className="object-contain" />
+    </div>
+  );
+};
+
+export const ImageLightbox = ({ images, index, isOpen, onOpenChange, onIndexChange, origin }: ImageLightboxProps) => {
+  const lastId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    lastId.current = images[index]?.id;
+  });
+  useEffect(() => {
+    if (!isOpen) return;
+    return () => {
+      // Back on the grid: focus the tile the user ended on, once the dialog has unmounted.
+      const id = lastId.current;
+      if (!id) return;
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLElement>(`[data-picture-id="${CSS.escape(id)}"]`)?.focus();
+      });
+    };
+  }, [isOpen]);
   const image = images[index];
   const count = images.length;
   const swipeStart = useRef<number | null>(null);
@@ -113,9 +168,7 @@ export const ImageLightbox = ({ images, index, isOpen, onOpenChange, onIndexChan
                 </Button>
               )}
 
-              <div className="relative h-[calc(100dvh-112px)] w-full max-w-[calc(100vw-32px)] md:max-w-[calc(100vw-160px)]">
-                <NextImage key={image.url} src={image.url} alt={image.title} fill priority sizes="100vw" className="object-contain" />
-              </div>
+              <LightboxStage image={image} origin={origin} />
 
               <p className="absolute inset-x-0 bottom-0 truncate p-4 text-center text-body text-white/80">{image.title}</p>
             </div>
