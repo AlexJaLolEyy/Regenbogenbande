@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Play } from 'lucide-react';
 import type { VideoListItem } from "../../../types/types";
 import { CategoryBadge } from '../../ui/category-badge';
 import { CardFooter, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } from '../../ui/media-card';
@@ -22,12 +21,6 @@ export default function VideoComponent({ video }: { video: VideoListItem }) {
           {video.category?.name && (
             <CategoryBadge category={video.category} overlay className="absolute left-2 top-2 z-20" />
           )}
-
-          <div className={`absolute inset-0 flex items-center justify-center ${HOVER_REVEAL}`}>
-            <div className="flex h-12 w-12 scale-90 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white transition-transform duration-150 group-hover:scale-100">
-              <Play size={20} fill="currentColor" className="ml-0.5" />
-            </div>
-          </div>
 
           {video.participants?.length > 0 && (
             <div className={`absolute bottom-2 left-2 z-20 ${HOVER_REVEAL}`}>

@@ -112,8 +112,8 @@ export const ParticipantStack = ({
     );
 };
 
-/** Thumbnail image classes: zooms inside its overflow-hidden parent on card hover. */
-export const THUMB_ZOOM = "transition-transform duration-200 ease-out group-hover:scale-[1.04]";
+/** Thumbnail image classes: brightens 4% on card hover, no zoom or lift. */
+export const THUMB_ZOOM = "transition-[filter] duration-150 ease-out group-hover:brightness-[1.04]";
 
 /** Overlay that shows on hover, and always on touch devices. */
 export const HOVER_REVEAL = "opacity-0 transition duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100";
@@ -142,9 +142,9 @@ export const CardFooter = ({
     <div className={cn("shrink-0 space-y-2.5 border-t border-divider p-3", className)}>
         <div className="flex items-center justify-between gap-3">
             {title !== undefined ? (
-                <h3 className="min-w-0 truncate text-title-sm font-semibold leading-snug text-foreground" title={title}>
+                <h2 className="min-w-0 truncate text-title-sm font-semibold leading-snug text-foreground underline-offset-2 group-hover:underline" title={title}>
                     {title}
-                </h3>
+                </h2>
             ) : (
                 <span />
             )}
