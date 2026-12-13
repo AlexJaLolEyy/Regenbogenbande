@@ -17,12 +17,12 @@ export default function AdminError({
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Admin-Fehler</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Admin error</h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        Diese Admin-Ansicht konnte nicht geladen werden.
+        This admin view could not be loaded.
       </p>
       <Button variant="tertiary" onPress={reset}>
-        Erneut versuchen
+        Try again
       </Button>
     </div>
   );
