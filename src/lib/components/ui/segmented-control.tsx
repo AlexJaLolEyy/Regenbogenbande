@@ -30,7 +30,7 @@ export function SegmentedControl({ items, value, onChange, className, ...rest }:
     return (
         <Tabs
             selectedKey={value}
-            className={cn("w-fit max-w-full", className)}
+            className={cn("w-fit max-w-full min-w-0", className)}
             onSelectionChange={(key) => {
                 const next = String(key);
                 const item = items.find((i) => i.key === next);
@@ -41,7 +41,7 @@ export function SegmentedControl({ items, value, onChange, className, ...rest }:
             <Tabs.ListContainer>
                 <Tabs.List aria-label={rest["aria-label"]}>
                     {items.map((item) => (
-                        <Tabs.Tab key={item.key} id={item.key}>
+                        <Tabs.Tab key={item.key} id={item.key} className="w-auto shrink-0 whitespace-nowrap px-3">
                             {item.label}
                             <Tabs.Indicator />
                         </Tabs.Tab>
