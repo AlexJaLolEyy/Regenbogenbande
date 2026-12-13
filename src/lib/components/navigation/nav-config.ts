@@ -48,11 +48,14 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     title: "Manage",
     items: [
-      { label: "Settings", href: "/profile", icon: Settings2, roles: MEMBERS },
       { label: "Categories", href: "/admin/categories", icon: Tags, roles: ADMINS },
       { label: "Users", href: "/admin/users", icon: UsersRound, roles: ADMINS },
       { label: "Publishing", href: "/admin/content", icon: Globe, roles: ["owner"] },
     ],
+  },
+  {
+    title: "Settings",
+    items: [{ label: "Settings", href: "/profile", icon: Settings2, roles: MEMBERS }],
   },
 ];
 
