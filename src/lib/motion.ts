@@ -17,5 +17,5 @@ export const SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
 export const LAYOUT = { duration: 0.18, ease: EASE } as const;
 
 /** Capped stagger so long pages do not feel slow. */
-export const staggerDelay = (index: number, step = 0.04, cap = 8) =>
+export const staggerDelay = (index: number, step = 0.03, cap = 8) =>
   Math.min(index, cap) * step;
