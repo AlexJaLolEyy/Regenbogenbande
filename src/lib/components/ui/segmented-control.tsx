@@ -48,6 +48,10 @@ export function SegmentedControl({ items, value, onChange, className, ...rest }:
                     ))}
                 </Tabs.List>
             </Tabs.ListContainer>
+            {/* Empty panels keep each tab's aria-controls pointing at a real element; the content lives outside Tabs. */}
+            {items.map((item) => (
+                <Tabs.Panel key={item.key} id={item.key} className="hidden">{null}</Tabs.Panel>
+            ))}
         </Tabs>
     );
 }
