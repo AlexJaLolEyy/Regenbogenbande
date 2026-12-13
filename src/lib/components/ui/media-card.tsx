@@ -171,16 +171,24 @@ export const CardFooter = ({
     </div>
 );
 /** Shared skeleton card for all list types. `media` = thumbnail aspect class. */
-export const CardSkeleton = ({ media = "aspect-video", className }: { media?: string; className?: string }) => (
+export const CardSkeleton = ({ media = "aspect-video", footer = true, className }: { media?: string; footer?: boolean; className?: string }) => (
     <div className={cn("overflow-hidden rounded-lg border border-border bg-card", className)}>
         <Skeleton className={cn("w-full rounded-none", media)} />
-        <div className="space-y-3 p-3">
-            <Skeleton className="h-4 w-3/4 rounded" />
-            <div className="flex items-center gap-2">
-                <Skeleton className="h-5 w-5 rounded-full" />
-                <Skeleton className="h-3 w-1/4 rounded" />
+        {footer && (
+            <div className="space-y-2.5 border-t border-divider p-3">
+                <div className="flex items-center justify-between gap-3">
+                    <Skeleton className="h-5 w-3/5 rounded" />
+                    <Skeleton className="h-4 w-12 rounded" />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="h-6 w-6 rounded-full" />
+                        <Skeleton className="h-3.5 w-20 rounded" />
+                    </div>
+                    <Skeleton className="h-3.5 w-16 rounded" />
+                </div>
             </div>
-        </div>
+        )}
     </div>
 );
 

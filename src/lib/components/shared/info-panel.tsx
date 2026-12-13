@@ -54,13 +54,7 @@ export function InfoPanel({
     const longDescription = hasDescription && (description!.length > 220 || description!.split("\n").length > 6);
 
     return (
-        <aside className="rounded-lg border border-border bg-card lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto custom-scrollbar">
-            <Block>
-                <h2 className="line-clamp-3 text-title font-semibold text-foreground" title={title}>
-                    {title}
-                </h2>
-            </Block>
-
+        <aside aria-label={title} className="rounded-lg border border-border bg-card lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto custom-scrollbar">
             <Block>{actions}</Block>
 
             <Block className="flex items-center gap-3">
