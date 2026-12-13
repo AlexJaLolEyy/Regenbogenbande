@@ -207,7 +207,7 @@ body {
     --segment: var(--elevated);
     --segment-foreground: var(--foreground);
     --link: var(--foreground);
-    --success: #3F7D5B;
+    --success: #2F6B4A;
     --success-foreground: #FDFCFA;
     --warning: #946520;
     --warning-foreground: #FDFCFA;
@@ -216,7 +216,7 @@ body {
     --info: #3A6EA5;
     --info-foreground: #FDFCFA;
     --destructive: var(--danger);
-    --gold: #A87814;
+    --gold: #82590F;
     /* Accent: neutral until a theme is selected via [data-accent] */
     --theme-accent: #18181A;
     --accent: var(--theme-accent);
