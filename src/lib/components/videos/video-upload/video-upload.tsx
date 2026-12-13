@@ -7,6 +7,7 @@ import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { Clapperboard, Clock, CloudUpload, Film, HardDrive, Info, Link as LinkIcon, Monitor, Scissors, X } from "lucide-react";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { UploadActionBar } from "@/src/lib/components/shared/upload-action-bar";
 import { LAYOUT } from "@/src/lib/motion";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
@@ -381,7 +382,7 @@ export default function VideoUpload() {
   const hasStageMedia = Boolean(preview || videoMetadata.videoUrl);
 
   return (
-    <PageShell variant="default">
+    <PageShell variant="scroll">
       <PageHeader icon={Clapperboard} title="Upload clip" subtitle="Add a new video to the archive" />
 
         <Modal.Backdrop isOpen={errorModalOpen} onOpenChange={setErrorModalOpen} variant="blur">
@@ -430,8 +431,8 @@ export default function VideoUpload() {
           </Modal.Container>
         </Modal.Backdrop>
 
-        <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <div className="flex min-h-0 flex-col gap-4">
+        <div className="mx-auto mt-6 w-full max-w-3xl space-y-8">
+          <section aria-label="Clip" className="space-y-4">
               <div className="flex justify-center">
                 <SegmentedControl
                   aria-label="Upload method"
@@ -452,8 +453,8 @@ export default function VideoUpload() {
               </div>
 
               {/* The stage takes the height that is left and keeps 16:9 inside it, so the page never needs to scroll. */}
-              <div className="grid min-h-[160px] flex-1 place-items-center [container-type:size]">
-              <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-lg border border-border bg-black group/preview">
+              <div>
+              <div className="relative aspect-video w-full max-h-[calc(100dvh-240px)] overflow-hidden rounded-lg border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {uploadMode === "file" ? (
                     <motion.div
@@ -541,7 +542,7 @@ export default function VideoUpload() {
               </div>
               </div>
 
-              <motion.div layout transition={LAYOUT} className="min-h-8 shrink-0">
+              <motion.div layout transition={LAYOUT} className="shrink-0">
                 <AnimatePresence mode="wait">
                   {hasStageMedia ? (
                     <motion.div
@@ -578,7 +579,7 @@ export default function VideoUpload() {
                 </AnimatePresence>
               </motion.div>
 
-            <div className="flex shrink-0 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+            <div className="flex shrink-0 items-center gap-3 rounded-lg bg-default px-4 py-3">
               <Info size={16} className="shrink-0 text-muted-foreground" />
               <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
                 {uploadMode === "file"
@@ -599,71 +600,35 @@ export default function VideoUpload() {
                 </Checkbox>
               )}
             </div>
-          </div>
+          </section>
 
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-              <form onSubmit={(e) => e.preventDefault()} className="flex min-h-0 flex-1 flex-col">
-                <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
-                  <UploadMetaFields
-                    control={control}
-                    errors={errors}
-                    session={session}
-                    isSessionPending={isSessionPending}
-                    categories={categories}
-                    participants={participants}
-                    titlePlaceholder="Name this clip"
-                    descriptionPlaceholder="Tell the story behind this clip..."
-                    participantsPlaceholder="Who is in this clip?"
-                    dateVerb="Recorded"
-                    dateSource={uploadMode === "link" ? "from Medal" : "from file"}
-                    autoDate={creationDate}
-                  />
-                </div>
-                <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
-                  {uploadStatus.stage !== "idle" && (
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="space-y-3 rounded-lg border border-border bg-default p-4"
-                    >
-                      <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="text-foreground">{uploadStatus.message}</span>
-                        {uploadStatus.progress !== undefined && (
-                          <span className="text-foreground">{uploadStatus.progress}%</span>
-                        )}
-                      </div>
-                      <ProgressBar
-                        aria-label="Upload progress"
-                        value={uploadStatus.progress}
-                        isIndeterminate={uploadStatus.progress === undefined}
-                        className="h-1.5"
-                      >
-                        <ProgressBar.Track>
-                          <ProgressBar.Fill className="bg-theme-accent" />
-                        </ProgressBar.Track>
-                      </ProgressBar>
-                    </motion.div>
-                  )}
-                  <div className="flex gap-4">
-                    <Button
-                      size="lg"
-                      className={PRIMARY_CTA}
-                      onPress={() => handleSubmit(onSubmit)()}
-                      isPending={
-                        uploadStatus.stage !== "idle" &&
-                        uploadStatus.stage !== "done" &&
-                        uploadStatus.stage !== "error"
-                      }
-                    >{<Film size={16} />}
-                      Publish Clip
-                    </Button>
-                    <Link href={asRoute("/videos")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
-                      Cancel
-                    </Link>
-                  </div>
-                </div>
-              </form>
-          </div>
+          <form onSubmit={(e) => e.preventDefault()}>
+            <section aria-labelledby="clip-details" className="space-y-4">
+              <h2 id="clip-details" className="text-title">Details</h2>
+              <UploadMetaFields
+                control={control}
+                errors={errors}
+                session={session}
+                isSessionPending={isSessionPending}
+                categories={categories}
+                participants={participants}
+                titlePlaceholder="Name this clip"
+                descriptionPlaceholder="Tell the story behind this clip..."
+                participantsPlaceholder="Who is in this clip?"
+                dateVerb="Recorded"
+                dateSource={uploadMode === "link" ? "from Medal" : "from file"}
+                autoDate={creationDate}
+              />
+            </section>
+            <UploadActionBar
+              status={uploadStatus}
+              progressLabel="Upload progress"
+              submitLabel="Publish clip"
+              submitIcon={<Film size={16} />}
+              onSubmit={() => handleSubmit(onSubmit)()}
+              cancelHref="/videos"
+            />
+          </form>
         </div>
     </PageShell>
   );
