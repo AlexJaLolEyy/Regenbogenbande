@@ -14,7 +14,7 @@ function filterSignature(filters: FilterState) {
   ].join("|");
 }
 
-/** Stagger grid items once per page/filter set; dim the grid on background refetch. */
+/** Stagger grid items on first mount only; dim the grid while a page or filter change loads. */
 export function useListEntrance(page: number, filters: FilterState, isFetching: boolean, hasItems: boolean) {
   const listKey = useMemo(() => `${page}|${filterSignature(filters)}`, [page, filters]);
   const [settledKey, setSettledKey] = useState<string | null>(null);
@@ -23,8 +23,9 @@ export function useListEntrance(page: number, filters: FilterState, isFetching: 
     if (!isFetching) setSettledKey(listKey);
   }, [isFetching, listKey]);
 
-  const shouldStagger = settledKey !== listKey;
-  const isRefetchDim = isFetching && hasItems && settledKey === listKey;
+  // Stagger only the first time the list appears; page and filter changes just crossfade.
+  const shouldStagger = settledKey === null;
+  const isRefetchDim = isFetching && hasItems && settledKey !== null;
 
   return { shouldStagger, isRefetchDim };
 }

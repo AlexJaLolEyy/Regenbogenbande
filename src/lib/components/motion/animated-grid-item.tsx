@@ -15,9 +15,9 @@ interface AnimatedGridItemProps {
 export function AnimatedGridItem({ children, delay = 0, className, fromHidden = true }: AnimatedGridItemProps) {
     return (
         <motion.div
-            initial={fromHidden ? { opacity: 0, scale: 0.9 } : false}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: fromHidden ? delay : 0 }}
+            initial={fromHidden ? { opacity: 0, y: 6 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.slow, delay: fromHidden ? delay : 0, ease: EASE }}
             className={className}
         >
             {children}
@@ -28,7 +28,7 @@ export function AnimatedGridItem({ children, delay = 0, className, fromHidden = 
 export function AnimatedMasonryItem({ children, delay = 0, className, fromHidden = true }: AnimatedGridItemProps) {
     return (
         <motion.div
-            initial={fromHidden ? { opacity: 0, y: 15 } : false}
+            initial={fromHidden ? { opacity: 0, y: 6 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{
                 duration: DURATION.slow,
