@@ -96,9 +96,9 @@ function NavSectionBlock({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex h-9 items-center gap-3 rounded-md px-3 text-body transition-colors duration-150",
+                    "group relative flex h-8 items-center gap-3 rounded-md px-3 text-body transition-colors duration-150",
                     "outline-theme-accent focus-visible:outline-2",
-                    collapsed && "justify-center px-0",
+                    collapsed && "mx-auto size-9 justify-center px-0",
                     active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-default/50 hover:text-foreground"
                   )}
                 >
@@ -106,10 +106,10 @@ function NavSectionBlock({
                     <motion.span
                       layoutId={indicatorId}
                       transition={reduce ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 400 }}
-                      className="absolute inset-0 rounded-md bg-card shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:shadow-none"
+                      className="absolute inset-0 rounded-md border border-border-strong/60 bg-card shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:border-transparent dark:shadow-none"
                     />
                   )}
-                  <Icon size={18} strokeWidth={STROKE} className="relative shrink-0 text-current" />
+                  <Icon size={16} strokeWidth={STROKE} className="relative shrink-0 text-current" />
                   <FadeLabel show={!collapsed} className="relative">
                     {item.label}
                   </FadeLabel>
@@ -144,7 +144,7 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col">
-      <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", collapsed && "flex-col justify-center gap-1 px-0")}>
+      <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", collapsed && "h-auto flex-col justify-center gap-2 px-0 py-3")}>
         <Link href="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-theme-accent focus-visible:outline-2">
           <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={28} height={28} className="shrink-0" />
           <FadeLabel show={!collapsed} className="text-title-sm font-semibold tracking-tight text-foreground">
@@ -176,11 +176,11 @@ function SidebarContent({
 
       <nav className="custom-scrollbar min-h-0 flex-1 overflow-y-auto">
         <NavSectionBlock section={browse} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
+        <NavSectionBlock section={manage} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
       </nav>
 
-      <nav className="mt-auto shrink-0">
-        <NavSectionBlock section={manage} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
-        <NavSectionBlock section={settings} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} className="pt-1" />
+      <nav className="shrink-0 pb-1">
+        <NavSectionBlock section={settings} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
       </nav>
 
       <div className="shrink-0 p-3">

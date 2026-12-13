@@ -58,6 +58,7 @@ export default function VideoList({
       filterBar={
         <FilterBar
           contentType="video"
+          boxed
           filters={filters}
           onFiltersChange={handleFiltersChange}
           categories={categories}

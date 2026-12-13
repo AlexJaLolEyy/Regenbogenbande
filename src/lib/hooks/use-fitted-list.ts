@@ -72,7 +72,8 @@ export function useFittedList({
       if (available <= 0 || cardHeight <= 0) return;
 
       const columns = countColumns(grid);
-      const rows = Math.max(1, Math.floor((available + gap) / (cardHeight + gap)));
+      // One row more than fits: the list always overflows a little, so there is never an empty strip above the pager.
+      const rows = Math.max(2, Math.ceil((available + gap) / (cardHeight + gap)) + 1);
       applySize(Math.min(MAX_PAGE_SIZE, columns * rows));
     };
 

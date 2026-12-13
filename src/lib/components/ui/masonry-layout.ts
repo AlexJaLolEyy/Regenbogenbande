@@ -1,4 +1,4 @@
-export const MASONRY_GAP = 16;
+export const MASONRY_GAP = 12;
 const MIN_RATIO = 0.5;
 const MAX_RATIO = 2;
 export const DEFAULT_RATIO = 4 / 3;

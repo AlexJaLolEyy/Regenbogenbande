@@ -6,7 +6,7 @@ import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/t
 import { Button } from "@heroui/react";
 import { SearchInput, SelectField } from "@/src/lib/components/ui/form-fields";
 import { Drawer, useOverlayState } from "@heroui/react";
-import { DURATION, LAYOUT } from "@/src/lib/motion";
+import { DURATION, EASE, LAYOUT } from "@/src/lib/motion";
 import { cn } from "@/src/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
 import { Calendar, Eye, Filter, ListFilter, RotateCcw, SlidersHorizontal, Users, X } from "lucide-react";
@@ -35,12 +35,15 @@ export const FilterBar = ({
     onFiltersChange,
     categories,
     people = [],
+    boxed = false,
 }: {
     contentType: "video" | "picture" | "quote";
     filters: FilterState;
     onFiltersChange: (filters: FilterState) => void;
     categories: { id: string; name: string; iconUrl?: string | null }[];
     people?: { id: string; name: string }[];
+    /** Wrap the filters in a card (test on the video list). */
+    boxed?: boolean;
 }) => {
     const [localSearch, setLocalSearch] = useState(filters.search);
     const [prevSearch, setPrevSearch] = useState(filters.search);
@@ -192,7 +195,7 @@ export const FilterBar = ({
     );
 
     return (
-        <motion.div layout transition={LAYOUT} className="flex shrink-0 flex-col gap-3">
+        <motion.div layout transition={LAYOUT} className={cn("flex shrink-0 flex-col", boxed && "rounded-lg border border-border bg-card p-3")}>
             <div className="flex flex-wrap items-center gap-2">
                 <div
                     className={cn(
@@ -212,16 +215,6 @@ export const FilterBar = ({
 
                 <div className="contents max-sm:hidden">
                     {controls({ sort: "w-40", category: "w-48", person: "w-44", date: "w-44" })}
-                    {isDirty && (
-                        <button
-                            type="button"
-                            onClick={reset}
-                            className="flex h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent"
-                        >
-                            <RotateCcw size={14} />
-                            Reset
-                        </button>
-                    )}
                 </div>
 
                 <button
@@ -242,18 +235,28 @@ export const FilterBar = ({
             <AnimatePresence initial={false}>
                 {chips.length > 0 && (
                     <motion.div
-                        layout
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: DURATION.fast }}
-                        className="flex flex-wrap items-center gap-2"
+                        key="chips"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: DURATION.base, ease: EASE }}
+                        className="overflow-hidden"
                     >
-                        <AnimatePresence initial={false} mode="popLayout">
-                            {chips.map((chip) => (
-                                <FilterChip key={chip.key} label={chip.label} onClear={chip.onClear} />
-                            ))}
-                        </AnimatePresence>
+                        <div className="flex flex-wrap items-center gap-2 pt-3">
+                            <AnimatePresence initial={false} mode="popLayout">
+                                {chips.map((chip) => (
+                                    <FilterChip key={chip.key} label={chip.label} onClear={chip.onClear} />
+                                ))}
+                            </AnimatePresence>
+                            <button
+                                type="button"
+                                onClick={reset}
+                                className="inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                            >
+                                <RotateCcw size={12} aria-hidden />
+                                Clear all
+                            </button>
+                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>

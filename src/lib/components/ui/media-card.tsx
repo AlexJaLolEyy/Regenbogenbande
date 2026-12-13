@@ -29,7 +29,7 @@ export const MediaCard = ({
     <div
         className={cn(
             "group relative overflow-hidden rounded-lg border border-border bg-card text-card-foreground",
-            "transition-[background-color,border-color] duration-150 hover:border-border-strong",
+            "transition-[background-color,border-color] duration-150 hover:border-foreground/30 hover:bg-default/40",
             className
         )}
     >
