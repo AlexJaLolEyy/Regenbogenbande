@@ -517,7 +517,7 @@ export default function VideoUpload() {
                           <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-lg border border-border bg-default">
                             <LinkIcon size={28} className="text-foreground" />
                           </div>
-                          <h3 className="text-xl font-bold text-white">Import from Medal.tv</h3>
+                          <h3 className="text-xl font-semibold text-white">Import from Medal.tv</h3>
                           <div className="flex flex-col gap-3">
                             <TextInputField placeholder="https://medal.tv/clip/..." value={linkUrl} onChange={setLinkUrl} />
                             <Button
@@ -525,7 +525,7 @@ export default function VideoUpload() {
                               size="lg"
                               onPress={handleImportLink}
                               isLoading={isScraping}
-                              className="h-12 bg-primary text-sm font-bold text-primary-foreground hover:opacity-90"
+                              className="h-12 bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90"
                             >
                               Import Clip
                             </Button>

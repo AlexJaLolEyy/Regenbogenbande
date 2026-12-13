@@ -333,7 +333,7 @@ export default function PictureUpload() {
                   <Info size="1em" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-bold text-foreground">Image Processing</h4>
+                  <h4 className="text-sm font-semibold text-foreground">Image Processing</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Images are automatically optimized and converted to modern formats like WebP or high-quality JPEG to ensure fast loading times without quality loss.
                   </p>
@@ -345,7 +345,7 @@ export default function PictureUpload() {
                   isSelected={qualityMode}
                   onValueChange={setQualityMode}
                   size="sm"
-                  classNames={{ label: "text-muted-foreground text-xs font-bold", wrapper: "after:bg-primary" }}
+                  classNames={{ label: "text-muted-foreground text-xs font-semibold", wrapper: "after:bg-primary" }}
                 >
                   Enable High Quality Mode (Maximum Detail / Q95)
                 </Checkbox>

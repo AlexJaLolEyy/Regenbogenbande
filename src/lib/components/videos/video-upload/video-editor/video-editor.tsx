@@ -268,7 +268,7 @@ export function VideoEditor({
         )}
 
         <div className="space-y-2">
-          <h4 className="text-sm font-bold text-muted-foreground">Sequence (drag to reorder)</h4>
+          <h4 className="text-sm font-semibold text-muted-foreground">Sequence (drag to reorder)</h4>
           <SegmentList
             segments={segments}
             clips={clips}
