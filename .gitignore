@@ -66,3 +66,6 @@ skills-lock.json
 # local dev seed output
 /public/dev-media/
 /.dev-session
+
+# lab preview images ship with the repo
+!/public/lab/*.jpg
