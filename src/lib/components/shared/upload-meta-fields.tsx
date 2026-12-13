@@ -106,7 +106,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
     <div className="flex items-center gap-2 text-sm text-muted-foreground">
       <span>
         {verb}{" "}
-        <span className="font-medium text-foreground">{value ? format(value, "d MMM yyyy") : "no date"}</span>
+        <span className="font-medium text-foreground">{value ? format(value, "d MMM yyyy") : "pick a date (optional)"}</span>
         {isAuto && source && <> · {source}</>}
       </span>
       <button

@@ -4,7 +4,7 @@ import { asRoute } from "@/src/lib/routes";
 import { buttonVariants } from "@heroui/styles";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
-import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
+import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
 import { LAYOUT } from "@/src/lib/motion";
 import { UploadMetaFields, useMetaOptions } from "@/src/lib/components/shared/upload-meta-fields";
 
@@ -323,7 +323,7 @@ export default function PictureUpload() {
                     </motion.div>
                   ) : (
                     <motion.div key="ghost" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                      <MediaPillPlaceholderRow />
+                      {null}
                     </motion.div>
                   )}
                 </AnimatePresence>
