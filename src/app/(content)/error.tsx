@@ -10,12 +10,12 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
 
   return (
     <div className="flex min-h-[60vh] w-full flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">Etwas ist schiefgelaufen</h1>
+      <h1 className="text-h1 font-semibold text-foreground">Something went wrong</h1>
       <p className="max-w-md text-sm text-muted-foreground">
-        Das hat nicht geklappt. Versuch es nochmal, oder lade die Seite neu.
+        Something went wrong loading this page. Try again, or reload the page.
       </p>
       <Button variant="tertiary" onPress={reset}>
-        Erneut versuchen
+        Try again
       </Button>
     </div>
   );

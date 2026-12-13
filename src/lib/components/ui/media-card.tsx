@@ -282,10 +282,3 @@ export const ListPanel = ({
     </div>
     );
 };
-
-export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
-    <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-        <p className="text-lg font-medium text-foreground">{title}</p>
-        {hint && <p className="text-sm">{hint}</p>}
-    </div>
-);

@@ -17,7 +17,9 @@ import { MasonryPictureCard, PICTURE_CARD_FOOTER, pictureMetrics } from "./mason
 import { PictureListItem } from "../../../types/types";
 import { FilterBar } from "../../navigation/filter-bar";
 import { ListPagination } from '../../ui/list-pagination';
-import { CardSkeleton, EmptyState, LIST_GRID } from '../../ui/media-card';
+import { CardSkeleton, LIST_GRID } from '../../ui/media-card';
+import { EmptyState } from '../../ui/empty-state';
+import { DEFAULT_FILTERS } from '@/src/lib/types/filters';
 import { ListPage } from '../../ui/list-page';
 import { ListUploadButton } from '../../ui/page-header';
 
@@ -88,7 +90,7 @@ export default function PictureList({ initial, categories, people }: { people: {
         onIndexChange={setLightbox}
       />
       {!loading && pictures.length === 0 && (
-        <EmptyState title="No pictures found" hint="Try adjusting your filters" />
+        <EmptyState icon={Images} title={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? "Nothing matches these filters." : "No pictures here yet."} action={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? { label: "Clear filters", onPress: () => handleFiltersChange(DEFAULT_FILTERS) } : mayUpload ? { label: "Upload a picture", href: "/pictures/upload" } : undefined} />
       )}
     </ListPage>
   );
