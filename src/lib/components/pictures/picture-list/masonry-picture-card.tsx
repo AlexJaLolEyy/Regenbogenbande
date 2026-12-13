@@ -53,7 +53,7 @@ export function MasonryPictureCard({
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100" />
           <div className="absolute inset-0 flex flex-col justify-end gap-2 p-3 opacity-0 transition-opacity duration-150 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             {picture.category?.name && <CategoryBadge category={picture.category} overlay className="self-start" />}
-            <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/90">
+            <div className="flex flex-wrap items-center gap-2 text-caption text-white/90">
               <Views count={picture.views} />
               <span>{relativeDate(picture.createdAt)}</span>
             </div>

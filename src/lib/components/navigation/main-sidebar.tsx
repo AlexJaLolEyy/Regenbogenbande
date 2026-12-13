@@ -137,7 +137,7 @@ function SidebarContent({
       <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", collapsed && "flex-col justify-center gap-1 px-0")}>
         <Link href="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-theme-accent focus-visible:outline-2">
           <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={28} height={28} className="shrink-0" />
-          <FadeLabel show={!collapsed} className="text-[15px] font-semibold tracking-tight text-foreground">
+          <FadeLabel show={!collapsed} className="text-title-sm font-semibold tracking-tight text-foreground">
             Regenbogenbande
           </FadeLabel>
         </Link>

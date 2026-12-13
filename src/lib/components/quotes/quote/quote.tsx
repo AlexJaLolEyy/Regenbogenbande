@@ -25,7 +25,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
             if (msg.isContext) {
               return (
                 <div key={msg.id} className="flex w-full justify-center px-2">
-                  <div className="max-w-[90%] rounded-full border border-border bg-default px-4 py-1.5 text-center text-[11px] italic text-muted-foreground">
+                  <div className="max-w-[90%] rounded-full border border-border bg-default px-4 py-1.5 text-center text-caption italic text-muted-foreground">
                     {msg.message}
                   </div>
                 </div>
@@ -50,7 +50,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
                   )}
                 >
                   {!sameAsPrev && (
-                    <span className="mb-1 block text-[11px] font-medium text-muted-foreground">{msg.user.username}</span>
+                    <span className="mb-1 block text-caption font-medium text-muted-foreground">{msg.user.username}</span>
                   )}
                   {msg.message}
                 </div>
@@ -72,7 +72,7 @@ function QuoteCardFooter({ quote, remaining }: { quote: QuoteListItem; remaining
       <div className="flex shrink-0 flex-col items-end gap-1">
         <div className="flex items-center gap-3">
           {remaining > 0 && (
-            <span className="rounded-full bg-default px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="rounded-full bg-default px-2 py-0.5 text-caption font-medium text-muted-foreground">
               +{remaining}
             </span>
           )}
@@ -96,7 +96,7 @@ function UploaderBlock({ user }: { user: QuoteListItem["uploadedBy"] }) {
         className="h-9 w-9 shrink-0 text-sm"
       />
       <span className="flex min-w-0 flex-col leading-tight">
-        <span className="text-[11px] text-muted-foreground">Uploaded by</span>
+        <span className="text-caption text-muted-foreground">Uploaded by</span>
         <span className="truncate text-sm font-medium text-foreground">{user?.username || "Unknown"}</span>
       </span>
     </span>

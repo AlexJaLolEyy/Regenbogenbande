@@ -185,7 +185,7 @@ function MessageRow({
                     <span className="flex w-full items-center gap-2">
                       <UserAvatar src={p.profilePicture || undefined} size="sm" className="h-5 w-5 border border-border" />
                       <span className="truncate text-sm">{p.username}</span>
-                      {p.status === "INVITED" && <span className="ml-auto text-[11px] font-medium text-warning">Pending</span>}
+                      {p.status === "INVITED" && <span className="ml-auto text-caption font-medium text-warning">Pending</span>}
                     </span>
                   ),
                 }))}

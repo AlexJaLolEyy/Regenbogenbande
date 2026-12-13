@@ -53,7 +53,7 @@ const ROLE_CHOICES = [
 
 const ROLE_FILTERS = [{ label: "All", value: "all" }, ...roles]
 
-const tableHead = "bg-transparent py-4 text-[11px] font-medium text-muted-foreground"
+const tableHead = "bg-transparent py-4 text-caption font-medium text-muted-foreground"
 
 const asRole = (role: string | null): EffectiveRole =>
     role === "owner" || role === "admin" ? role : "member"
@@ -300,7 +300,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
             return (
                 <>
                     {copy}
-                    <span className="rounded-full border border-border bg-default px-2 py-0.5 text-[11px] text-muted-foreground">You</span>
+                    <span className="rounded-full border border-border bg-default px-2 py-0.5 text-caption text-muted-foreground">You</span>
                 </>
             )
         }
@@ -448,7 +448,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                     <Table.Row id={user.id}>
                                                         <Table.Cell className="pl-6"><Identity user={user} /></Table.Cell>
                                                         <Table.Cell>
-                                                            <code className="rounded-lg border border-border bg-default px-2 py-1 font-mono text-[11px] text-muted-foreground">{user.discordId || "N/A"}</code>
+                                                            <code className="rounded-lg border border-border bg-default px-2 py-1 font-mono text-caption text-muted-foreground">{user.discordId || "N/A"}</code>
                                                         </Table.Cell>
                                                         <Table.Cell><RolePill role={asRole(user.role)} /></Table.Cell>
                                                         <Table.Cell><StatusDot status={user.status} /></Table.Cell>
@@ -496,7 +496,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                                 </div>
                                                                 <div className="flex flex-col">
                                                                     <span className="text-sm font-medium text-foreground">{invite.discordName || "Unnamed"}</span>
-                                                                    <code className="font-mono text-[11px] text-muted-foreground">{invite.discordId}</code>
+                                                                    <code className="font-mono text-caption text-muted-foreground">{invite.discordId}</code>
                                                                 </div>
                                                             </div>
                                                         </Table.Cell>

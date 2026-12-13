@@ -160,7 +160,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                         <li key={item.id} className="flex items-center gap-4 py-3 transition-colors hover:bg-default/50">
                                             <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-default">
                                                 {activeTab === "quote" ? (
-                                                    <div className="flex h-full items-center justify-center text-[11px] font-medium text-muted-foreground">Quote</div>
+                                                    <div className="flex h-full items-center justify-center text-caption font-medium text-muted-foreground">Quote</div>
                                                 ) : (
                                                     <Image src={(item as VideoListItem | PictureListItem).thumbnailUrl} alt="" fill className="object-cover" />
                                                 )}
@@ -169,7 +169,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                                 <p className="truncate text-sm font-medium text-foreground">{titleOf(item)}</p>
                                                 <p className="text-xs text-muted-foreground">by {item.uploadedBy?.username} · {item.publishedAt ? formatDate(item.publishedAt) : "N/A"}</p>
                                             </div>
-                                            <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>
+                                            <span className="rounded-full bg-success/15 px-2 py-0.5 text-caption font-medium text-success">Public</span>
                                             <Button
                                                 size="sm"
                                                 variant="danger-soft"
@@ -245,7 +245,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                             <div>
                                                 <p className="flex items-center gap-2 truncate text-sm font-semibold text-foreground">
                                                     <span className="truncate">{"title" in previewItem ? previewItem.title : "Quote"}</span>
-                                                    {previewItem.isPublic && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">Public</span>}
+                                                    {previewItem.isPublic && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-caption font-medium text-success">Public</span>}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">Uploaded by {previewItem.uploadedBy?.username}</p>
                                             </div>

@@ -34,7 +34,7 @@ export const MediaCard = ({
         )}
     >
         {isNew && (
-            <span className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur-md">
+            <span className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-2 py-0.5 text-caption font-semibold uppercase tracking-wide text-white backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-theme-accent" />
                 New
             </span>
@@ -47,7 +47,7 @@ export const MediaCard = ({
 export const MediaPill = ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <span
         className={cn(
-            "rounded-lg border border-white/10 bg-black/60 px-2 py-1 text-[11px] font-medium text-white backdrop-blur-md",
+            "rounded-lg border border-white/10 bg-black/60 px-2 py-1 text-caption font-medium text-white backdrop-blur-md",
             className
         )}
     >
@@ -60,7 +60,7 @@ export const UserChip = ({ user, className }: { user?: User | null; className?: 
         <UserAvatar
             src={user?.profilePicture || undefined}
             name={user?.username?.[0]?.toUpperCase() || "?"}
-            className="h-5 w-5 shrink-0 text-[11px]"
+            className="h-5 w-5 shrink-0 text-caption"
         />
         <span className="max-w-24 truncate">{user?.username || "Unknown"}</span>
     </span>
@@ -97,14 +97,14 @@ export const ParticipantStack = ({
                     name={p.username?.[0]?.toUpperCase()}
                     title={p.username}
                     className={cn(
-                        "-ml-2 h-6 w-6 border-2 text-[11px] first:ml-0",
+                        "-ml-2 h-6 w-6 border-2 text-caption first:ml-0",
                         tone === "card" ? "border-card" : "border-black/60",
                         avatarClassName
                     )}
                 />
             ))}
             {rest > 0 && (
-                <span className={cn("-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 px-1 text-[11px] font-medium", tone === "card" ? "border-card bg-default text-muted-foreground" : "border-black/60 bg-black/70 text-white")}>
+                <span className={cn("-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 px-1 text-caption font-medium", tone === "card" ? "border-card bg-default text-muted-foreground" : "border-black/60 bg-black/70 text-white")}>
                     +{rest}
                 </span>
             )}
@@ -142,7 +142,7 @@ export const CardFooter = ({
     <div className={cn("shrink-0 space-y-2.5 border-t border-divider p-3", className)}>
         <div className="flex items-center justify-between gap-3">
             {title !== undefined ? (
-                <h3 className="min-w-0 truncate text-[15px] font-semibold leading-snug text-foreground" title={title}>
+                <h3 className="min-w-0 truncate text-title-sm font-semibold leading-snug text-foreground" title={title}>
                     {title}
                 </h3>
             ) : (
@@ -158,7 +158,7 @@ export const CardFooter = ({
                 <UserAvatar
                     src={user?.profilePicture || undefined}
                     name={user?.username?.[0]?.toUpperCase() || "?"}
-                    className="h-6 w-6 shrink-0 text-[11px]"
+                    className="h-6 w-6 shrink-0 text-caption"
                 />
                 <span className="truncate">{user?.username || "Unknown"}</span>
             </span>

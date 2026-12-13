@@ -62,7 +62,7 @@ export function QuoteLivePreview({
                 <div className={`flex max-w-[85%] flex-col ${isRight ? "items-end" : "items-start"}`}>
                   <div className="mb-1 flex items-center gap-1 px-1 text-xs font-medium text-muted-foreground">
                     {displayName}
-                    {participant?.status === "INVITED" && <span className="text-[11px] italic text-warning">(Pending)</span>}
+                    {participant?.status === "INVITED" && <span className="text-caption italic text-warning">(Pending)</span>}
                   </div>
                   <div
                     className={`rounded-lg border border-border p-3.5 text-sm leading-relaxed text-foreground ${

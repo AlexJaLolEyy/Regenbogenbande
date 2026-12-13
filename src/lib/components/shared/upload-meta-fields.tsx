@@ -227,7 +227,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
                   <span className="flex w-full items-center gap-2">
                     <UserAvatar size="sm" src={p.profilePicture || undefined} className={p.status === "INVITED" ? "bg-warning/20" : ""} />
                     <span>{p.username}</span>
-                    {p.status === "INVITED" && <span className="ml-auto text-[11px] font-medium text-warning">Pending</span>}
+                    {p.status === "INVITED" && <span className="ml-auto text-caption font-medium text-warning">Pending</span>}
                   </span>
                 ),
               }))}

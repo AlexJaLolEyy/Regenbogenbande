@@ -232,7 +232,7 @@ export const FilterBar = ({
                     <SlidersHorizontal size={14} />
                     Filters
                     {activeCount > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-[11px] font-semibold text-foreground">
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-soft px-1 text-caption font-semibold text-foreground">
                             {activeCount}
                         </span>
                     )}
