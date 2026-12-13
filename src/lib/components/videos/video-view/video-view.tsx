@@ -32,7 +32,7 @@ function VideoDetailsPanel({
             : description;
 
     return (
-        <div className="rounded-2xl border border-border bg-card">
+        <div className="rounded-lg border border-border bg-card">
             <div className="px-4 py-3">
                 {hasDescription && (
                     <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{preview}</p>

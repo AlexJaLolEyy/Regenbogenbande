@@ -178,7 +178,7 @@ export const FilterBar = ({
                     type="button"
                     aria-pressed={filters.unseenOnly}
                     onClick={() => onFiltersChange({ ...filters, unseenOnly: !filters.unseenOnly })}
-                    className={`flex h-10 items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${
+                    className={`flex h-10 items-center gap-2 rounded-md border px-3 text-sm transition-colors ${
                         filters.unseenOnly
                             ? "border-transparent bg-primary text-primary-foreground"
                             : "border-border text-muted-foreground hover:bg-default hover:text-foreground"
@@ -193,7 +193,7 @@ export const FilterBar = ({
 
     return (
         <motion.div layout transition={LAYOUT} className="flex shrink-0 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md">
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card/70 p-3 shadow-sm backdrop-blur-md">
                 <div
                     className={cn(
                         "relative transition-[width] duration-150",
@@ -216,7 +216,7 @@ export const FilterBar = ({
                         <button
                             type="button"
                             onClick={reset}
-                            className="flex h-10 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent"
+                            className="flex h-10 items-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent"
                         >
                             <RotateCcw size={14} />
                             Reset
@@ -227,7 +227,7 @@ export const FilterBar = ({
                 <button
                     type="button"
                     onClick={onOpen}
-                    className="relative flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground sm:hidden"
+                    className="relative flex h-10 items-center justify-center gap-2 rounded-md border border-border px-3 text-sm text-muted-foreground transition-colors hover:bg-default hover:text-foreground sm:hidden"
                 >
                     <SlidersHorizontal size={14} />
                     Filters

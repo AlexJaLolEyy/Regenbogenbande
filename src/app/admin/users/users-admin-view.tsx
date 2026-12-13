@@ -279,7 +279,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
     const renderActions = (user: AdminUser) => {
         const copy = user.discordId ? (
             <Tooltip delay={0} closeDelay={0}>
-                <Button isIconOnly size="sm" variant="ghost" aria-label="Copy Discord ID" className="rounded-xl text-muted-foreground hover:text-foreground" onPress={() => copyDiscordId(user.discordId!)}>
+                <Button isIconOnly size="sm" variant="ghost" aria-label="Copy Discord ID" className="rounded-lg text-muted-foreground hover:text-foreground" onPress={() => copyDiscordId(user.discordId!)}>
                     <Copy size={16} />
                 </Button>
                 <Tooltip.Content>Copy Discord ID</Tooltip.Content>
@@ -314,7 +314,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                         size="sm"
                         variant="ghost"
                         aria-label={isAdmin ? "Make member" : "Make admin"}
-                        className="rounded-xl text-muted-foreground hover:text-foreground"
+                        className="rounded-lg text-muted-foreground hover:text-foreground"
                         onPress={() => handleRoleChange(user.id, isAdmin ? "member" : "admin")}
                     >
                         {isAdmin ? <ShieldMinus size={18} /> : <ShieldPlus size={18} />}
@@ -323,14 +323,14 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                 </Tooltip>
                 {user.status === "DISABLED" ? (
                     <Tooltip delay={0} closeDelay={0}>
-                        <Button isIconOnly size="sm" variant="ghost" aria-label="Restore access" className="rounded-xl text-success hover:bg-success/10" onPress={() => handleRestore(user.id)}>
+                        <Button isIconOnly size="sm" variant="ghost" aria-label="Restore access" className="rounded-lg text-success hover:bg-success/10" onPress={() => handleRestore(user.id)}>
                             <RotateCcw size={18} />
                         </Button>
                         <Tooltip.Content>Restore access</Tooltip.Content>
                     </Tooltip>
                 ) : (
                     <Tooltip delay={0} closeDelay={0}>
-                        <Button isIconOnly size="sm" variant="ghost" aria-label="Remove access" className="rounded-xl text-danger hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
+                        <Button isIconOnly size="sm" variant="ghost" aria-label="Remove access" className="rounded-lg text-danger hover:bg-danger/10" onPress={() => handleDeleteUser(user.id)}>
                             <Trash2 size={18} />
                         </Button>
                         <Tooltip.Content>Remove access</Tooltip.Content>
@@ -348,7 +348,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                     actions={
                         <Button
                             onPress={() => { setCreateResult(null); setNewRole("member"); onOpen(); }}
-                            className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
+                            className="h-9 rounded-md bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
                         >
                             <UserPlus size={16} />
                             New invite
@@ -403,7 +403,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             <>
                             <div className="space-y-3 md:hidden">
                                 {sortedUsers.map((user) => (
-                                    <div key={user.id} className="space-y-3 rounded-2xl border border-border bg-card/70 p-4">
+                                    <div key={user.id} className="space-y-3 rounded-lg border border-border bg-card/70 p-4">
                                         <div className="flex items-start justify-between gap-2">
                                             <Identity user={user} />
                                             <div className="flex shrink-0 items-center">{renderActions(user)}</div>
@@ -491,7 +491,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                     <Table.Row id={invite.id}>
                                                         <Table.Cell className="pl-6">
                                                             <div className="flex items-center gap-3">
-                                                                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-default text-muted-foreground">
+                                                                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-default text-muted-foreground">
                                                                     <Mail size={16} />
                                                                 </div>
                                                                 <div className="flex flex-col">
@@ -505,7 +505,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                         <Table.Cell><span className="text-sm text-muted-foreground">{formatDate(invite.createdAt)}</span></Table.Cell>
                                                         <Table.Cell className="pr-6">
                                                             <div className="flex items-center justify-end">
-                                                                <Button isIconOnly size="sm" variant="ghost" aria-label="Delete invite" className="rounded-xl text-danger hover:bg-danger/10" onPress={() => handleDeleteInvite(invite.id)}>
+                                                                <Button isIconOnly size="sm" variant="ghost" aria-label="Delete invite" className="rounded-lg text-danger hover:bg-danger/10" onPress={() => handleDeleteInvite(invite.id)}>
                                                                     <Trash2 size={18} />
                                                                 </Button>
                                                             </div>
@@ -533,7 +533,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             <Modal.Header><ModalHeading icon={UserPlus} title="Create invite" description="Let someone sign in with Discord." /></Modal.Header>
                             <Modal.Body className="flex flex-col gap-4 py-6">
                                 {createResult?.success ? (
-                                    <div className="rounded-2xl border border-border bg-default p-8 text-center">
+                                    <div className="rounded-lg border border-border bg-default p-8 text-center">
                                         <UserPlus size={28} className="mx-auto mb-3 text-theme-accent" />
                                         <p className="mb-1 text-lg font-semibold text-foreground">Invite created</p>
                                         <p className="text-sm text-muted-foreground">This person can now sign in with Discord.</p>
@@ -541,7 +541,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 ) : (
                                     <>
                                         {createResult?.error && (
-                                            <div role="alert" className="rounded-xl border border-danger/20 bg-danger/10 p-3 text-center text-xs font-medium text-danger">
+                                            <div role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-3 text-center text-xs font-medium text-danger">
                                                 {createResult.error}
                                             </div>
                                         )}
@@ -558,7 +558,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                         aria-checked={active}
                                                         onClick={() => setNewRole(r.value)}
                                                         className={cn(
-                                                            "rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 outline-theme-accent",
+                                                            "rounded-lg border p-3 text-left transition-colors focus-visible:outline-2 outline-theme-accent",
                                                             active ? "border-theme-accent bg-accent-soft" : "border-border hover:border-foreground/30"
                                                         )}
                                                     >
@@ -568,7 +568,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                                 )
                                             })}
                                         </div>
-                                        <div className="rounded-xl border border-border bg-default/50 p-3">
+                                        <div className="rounded-lg border border-border bg-default/50 p-3">
                                             <p className="mb-2 text-xs text-faint">Preview</p>
                                             <div className="flex items-center gap-3">
                                                 <UserAvatar name={(newDiscordName || "?")[0]?.toUpperCase()} className="h-9 w-9 shrink-0" />
@@ -586,13 +586,13 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                             </Modal.Body>
                             <Modal.Footer>
                                 {createResult?.success ? (
-                                    <Button fullWidth className="h-11 rounded-xl bg-primary font-medium text-primary-foreground" onPress={() => { setCreateResult(null); onClose(); }}>
+                                    <Button fullWidth className="h-11 rounded-md bg-primary font-medium text-primary-foreground" onPress={() => { setCreateResult(null); onClose(); }}>
                                         Done
                                     </Button>
                                 ) : (
                                     <>
-                                        <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                        <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={handleCreateInvite} isPending={isCreating}>
+                                        <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                        <Button className="h-11 rounded-md bg-primary px-6 font-medium text-primary-foreground" onPress={handleCreateInvite} isPending={isCreating}>
                                             Create invite
                                         </Button>
                                     </>
@@ -615,8 +615,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 <p className="text-sm text-muted-foreground">This user will lose access immediately. This cannot be undone.</p>
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteUser} isPending={isLoading}>Remove</Button>
+                                <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-md font-medium" onPress={confirmDeleteUser} isPending={isLoading}>Remove</Button>
                             </Modal.Footer>
                         </>
                     )}
@@ -635,8 +635,8 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
                                 <p className="text-sm text-muted-foreground">This person will no longer be able to sign in with this invite.</p>
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={confirmDeleteInvite} isPending={isLoading}>Delete</Button>
+                                <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-md font-medium" onPress={confirmDeleteInvite} isPending={isLoading}>Delete</Button>
                             </Modal.Footer>
                         </>
                     )}

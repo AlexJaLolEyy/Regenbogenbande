@@ -103,7 +103,7 @@ export function MessageListEditor({
         </div>
       </div>
 
-      <div className={`relative overflow-hidden rounded-xl border border-border bg-surface ${wellClassName}`}>
+      <div className={`relative overflow-hidden rounded-lg border border-border bg-surface ${wellClassName}`}>
         <div className="custom-scrollbar absolute inset-0 overflow-y-auto p-3">
           <Reorder.Group axis="y" values={messages} onReorder={onChange} className="space-y-3 pb-2">
             <AnimatePresence initial={false}>
@@ -154,7 +154,7 @@ function MessageRow({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       whileDrag={{ scale: 1.01, boxShadow: "0 8px 24px rgba(0,0,0,0.18)", zIndex: 10 }}
-      className={`relative flex items-start gap-2 rounded-xl border bg-card p-3 ${
+      className={`relative flex items-start gap-2 rounded-lg border bg-card p-3 ${
         msg.isContext ? "border-dashed border-border" : "border-border"
       }`}
     >

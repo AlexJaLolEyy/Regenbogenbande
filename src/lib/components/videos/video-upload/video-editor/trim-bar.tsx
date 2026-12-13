@@ -134,7 +134,7 @@ export function TrimBar({
 
       <div
         ref={barRef}
-        className="relative h-12 rounded-xl bg-default border border-border cursor-pointer select-none"
+        className="relative h-12 rounded-md bg-default border border-border cursor-pointer select-none"
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}

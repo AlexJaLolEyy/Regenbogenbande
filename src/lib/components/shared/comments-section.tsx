@@ -48,7 +48,7 @@ const Composer = ({
   return (
     <div className="flex gap-3">
       <UserAvatar src={avatar || ""} size={compact ? "sm" : "md"} className={compact ? "h-6 w-6" : undefined} />
-      <div className="min-w-0 flex-1 rounded-xl border border-border bg-surface p-2 focus-within:border-theme-accent">
+      <div className="min-w-0 flex-1 rounded-lg border border-border bg-surface p-2 focus-within:border-theme-accent">
         <TextAreaField
           aria-label={placeholder}
           placeholder={placeholder}
@@ -111,7 +111,7 @@ const CommentItem = ({ comment, isReply = false, session, mounted, onDelete, onV
 
   return (
     <div>
-      <div className="group flex gap-3 rounded-xl p-3 transition-colors hover:bg-default/40">
+      <div className="group flex gap-3 rounded-lg p-3 transition-colors hover:bg-default/40">
         <UserAvatar
           src={comment.user.profilePicture || ""}
           size={isReply ? "sm" : "md"}
@@ -309,7 +309,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
 
       <div className="mb-6">
         {!mounted ? (
-          <div className="h-24 animate-pulse rounded-xl border border-border bg-surface" />
+          <div className="h-24 animate-pulse rounded-lg border border-border bg-surface" />
         ) : session ? (
           <Composer
             avatar={session.user.image}
@@ -319,7 +319,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
             onSubmit={addTopLevel}
           />
         ) : (
-          <div className="rounded-xl border border-dashed border-border bg-surface p-4 text-center">
+          <div className="rounded-lg border border-dashed border-border bg-surface p-4 text-center">
             <p className="text-sm text-muted-foreground">
               <Link href="/login" className="font-medium text-foreground underline underline-offset-2 hover:text-theme-accent">Sign in</Link> to leave a comment
             </p>

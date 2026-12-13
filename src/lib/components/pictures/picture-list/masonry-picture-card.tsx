@@ -35,10 +35,10 @@ export function MasonryPictureCard({
   const smallerThanColumn = tileWidth < columnWidth - 1;
 
   return (
-    <div className={smallerThanColumn ? "flex justify-center rounded-xl bg-default" : undefined}>
+    <div className={smallerThanColumn ? "flex justify-center rounded-lg bg-default" : undefined}>
       <Link
         href={`/pictures/${picture.id}`}
-        className="group relative block overflow-hidden rounded-xl border border-border bg-card focus-visible:outline-2 outline-theme-accent"
+        className="group relative block overflow-hidden rounded-lg border border-border bg-card focus-visible:outline-2 outline-theme-accent"
         style={{ width: tileWidth }}
       >
         <div className="relative overflow-hidden bg-default" style={{ aspectRatio: ratio }}>

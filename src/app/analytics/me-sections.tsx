@@ -18,13 +18,13 @@ export async function MeSections({ userId, range }: { userId: string; range: Res
     return (
         <div className="flex flex-col gap-6">
             {kpis.uploads.total === 0 && (
-                <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border py-10 text-center">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-theme-accent"><Film size={20} /></span>
+                <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border py-10 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-theme-accent"><Film size={20} /></span>
                     <div>
                         <p className="font-medium">No uploads in this period</p>
                         <p className="text-sm text-muted-foreground">Your upload statistics will show up here.</p>
                     </div>
-                    <Link href="/videos/upload" className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">
+                    <Link href="/videos/upload" className="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90">
                         Upload your first clip
                     </Link>
                 </div>

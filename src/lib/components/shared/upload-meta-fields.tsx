@@ -36,7 +36,7 @@ export function UploadedByField({ session, isPending, label = "Uploaded by" }: {
   return (
     <div className="space-y-1.5">
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <div className="flex h-12 items-center gap-3 rounded-xl border border-border bg-default px-3">
+      <div className="flex h-12 items-center gap-3 rounded-md border border-border bg-default px-3">
         {isPending ? (
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-theme-accent border-t-transparent" />
         ) : session?.user ? (
@@ -86,7 +86,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
               onChange(autoDate);
               setEditing(false);
             }}
-            className="flex h-12 items-center gap-1.5 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-default hover:text-foreground"
+            className="flex h-12 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-default hover:text-foreground"
           >
             <RotateCcw size={14} /> Reset
           </button>
@@ -94,7 +94,7 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="h-12 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="h-12 rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           Done
         </button>

@@ -219,11 +219,11 @@ export function VideoEditor({
     <div className="grid h-full min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex min-h-0 flex-col gap-3">
         <div className="grid min-h-[120px] flex-1 place-items-center [container-type:size]">
-          <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-2xl border border-border bg-black">
+          <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-lg border border-border bg-black">
             <video ref={videoRef} className="h-full w-full object-contain" onClick={togglePlay} playsInline />
           </div>
         </div>
-        <div ref={barRef} className="shrink-0 overflow-hidden rounded-xl">
+        <div ref={barRef} className="shrink-0 overflow-hidden rounded-lg">
           <EditorPlayerBar
             isPlaying={isPlaying}
             elapsed={elapsed}
@@ -280,7 +280,7 @@ export function VideoEditor({
         </div>
 
         {clips.length < MAX_CLIPS && (
-          <div className="rounded-2xl border border-dashed border-border p-2">
+          <div className="rounded-lg border border-dashed border-border p-2">
             <GlassDropZone
               onFileSelect={(file) => void handleAddClip(file)}
               title={`Add Clip (${clips.length}/${MAX_CLIPS})`}

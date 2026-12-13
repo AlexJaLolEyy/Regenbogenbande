@@ -82,7 +82,7 @@ export const ViewPage = ({
 export const Stage = ({ className, children }: { className?: string; children: React.ReactNode }) => (
     <div
         className={cn(
-            "group relative w-full overflow-hidden rounded-2xl border border-border bg-card",
+            "group relative w-full overflow-hidden rounded-lg border border-border bg-card",
             className
         )}
     >

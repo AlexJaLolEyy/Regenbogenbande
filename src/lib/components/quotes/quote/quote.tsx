@@ -18,7 +18,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
   const layout = computeBubbleLayout(displayMessages.map((m) => (m.isContext ? null : m.user.id)));
 
   return (
-    <Link href={`/quotes/${quote.id}`} className="mb-6 block h-full rounded-2xl focus-visible:outline-2 outline-theme-accent">
+    <Link href={`/quotes/${quote.id}`} className="mb-6 block h-full rounded-lg focus-visible:outline-2 outline-theme-accent">
       <MediaCard isNew={quote.isSeen === false} className="flex break-inside-avoid flex-col">
         <div className="flex-1 space-y-3 bg-surface px-5 pb-4 pt-5">
           {displayMessages.map((msg, idx) => {
@@ -44,7 +44,7 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
                 />
                 <div
                   className={cn(
-                    'max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl border border-border p-3 text-sm leading-relaxed',
+                    'max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-lg border border-border p-3 text-sm leading-relaxed',
                     idx === 0 && 'text-base',
                     isRight ? 'rounded-tr-none bg-default' : 'rounded-tl-none bg-card'
                   )}

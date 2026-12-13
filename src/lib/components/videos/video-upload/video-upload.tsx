@@ -35,7 +35,7 @@ import { SegmentPreviewPlayer } from "./video-editor/segment-preview-player";
 
 const VideoEditor = dynamic(
   () => import("./video-editor/video-editor").then((m) => ({ default: m.VideoEditor })),
-  { ssr: false, loading: () => <div className="min-h-[240px] animate-pulse rounded-xl bg-default" /> }
+  { ssr: false, loading: () => <div className="min-h-[240px] animate-pulse rounded-lg bg-default" /> }
 );
 import { postFormWithProgress } from "@/src/lib/utils/upload-xhr";
 
@@ -450,7 +450,7 @@ export default function VideoUpload() {
 
               {/* The stage takes the height that is left and keeps 16:9 inside it, so the page never needs to scroll. */}
               <div className="grid min-h-[160px] flex-1 place-items-center [container-type:size]">
-              <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-2xl border border-border bg-black group/preview">
+              <div className="relative aspect-video w-[min(100cqw,calc(100cqh*16/9))] overflow-hidden rounded-lg border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {uploadMode === "file" ? (
                     <motion.div
@@ -481,7 +481,7 @@ export default function VideoUpload() {
                           onFileSelect={handleFileChange}
                           title="Upload Video"
                           subtitle="MP4, WebM (Max 500MB)"
-                          className="h-full min-h-0 rounded-2xl border-none bg-default/40"
+                          className="h-full min-h-0 rounded-lg border-none bg-default/40"
                         />
                       )}
                     </motion.div>
@@ -514,7 +514,7 @@ export default function VideoUpload() {
                         <ImportProgress step={importStep} />
                       ) : (
                         <div className="w-full max-w-sm space-y-6 text-center">
-                          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-default">
+                          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-lg border border-border bg-default">
                             <LinkIcon size={28} className="text-foreground" />
                           </div>
                           <h3 className="text-xl font-bold text-white">Import from Medal.tv</h3>
@@ -576,7 +576,7 @@ export default function VideoUpload() {
                 </AnimatePresence>
               </motion.div>
 
-            <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+            <div className="flex shrink-0 items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
               <Info size={16} className="shrink-0 text-muted-foreground" />
               <p className="min-w-0 flex-1 text-xs leading-relaxed text-muted-foreground">
                 {uploadMode === "file"
@@ -596,7 +596,7 @@ export default function VideoUpload() {
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
               <form onSubmit={(e) => e.preventDefault()} className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
                   <UploadMetaFields
@@ -619,7 +619,7 @@ export default function VideoUpload() {
                     <motion.div
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="space-y-3 rounded-2xl border border-border bg-default p-4"
+                      className="space-y-3 rounded-lg border border-border bg-default p-4"
                     >
                       <div className="flex items-center justify-between text-xs font-medium">
                         <span className="text-foreground">{uploadStatus.message}</span>

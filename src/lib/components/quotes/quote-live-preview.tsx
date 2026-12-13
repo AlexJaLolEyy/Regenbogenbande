@@ -20,7 +20,7 @@ export function QuoteLivePreview({
   const getParticipant = (id: string) => participants.find((p) => p.id === id);
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border border-border bg-surface ${className}`}>
+    <div className={`relative overflow-hidden rounded-lg border border-border bg-surface ${className}`}>
       <div className="custom-scrollbar absolute inset-0 space-y-5 overflow-y-auto p-6">
         <AnimatePresence initial={false}>
           {messages.map((msg, idx) => {
@@ -35,7 +35,7 @@ export function QuoteLivePreview({
                   exit={{ opacity: 0 }}
                   className="flex justify-center"
                 >
-                  <div className="max-w-[90%] rounded-xl border border-border bg-default px-5 py-2 text-center text-xs italic leading-relaxed text-muted-foreground">
+                  <div className="max-w-[90%] rounded-lg border border-border bg-default px-5 py-2 text-center text-xs italic leading-relaxed text-muted-foreground">
                     {msg.message || "Scene description..."}
                   </div>
                 </motion.div>
@@ -65,7 +65,7 @@ export function QuoteLivePreview({
                     {participant?.status === "INVITED" && <span className="text-[11px] italic text-warning">(Pending)</span>}
                   </div>
                   <div
-                    className={`rounded-2xl border border-border p-3.5 text-sm leading-relaxed text-foreground ${
+                    className={`rounded-lg border border-border p-3.5 text-sm leading-relaxed text-foreground ${
                       isRight ? "rounded-tr-none bg-default" : "rounded-tl-none bg-card"
                     }`}
                   >
