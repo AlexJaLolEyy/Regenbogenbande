@@ -104,8 +104,8 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
                         animate={{ x: 0, opacity: 1 }}
                         className="w-full xl:sticky xl:top-20 xl:w-[55%]"
                     >
-                        <div className="rounded-2xl border border-border bg-card p-5 md:p-6">
-                            <div className="relative h-[min(calc(100svh-14rem),720px)] min-h-72 w-full overflow-hidden rounded-xl border border-border bg-black">
+                        <div className="rounded-lg border border-border bg-card p-5 md:p-6">
+                            <div className="relative h-[min(calc(100svh-14rem),720px)] min-h-72 w-full overflow-hidden rounded-lg border border-border bg-black">
                                 <NextImage
                                     src={picture.imageUrl}
                                     fill
@@ -136,12 +136,12 @@ export default function PictureEdit({ picture }: { picture: Picture }) {
                     >
                         <form
                             onSubmit={(e) => { e.preventDefault(); void handleSubmit(onSubmit)(); }}
-                            className="flex flex-col gap-6 rounded-2xl border border-border bg-card p-5 md:p-8"
+                            className="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 md:p-8"
                         >
                             <h1 className="text-2xl font-semibold tracking-tight text-foreground">Edit picture</h1>
 
                             {!isSessionPending && !canEdit && (
-                                <div className="flex items-center gap-3 rounded-xl border border-danger/30 bg-danger/10 p-4 text-danger">
+                                <div className="flex items-center gap-3 rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger">
                                     <Info size={16} />
                                     <p className="text-sm">You do not have permission to edit this picture.</p>
                                 </div>

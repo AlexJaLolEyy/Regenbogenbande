@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 export function ModalHeading({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
     return (
         <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-theme-accent">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-theme-accent">
                 <Icon size={18} />
             </span>
             <div className="min-w-0">

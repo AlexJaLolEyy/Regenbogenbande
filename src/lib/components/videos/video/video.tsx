@@ -7,7 +7,7 @@ import { CardFooter, HOVER_REVEAL, MediaCard, ParticipantStack, THUMB_ZOOM } fro
 
 export default function VideoComponent({ video }: { video: VideoListItem }) {
   return (
-    <Link href={`/videos/${video.id}`} className="block rounded-2xl focus-visible:outline-2 outline-theme-accent">
+    <Link href={`/videos/${video.id}`} className="block rounded-lg focus-visible:outline-2 outline-theme-accent">
       <MediaCard isNew={video.isSeen === false}>
         {/* Thumbnail */}
         <div className="relative aspect-video overflow-hidden bg-black">

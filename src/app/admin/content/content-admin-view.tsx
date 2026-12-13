@@ -192,7 +192,7 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
 
                     {/* Right: publish by ID */}
                     <div className="lg:pt-[52px]">
-                        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                        <div className="overflow-hidden rounded-lg border border-border bg-card">
                             <div className="border-b border-divider px-5 py-4">
                                 <h2 className="text-base font-semibold text-foreground">Publish by ID</h2>
                                 <p className="text-xs text-muted-foreground">Find a {activeTab} by its ID and change its visibility.</p>
@@ -218,19 +218,19 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                 </form>
 
                                 {!previewItem && !notFound && (
-                                    <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                                    <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                                         The result shows up here. Copy an ID from the address bar of an item page.
                                     </p>
                                 )}
 
                                 {notFound && (
-                                    <p role="alert" className="rounded-xl border border-border bg-default p-4 text-center text-sm text-muted-foreground">
+                                    <p role="alert" className="rounded-lg border border-border bg-default p-4 text-center text-sm text-muted-foreground">
                                         No {activeTab} found with that ID. Check the ID and the selected tab.
                                     </p>
                                 )}
 
                                 {previewItem && (
-                                    <div className="overflow-hidden rounded-xl border border-border">
+                                    <div className="overflow-hidden rounded-lg border border-border">
                                         <div className="relative aspect-video bg-default">
                                             {(activeTab === "video" || activeTab === "picture") && (
                                                 <Image src={(previewItem as Video | Picture).thumbnailUrl} alt="" fill className="object-cover" />
@@ -276,8 +276,8 @@ export default function ContentAdminView({ initialPublished }: { initialPublishe
                                     <p className="text-sm text-muted-foreground">Guests will no longer see it. Members keep access and nothing is deleted.</p>
                                 </Modal.Body>
                                 <Modal.Footer>
-                                    <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                    <Button variant="danger" className="h-11 rounded-xl font-medium" onPress={() => confirmUnpublish(onClose)}>Unpublish</Button>
+                                    <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                    <Button variant="danger" className="h-11 rounded-md font-medium" onPress={() => confirmUnpublish(onClose)}>Unpublish</Button>
                                 </Modal.Footer>
                             </>
                         )}

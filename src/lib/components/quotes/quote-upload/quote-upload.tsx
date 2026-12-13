@@ -128,14 +128,14 @@ export default function QuoteUpload() {
       <PageHeader icon={MessageSquareQuote} title="Add quote" subtitle="Capture a conversation worth remembering" />
 
       <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-2">
-        <div className="flex min-h-[420px] flex-col rounded-2xl border border-border bg-card p-5 md:p-6 xl:min-h-0">
+        <div className="flex min-h-[420px] flex-col rounded-lg border border-border bg-card p-5 md:p-6 xl:min-h-0">
           <h2 className="mb-4 shrink-0 text-lg font-semibold tracking-tight text-foreground">Live preview</h2>
           <div className="flex min-h-0 flex-1 items-center justify-center">
             <QuoteLivePreview messages={messages} participants={participants} className="h-full min-h-[360px] w-full max-h-full" />
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
           <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
             <h1 className="mb-5 text-2xl font-semibold tracking-tight text-foreground">New quote</h1>
 
@@ -171,7 +171,7 @@ export default function QuoteUpload() {
 
           <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
             {uploadStatus.stage !== "idle" && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-xl border border-border bg-default p-4">
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-lg border border-border bg-default p-4">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-foreground">{uploadStatus.message}</span>
                   {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}

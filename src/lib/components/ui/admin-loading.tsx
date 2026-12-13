@@ -11,8 +11,8 @@ import { Skeleton } from "@/src/lib/heroui";
 function AdminLoadingShell({ children }: { children: ReactNode }) {
   return (
     <PageShell variant="default" className="mx-auto w-full max-w-350">
-      <Skeleton className="h-10 w-64 rounded-xl" />
-      <Skeleton className="h-10 w-full max-w-sm rounded-xl" />
+      <Skeleton className="h-10 w-64 rounded-md" />
+      <Skeleton className="h-10 w-full max-w-sm rounded-md" />
       <ListPanel edgeFade>{children}</ListPanel>
     </PageShell>
   );
@@ -37,15 +37,15 @@ export function AdminUsersLoading() {
 export function AdminPublishingLoading() {
   return (
     <PageShell variant="default" className="mx-auto w-full max-w-350">
-      <Skeleton className="h-10 w-72 rounded-xl" />
+      <Skeleton className="h-10 w-72 rounded-md" />
       <div className="grid min-h-0 flex-1 gap-6 lg:grid-cols-3">
         <div className="flex min-h-0 flex-col gap-4 lg:col-span-2">
-          <Skeleton className="h-10 w-full max-w-md rounded-xl" />
+          <Skeleton className="h-10 w-full max-w-md rounded-md" />
           <ListPanel edgeFade>
             <AdminPublishingSkeleton />
           </ListPanel>
         </div>
-        <Skeleton className="h-80 rounded-2xl" />
+        <Skeleton className="h-80 rounded-lg" />
       </div>
     </PageShell>
   );

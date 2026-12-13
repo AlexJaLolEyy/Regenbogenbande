@@ -28,7 +28,7 @@ export const MediaCard = ({
 }) => (
     <div
         className={cn(
-            "group relative overflow-hidden rounded-2xl border border-border bg-card/70 text-card-foreground shadow-sm backdrop-blur-md",
+            "group relative overflow-hidden rounded-lg border border-border bg-card/70 text-card-foreground shadow-sm backdrop-blur-md",
             "transition-[transform,background-color,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-foreground/20 hover:bg-card/90 hover:shadow-lg",
             className
         )}
@@ -172,7 +172,7 @@ export const CardFooter = ({
 );
 /** Shared skeleton card for all list types. `media` = thumbnail aspect class. */
 export const CardSkeleton = ({ media = "aspect-video", className }: { media?: string; className?: string }) => (
-    <div className={cn("overflow-hidden rounded-2xl border border-border bg-card/70", className)}>
+    <div className={cn("overflow-hidden rounded-lg border border-border bg-card/70", className)}>
         <Skeleton className={cn("w-full rounded-none", media)} />
         <div className="space-y-3 p-3">
             <Skeleton className="h-4 w-3/4 rounded" />
@@ -236,7 +236,7 @@ export const ListPanel = ({
     }, [edgeFade, updateFade, children]);
 
     return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-surface/80 shadow-sm">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface/80 shadow-sm">
         <div
             ref={scrollRef}
             onScroll={edgeFade ? updateFade : undefined}

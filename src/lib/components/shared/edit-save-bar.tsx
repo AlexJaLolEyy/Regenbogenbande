@@ -33,7 +33,7 @@ interface EditSaveBarProps {
 /** Sticky bottom bar of the edit forms: dirty hint on the left, Cancel + Save on the right. */
 export function EditSaveBar({ isDirty, isSaving, canSave, cancelHref, error, onSave }: EditSaveBarProps) {
   return (
-    <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
+    <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
       <p className={`text-sm ${error ? "text-danger" : "text-muted-foreground"}`} role="status">
         {error ?? (isDirty ? "Unsaved changes" : "No changes yet")}
       </p>

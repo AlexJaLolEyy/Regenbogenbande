@@ -187,7 +187,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                     subtitle="Group videos and pictures. Quotes do not use categories."
                     actions={
                         <Button
-                            className="h-9 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
+                            className="h-9 rounded-md bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
                             onPress={handleOpenAdd}
                         >
                             <Plus size={16} />
@@ -214,9 +214,9 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
                     >
                         {filteredCategories.map((category) => (
-                            <div key={category.id} className="flex flex-col gap-4 rounded-2xl border border-border bg-card/70 p-4 shadow-sm backdrop-blur-md transition-colors hover:border-foreground/20">
+                            <div key={category.id} className="flex flex-col gap-4 rounded-lg border border-border bg-card/70 p-4 shadow-sm backdrop-blur-md transition-colors hover:border-foreground/20">
                                 <div className="flex items-start gap-4">
-                                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-default text-lg font-semibold uppercase text-muted-foreground">
+                                    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-default text-lg font-semibold uppercase text-muted-foreground">
                                         {category.iconUrl ? (
                                             <Image src={category.iconUrl} alt="" fill className="object-cover" />
                                         ) : (
@@ -228,7 +228,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                         <p className="text-sm text-muted-foreground">{usage(category)}</p>
                                     </div>
                                     <Dropdown>
-                                            <Button isIconOnly size="sm" variant="ghost" aria-label={`Actions for ${category.name}`} className="rounded-xl text-muted-foreground">
+                                            <Button isIconOnly size="sm" variant="ghost" aria-label={`Actions for ${category.name}`} className="rounded-lg text-muted-foreground">
                                                 <MoreVertical size={16} />
                                             </Button>
                                         <Dropdown.Popover placement="bottom end" className="min-w-36">
@@ -291,11 +291,11 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                             if (file) pickFile(file);
                                         }}
                                         className={cn(
-                                            "flex items-center gap-4 rounded-xl border-2 border-dashed p-3 transition-colors",
+                                            "flex items-center gap-4 rounded-lg border-2 border-dashed p-3 transition-colors",
                                             isDragging ? "border-theme-accent bg-accent-soft" : "border-border bg-default/50"
                                         )}
                                     >
-                                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-default text-muted-foreground">
+                                        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-default text-muted-foreground">
                                             {previewUrl ? (
                                                 <Image src={previewUrl} alt="Icon preview" fill unoptimized className="object-cover" />
                                             ) : (
@@ -328,7 +328,7 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 <TextInputField isRequired label="Name" placeholder="e.g. Minecraft, Just Chatting" value={name} onChange={setName} />
                                 <div className="flex flex-col gap-2">
                                     <span className="text-xs text-faint">Preview</span>
-                                    <div className="relative aspect-video w-48 overflow-hidden rounded-xl border border-border bg-default">
+                                    <div className="relative aspect-video w-48 overflow-hidden rounded-lg border border-border bg-default">
                                         <div className="absolute inset-0 bg-linear-to-br from-default to-border" />
                                         <CategoryBadge
                                             overlay
@@ -339,8 +339,8 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 </div>
                                 {error && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-xs font-medium text-danger">{error}</p>}
                             </Modal.Body>                            <Modal.Footer>
-                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button className="h-11 rounded-xl bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isPending={isSubmitting}>
+                                <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                <Button className="h-11 rounded-md bg-primary px-6 font-medium text-primary-foreground" onPress={() => handleSave(onClose)} isPending={isSubmitting}>
                                     {editingCategory ? "Save changes" : "Create category"}
                                 </Button>
                             </Modal.Footer>
@@ -371,8 +371,8 @@ export default function CategoriesAdminView({ initialCategories }: { initialCate
                                 {deleteError && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/10 p-2 text-center text-sm text-danger">{deleteError}</p>}
                             </Modal.Body>
                             <Modal.Footer>
-                                <Button variant="ghost" className="h-11 rounded-xl" onPress={onClose}>Cancel</Button>
-                                <Button variant="danger" className="h-11 rounded-xl font-medium" isDisabled={blocked} onPress={() => handleDelete(onClose)} isPending={isSubmitting}>
+                                <Button variant="ghost" className="h-11 rounded-md" onPress={onClose}>Cancel</Button>
+                                <Button variant="danger" className="h-11 rounded-md font-medium" isDisabled={blocked} onPress={() => handleDelete(onClose)} isPending={isSubmitting}>
                                     Delete
                                 </Button>
                             </Modal.Footer>

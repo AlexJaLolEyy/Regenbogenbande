@@ -15,7 +15,7 @@ export function MemoryGrid({ memories }: { memories: HomeMemory[] }) {
                     <li key={`${m.kind}-${m.id}`}>
                         <Link
                             href={m.href}
-                            className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-border bg-default focus-visible:outline-2 outline-theme-accent"
+                            className="group relative block aspect-[4/3] overflow-hidden rounded-lg border border-border bg-default focus-visible:outline-2 outline-theme-accent"
                         >
                             <NextImage
                                 src={m.thumbnailUrl}

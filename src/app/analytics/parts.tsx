@@ -19,7 +19,7 @@ export const ChartBox = ({ children, empty }: { children: React.ReactNode; empty
     );
 
 export const SectionSkeleton = ({ height = "h-64" }: { height?: string }) => (
-    <div className={`${height} animate-pulse rounded-2xl border border-border bg-default/50`} />
+    <div className={`${height} animate-pulse rounded-lg border border-border bg-default/50`} />
 );
 
 export const contentHref = (type: "video" | "picture" | "quote", id: string) =>

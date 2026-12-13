@@ -87,7 +87,7 @@ function NavSectionBlock({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors duration-150",
+                    "group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150",
                     "outline-theme-accent focus-visible:outline-2",
                     collapsed && "justify-center px-0",
                     active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
@@ -97,7 +97,7 @@ function NavSectionBlock({
                     <motion.span
                       layoutId={indicatorId}
                       transition={reduce ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 400 }}
-                      className="absolute inset-0 rounded-xl bg-foreground/[0.06] dark:bg-white/[0.07]"
+                      className="absolute inset-0 rounded-lg bg-foreground/[0.06] dark:bg-white/[0.07]"
                     />
                   )}
                   <Icon size={18} strokeWidth={STROKE} className="relative shrink-0 text-current" />
@@ -135,14 +135,14 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-16 shrink-0 items-center gap-2 px-4", collapsed && "flex-col justify-center gap-1 px-0")}>
-        <Link href="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-theme-accent focus-visible:outline-2">
+        <Link href="/" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-theme-accent focus-visible:outline-2">
           <NextImage src="/rainbow.svg" alt="Regenbogenbande" width={28} height={28} className="shrink-0" />
           <FadeLabel show={!collapsed} className="text-[15px] font-semibold tracking-tight text-foreground">
             Regenbogenbande
           </FadeLabel>
         </Link>
         {onClose ? (
-          <button type="button" onClick={onClose} aria-label="Close menu" className="ml-auto rounded-xl p-2 text-muted-foreground hover:bg-foreground/[0.05]">
+          <button type="button" onClick={onClose} aria-label="Close menu" className="ml-auto rounded-lg p-2 text-muted-foreground hover:bg-foreground/[0.05]">
             <X size={18} strokeWidth={STROKE} />
           </button>
         ) : (
@@ -154,7 +154,7 @@ function SidebarContent({
               aria-keyshortcuts="["
               title={collapsed ? undefined : "Collapse sidebar ([)"}
               className={cn(
-                "hidden rounded-xl p-1.5 text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-2 outline-theme-accent md:block",
+                "hidden rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-2 outline-theme-accent md:block",
                 !collapsed && "ml-auto shrink-0"
               )}
             >
@@ -176,13 +176,13 @@ function SidebarContent({
         {!collapsed && <p className="px-2 pb-2 text-xs text-faint">Account</p>}
 
         {isPending ? (
-          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-11 rounded-md" />
         ) : session?.user && role !== "guest" ? (
           <UserMenu
             placement="top-start"
             triggerLabel="Open account menu"
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]",
+              "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]",
               collapsed && "justify-center px-0"
             )}
           >
@@ -209,7 +209,7 @@ function SidebarContent({
               href="/login"
               onClick={onNavigate}
               className={cn(
-                "flex h-9 items-center gap-3 rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90",
+                "flex h-9 items-center gap-3 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90",
                 collapsed && "justify-center px-0"
               )}
             >

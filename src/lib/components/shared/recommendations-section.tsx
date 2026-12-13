@@ -25,13 +25,13 @@ function RecommendedPicture({
 }) {
   const { ratio } = pictureMetrics(item);
   return (
-    <div className={tileWidth < columnWidth - 1 ? "flex justify-center rounded-xl bg-default" : undefined}>
+    <div className={tileWidth < columnWidth - 1 ? "flex justify-center rounded-lg bg-default" : undefined}>
       <Link
         href={`/pictures/${item.id}`}
-        className="group block rounded-xl focus-visible:outline-2 outline-theme-accent"
+        className="group block rounded-lg focus-visible:outline-2 outline-theme-accent"
         style={{ width: tileWidth }}
       >
-        <div className="relative overflow-hidden rounded-xl bg-default" style={{ aspectRatio: ratio }}>
+        <div className="relative overflow-hidden rounded-lg bg-default" style={{ aspectRatio: ratio }}>
           <NextImage
             src={item.imageUrl || item.thumbnailUrl}
             alt={item.title || "Picture"}
@@ -126,7 +126,7 @@ export function RecommendationsFallback({
           <div key={i} className={cn("animate-pulse", isStack && "flex gap-3")}>
             <div
               className={cn(
-                "rounded-xl bg-default",
+                "rounded-lg bg-default",
                 isStack ? "aspect-video w-40 shrink-0" : contentType === "video" ? "aspect-video" : "aspect-[4/3]"
               )}
             />

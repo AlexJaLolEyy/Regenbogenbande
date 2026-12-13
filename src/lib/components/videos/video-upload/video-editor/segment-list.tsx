@@ -44,7 +44,7 @@ export function SegmentList({
         <Reorder.Item
           key={seg.id}
           value={seg}
-          className={`flex items-center gap-3 p-3 rounded-xl border cursor-grab active:cursor-grabbing transition-colors ${
+          className={`flex items-center gap-3 p-3 rounded-lg border cursor-grab active:cursor-grabbing transition-colors ${
             seg.id === selectedSegmentId
               ? "bg-default border-theme-accent"
               : "bg-default border-border hover:bg-foreground/10"

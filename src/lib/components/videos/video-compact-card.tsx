@@ -20,13 +20,13 @@ export function VideoCompactCard({ id, title, thumbnailUrl, createdAt, subline, 
         <Link
             href={`/videos/${id}`}
             className={cn(
-                "group rounded-xl focus-visible:outline-2 outline-theme-accent",
+                "group rounded-lg focus-visible:outline-2 outline-theme-accent",
                 row ? "flex gap-3" : "block"
             )}
         >
             <div
                 className={cn(
-                    "relative shrink-0 overflow-hidden rounded-xl border border-border bg-default",
+                    "relative shrink-0 overflow-hidden rounded-lg border border-border bg-default",
                     row ? "aspect-video w-[168px]" : "aspect-video w-full"
                 )}
             >

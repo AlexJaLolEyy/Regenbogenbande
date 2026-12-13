@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-const ChartSkeleton = () => <div className="h-full w-full animate-pulse rounded-xl bg-default" />;
+const ChartSkeleton = () => <div className="h-full w-full animate-pulse rounded-lg bg-default" />;
 
 // Charts are loaded on demand so chart.js stays out of the initial bundle.
 export const UploadsChart = dynamic(() => import("./charts").then((m) => m.UploadsChart), { ssr: false, loading: ChartSkeleton });

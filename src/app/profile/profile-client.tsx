@@ -8,6 +8,7 @@ import { RolePill } from "@/src/lib/components/navigation/role-pill"
 import { PRIMARY_CTA } from "@/src/lib/components/ui/form-kit"
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { useAccent } from "@/src/lib/hooks/use-accent"
+import { useDisplayPref } from "@/src/lib/hooks/use-display-pref"
 import { cn } from "@/src/lib/utils"
 import { Modal } from "@heroui/react";
 import { addToast, Button, Skeleton } from "@/src/lib/heroui";
@@ -23,8 +24,34 @@ import { updateDisplayName, updateProfilePicture } from "./actions"
 
 const ImageCropper = dynamic(
     () => import("@/src/lib/components/pictures/picture-upload/image-cropper").then((m) => ({ default: m.ImageCropper })),
-    { ssr: false, loading: () => <div className="h-[60dvh] animate-pulse rounded-xl bg-default" /> }
+    { ssr: false, loading: () => <div className="h-[60dvh] animate-pulse rounded-lg bg-default" /> }
 )
+
+function PrefGroup({ label, hint, value, onChange, options, mounted }: { label: string; hint: string; value: string; onChange: (v: string) => void; options: { id: string; label: string }[]; mounted: boolean }) {
+    return (
+        <div>
+            <p className="text-sm font-medium">{label}</p>
+            <p className="mb-3 text-xs text-muted-foreground">{hint}</p>
+            <div className="inline-flex gap-1 rounded-lg bg-default p-1" role="radiogroup" aria-label={label}>
+                {options.map((o) => {
+                    const active = mounted && value === o.id
+                    return (
+                        <button
+                            key={o.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => onChange(o.id)}
+                            className={cn("rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 outline-theme-accent", active ? "bg-card font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                        >
+                            {o.label}
+                        </button>
+                    )
+                })}
+            </div>
+        </div>
+    )
+}
 
 const THEME_OPTIONS = [
     { id: "light", label: "Light" },
@@ -34,8 +61,8 @@ const THEME_OPTIONS = [
 
 /** Fixed preview colors, independent of the active theme (same values as globals.css). */
 const PREVIEW_PALETTE = {
-    light: { bg: "#E7E5E0", surface: "#F4F3EF", line: "#D9D6CF", ink: "#1F1F22" },
-    dark: { bg: "#111113", surface: "#1B1B1E", line: "#2A2A2E", ink: "#EDEDEF" },
+    light: { bg: "#F1F1EF", surface: "#FFFFFF", line: "#E3E3E1", ink: "#18181A" },
+    dark: { bg: "#0A0A0A", surface: "#19191A", line: "#2A2A2B", ink: "#EDEDED" },
 } as const
 
 /** Tiny window mock: sidebar + content lines, in fixed preview colors. */
@@ -82,6 +109,8 @@ export default function ProfileClient() {
     const router = useRouter()
     const { theme, setTheme } = useTheme()
     const { accent: activeAccent, setAccent } = useAccent()
+    const { value: surface, setValue: setSurface } = useDisplayPref("surface")
+    const { value: radius, setValue: setRadius } = useDisplayPref("radius")
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [isLoading, setIsLoading] = useState(false)
     const [isUploading, setIsUploading] = useState(false)
@@ -162,7 +191,7 @@ export default function ProfileClient() {
             <PageShell variant="scroll" className="mx-auto w-full max-w-4xl">
                 <Skeleton className="mb-2 h-9 w-40 rounded-lg" />
                 <Skeleton className="mb-10 h-4 w-64 rounded" />
-                <Skeleton className="h-72 rounded-2xl" />
+                <Skeleton className="h-72 rounded-lg" />
             </PageShell>
         )
     }
@@ -209,7 +238,7 @@ export default function ProfileClient() {
                     subtitle="Manage your profile, appearance and account"
                 />
 
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-2xl border border-border bg-card/70 px-6 py-8 shadow-sm backdrop-blur-md md:px-8">
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 rounded-lg border border-border bg-card/70 px-6 py-8 shadow-sm backdrop-blur-md md:px-8">
                     <Section title="Profile" description="Your avatar and the name other people see.">
                         <div className="flex flex-col gap-6">
                             <div className="flex items-center gap-5">
@@ -248,7 +277,7 @@ export default function ProfileClient() {
                         </div>
                     </Section>
 
-                    <Section title="Appearance" description="Theme and accent color. The accent is used sparingly for focus, active items and charts.">
+                    <Section title="Appearance" description="Theme, light surface, corners and accent color. The accent is used sparingly for focus, active items and charts.">
                         <p className="mb-3 text-sm font-medium">Theme</p>
                         <div className="mb-8 grid grid-cols-3 gap-3" role="radiogroup" aria-label="Theme">
                             {THEME_OPTIONS.map(({ id, label }) => {
@@ -261,7 +290,7 @@ export default function ProfileClient() {
                                         aria-checked={active}
                                         onClick={() => setTheme(id)}
                                         className={cn(
-                                            "group flex flex-col gap-2 rounded-xl border p-2 text-left transition-colors focus-visible:outline-2 outline-theme-accent",
+                                            "group flex flex-col gap-2 rounded-lg border p-2 text-left transition-colors focus-visible:outline-2 outline-theme-accent",
                                             active ? "border-theme-accent bg-accent-soft" : "border-border hover:border-foreground/30"
                                         )}
                                     >
@@ -275,6 +304,11 @@ export default function ProfileClient() {
                                     </button>
                                 )
                             })}
+                        </div>
+
+                        <div className="mb-8 grid gap-6 sm:grid-cols-2">
+                            <PrefGroup label="Light surface" hint="Only affects the light theme." value={surface} onChange={setSurface} mounted={mounted} options={[{ id: "cool", label: "Cool" }, { id: "warm", label: "Warm" }]} />
+                            <PrefGroup label="Corners" hint="Rounding of buttons, fields and cards." value={radius} onChange={setRadius} mounted={mounted} options={[{ id: "standard", label: "Standard" }, { id: "soft", label: "Soft" }]} />
                         </div>
 
                         <p className="mb-3 text-sm font-medium">Accent color</p>
@@ -321,7 +355,7 @@ export default function ProfileClient() {
                             <div>
                                 <Button
                                     variant="bordered"
-                                    className="h-11 rounded-xl border-danger/40 px-6 font-medium text-danger hover:bg-danger/10"
+                                    className="h-11 rounded-md border-danger/40 px-6 font-medium text-danger hover:bg-danger/10"
                                     startContent={<LogOut size={18} />}
                                     onPress={handleLogout}
                                 >

@@ -102,7 +102,7 @@ export function UserMenu({
     return (
       <Link
         href="/login"
-        className="inline-flex h-9 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-theme-accent"
+        className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-theme-accent"
       >
         <LogIn size={16} />
         Sign in

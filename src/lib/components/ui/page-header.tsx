@@ -64,13 +64,13 @@ export function PageHeader({
           {backHref && (
             <Link
               href={asRoute(backHref)}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent md:hidden"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-default hover:text-foreground focus-visible:outline-2 outline-theme-accent md:hidden"
               aria-label="Back"
             >
               <ArrowLeft size={16} strokeWidth={ICON_STROKE} />
             </Link>
           )}
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-default text-foreground">
+          <div className="grid size-9 shrink-0 place-items-center rounded-md bg-default text-foreground">
             <Icon size={18} strokeWidth={ICON_STROKE} />
           </div>
           <div className="min-w-0">
@@ -89,7 +89,7 @@ export function ListUploadButton({ href, label }: { href: string; label: string 
   return (
     <Link
       href={asRoute(href)}
-      className="inline-flex h-9 items-center gap-2 rounded-xl bg-foreground px-3.5 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 outline-theme-accent"
+      className="inline-flex h-9 items-center gap-2 rounded-md bg-foreground px-3.5 text-sm font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 outline-theme-accent"
     >
       <Plus size={16} strokeWidth={ICON_STROKE} />
       <span>{label}</span>

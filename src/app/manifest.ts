@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Private media archive for the Regenbogenbande",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f3ef",
-    theme_color: "#f5f3ef",
+    background_color: "#F8F8F7",
+    theme_color: "#F8F8F7",
     icons: [
       {
         src: "/favicon.ico",

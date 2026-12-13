@@ -31,7 +31,7 @@ export function ListPagination({
         aria-label="Previous page"
         disabled={page <= 1}
         onClick={() => onChange(Math.max(1, page - 1))}
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-default disabled:opacity-40"
+        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-default disabled:opacity-40"
       >
         <ChevronLeft size={16} />
       </button>
@@ -42,7 +42,7 @@ export function ListPagination({
           aria-current={p === page ? "page" : undefined}
           onClick={() => onChange(p)}
           className={cn(
-            "flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm",
+            "flex h-9 min-w-9 items-center justify-center rounded-md px-2 text-sm",
             p === page ? "bg-accent-soft font-semibold text-foreground" : "text-muted-foreground hover:bg-default"
           )}
         >
@@ -54,7 +54,7 @@ export function ListPagination({
         aria-label="Next page"
         disabled={page >= totalPages}
         onClick={() => onChange(Math.min(totalPages, page + 1))}
-        className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground hover:bg-default disabled:opacity-40"
+        className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-default disabled:opacity-40"
       >
         <ChevronRight size={16} />
       </button>
