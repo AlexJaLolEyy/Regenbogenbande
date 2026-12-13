@@ -41,7 +41,7 @@ function FadeLabel({ show, children, className }: { show: boolean; children: Rea
 
 function CollapsedTooltip({ label, enabled, children }: { label: string; enabled: boolean; children: React.ReactElement }) {
   return (
-    <Tooltip content={label} placement="right" isDisabled={!enabled} delay={200} closeDelay={0} showArrow>
+    <Tooltip content={label} placement="right" isDisabled={!enabled} delay={300} closeDelay={0} showArrow>
       {children}
     </Tooltip>
   );
@@ -71,11 +71,15 @@ function NavSectionBlock({
   return (
     <div className={className}>
       {!collapsed ? (
-        <h3 className="px-3 pb-1 pt-4 text-xs text-faint">{section.title}</h3>
+        section.title !== "Settings" && (
+          <p id={`nav-${section.title}`} className="px-3 pb-1 pt-4 text-caption text-faint">
+            {section.title}
+          </p>
+        )
       ) : (
-        <div className="mx-3 mb-2 mt-2 h-px bg-divider" />
+        section.title !== "Settings" && <div className="mx-3 mb-2 mt-2 h-px bg-divider" />
       )}
-      <ul className="space-y-1 px-3">
+      <ul aria-labelledby={section.title !== "Settings" ? `nav-${section.title}` : undefined} className="space-y-1 px-3">
         {items.map((item) => {
           const active = isNavActive(item, pathname);
           const Icon = item.icon;
@@ -87,17 +91,17 @@ function NavSectionBlock({
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150",
+                    "group relative flex h-9 items-center gap-3 rounded-md px-3 text-body transition-colors duration-150",
                     "outline-theme-accent focus-visible:outline-2",
                     collapsed && "justify-center px-0",
-                    active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground"
+                    active ? "font-medium text-foreground" : "text-muted-foreground hover:bg-default/50 hover:text-foreground"
                   )}
                 >
                   {active && (
                     <motion.span
                       layoutId={indicatorId}
                       transition={reduce ? { duration: 0 } : { type: "spring", damping: 30, stiffness: 400 }}
-                      className="absolute inset-0 rounded-lg bg-foreground/[0.06] dark:bg-white/[0.07]"
+                      className="absolute inset-0 rounded-md bg-card shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:shadow-none"
                     />
                   )}
                   <Icon size={18} strokeWidth={STROKE} className="relative shrink-0 text-current" />
@@ -131,6 +135,7 @@ function SidebarContent({
   const { toggleCollapsed } = useSidebar();
   const browse = NAV_SECTIONS.find((s) => s.title === "Browse")!;
   const manage = NAV_SECTIONS.find((s) => s.title === "Manage")!;
+  const settings = NAV_SECTIONS.find((s) => s.title === "Settings")!;
 
   return (
     <div className="flex h-full flex-col">
@@ -170,10 +175,10 @@ function SidebarContent({
 
       <nav className="mt-auto shrink-0">
         <NavSectionBlock section={manage} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} />
+        <NavSectionBlock section={settings} collapsed={collapsed} indicatorId={indicatorId} pathname={pathname} onNavigate={onNavigate} className="pt-1" />
       </nav>
 
-      <div className="shrink-0 border-t border-border/70 p-3">
-        {!collapsed && <p className="px-2 pb-2 text-xs text-faint">Account</p>}
+      <div className="shrink-0 p-3">
 
         {isPending ? (
           <Skeleton className="h-11 rounded-md" />
@@ -182,7 +187,7 @@ function SidebarContent({
             placement="top-start"
             triggerLabel="Open account menu"
             className={cn(
-              "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-foreground/[0.05]",
+              "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-default/50",
               collapsed && "justify-center px-0"
             )}
           >
@@ -190,13 +195,13 @@ function SidebarContent({
               <UserAvatar
                 src={session.user.image || undefined}
                 name={session.user.name?.[0]?.toUpperCase() || "U"}
-                className="h-9 w-9 shrink-0"
+                className="h-8 w-8 shrink-0"
               />
               {!collapsed && (
                 <>
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-                    <span className="max-w-full truncate text-sm font-medium text-foreground">{session.user.name}</span>
-                    <span className="text-xs text-muted-foreground">{ROLE_META[role].label}</span>
+                    <span className="max-w-full truncate text-body font-medium text-foreground">{session.user.name}</span>
+                    <span className="text-caption text-muted-foreground">{ROLE_META[role].label}</span>
                   </span>
                   <ChevronsUpDown size={16} strokeWidth={STROKE} className="shrink-0 text-muted-foreground" />
                 </>
@@ -209,7 +214,7 @@ function SidebarContent({
               href="/login"
               onClick={onNavigate}
               className={cn(
-                "flex h-9 items-center gap-3 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90",
+                "flex h-9 items-center gap-3 rounded-md bg-primary px-3 text-body font-medium text-primary-foreground transition-opacity hover:opacity-90",
                 collapsed && "justify-center px-0"
               )}
             >
@@ -263,7 +268,7 @@ export function MainSidebar() {
               exit={{ opacity: 0 }}
               transition={{ duration: DURATION.base, ease: EASE }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-50 bg-black/50 md:hidden"
             />
             <motion.aside
               initial={{ x: "-100%" }}
