@@ -67,5 +67,5 @@ bunx tsc --noEmit
 
 ## Other docs
 
-- `PRISMA_SCHEMA_EXPLAINED.md`, `PRISMA_FUNCTIONS_EXPLAINED.md`, `VIDEO_OPTIMIZATION_*.md`, `DESIGN.md`: written for the earlier version of the project; kept for background and may be outdated.
-- `NEON_OBSIDIAN_DESIGN.md`: design notes.
+- `PRISMA_SCHEMA_EXPLAINED.md`, `PRISMA_FUNCTIONS_EXPLAINED.md`, `VIDEO_OPTIMIZATION_*.md`: written for the earlier version of the project; kept for background and may be outdated.
+- `DESIGN.md`, `DECISIONS.md`, `PRODUCT.md`: the current design system, Alex's final design picks and the product context. Follow these for any UI work.
