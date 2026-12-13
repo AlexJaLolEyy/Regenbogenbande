@@ -19,13 +19,13 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
 
   return (
     <Link href={`/quotes/${quote.id}`} className="mb-3 block md:mb-4 h-full rounded-lg focus-visible:outline-2 outline-theme-accent">
-      <MediaCard isNew={quote.isSeen === false} className="flex break-inside-avoid flex-col">
-        <div className="flex-1 space-y-3 bg-surface px-5 pb-4 pt-5">
+      <MediaCard className="flex break-inside-avoid flex-col">
+        <div className="flex-1 space-y-3 p-4">
           {displayMessages.map((msg, idx) => {
             if (msg.isContext) {
               return (
                 <div key={msg.id} className="flex w-full justify-center px-2">
-                  <div className="max-w-[90%] rounded-full border border-border bg-default px-4 py-1.5 text-center text-caption italic text-muted-foreground">
+                  <div className="max-w-[90%] text-center text-meta italic text-muted-foreground">
                     {msg.message}
                   </div>
                 </div>
@@ -44,13 +44,12 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
                 />
                 <div
                   className={cn(
-                    'max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-lg border border-border p-3 text-sm leading-relaxed',
-                    idx === 0 && 'text-base',
-                    isRight ? 'rounded-tr-none bg-default' : 'rounded-tl-none bg-card'
+                    'max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-lg bg-default p-3 text-body-lg leading-relaxed',
+                    isRight ? 'rounded-br-sm' : 'rounded-bl-sm'
                   )}
                 >
                   {!sameAsPrev && (
-                    <span className="mb-1 block text-caption font-medium text-muted-foreground">{msg.user.username}</span>
+                    <span className="mb-0.5 block text-caption font-medium text-muted-foreground">{msg.user.username}</span>
                   )}
                   {msg.message}
                 </div>
@@ -67,38 +66,22 @@ export default function QuoteComponent({ quote }: { quote: QuoteListItem }) {
 
 function QuoteCardFooter({ quote, remaining }: { quote: QuoteListItem; remaining: number }) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-divider bg-card px-4 py-3">
-      <UploaderBlock user={quote.uploadedBy} />
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <div className="flex items-center gap-3">
-          {remaining > 0 && (
-            <span className="rounded-full bg-default px-2 py-0.5 text-caption font-medium text-muted-foreground">
-              +{remaining}
-            </span>
-          )}
-          <Views count={quote.views} />
-          <Rating value={quote.averageRating} />
-        </div>
-        <span className="text-xs text-muted-foreground" title={formatDate(quote.createdAt)}>
-          {relativeDate(quote.createdAt)}
+    <div className="mx-4 flex shrink-0 items-center justify-between gap-3 border-t border-divider py-3">
+      <p className="flex min-w-0 items-center gap-1.5 truncate text-meta tabular-nums text-muted-foreground" title={formatDate(quote.createdAt)}>
+        {quote.isSeen === false && (
+          <span className="size-1.5 shrink-0 rounded-full bg-theme-accent">
+            <span className="sr-only">New</span>
+          </span>
+        )}
+        <span className="truncate">
+          {quote.uploadedBy?.username || "Unknown"} · {relativeDate(quote.createdAt)}
         </span>
+      </p>
+      <div className="flex shrink-0 items-center gap-3">
+        {remaining > 0 && <span className="text-caption font-medium text-muted-foreground">+{remaining}</span>}
+        <Views count={quote.views} />
+        <Rating value={quote.averageRating} />
       </div>
     </div>
-  );
-}
-
-function UploaderBlock({ user }: { user: QuoteListItem["uploadedBy"] }) {
-  return (
-    <span className="flex min-w-0 items-center gap-2.5">
-      <UserAvatar
-        src={user?.profilePicture || undefined}
-        name={user?.username?.[0]?.toUpperCase() || "?"}
-        className="h-9 w-9 shrink-0 text-sm"
-      />
-      <span className="flex min-w-0 flex-col leading-tight">
-        <span className="text-caption text-muted-foreground">Uploaded by</span>
-        <span className="truncate text-sm font-medium text-foreground">{user?.username || "Unknown"}</span>
-      </span>
-    </span>
   );
 }
