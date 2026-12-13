@@ -11,9 +11,9 @@ import { Rating } from "../shared/rating";
 
 /** One grid language for every media list (videos, pictures, quotes). */
 export const LIST_GRID =
-    "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-6";
+    "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3 md:gap-4";
 export const LIST_MASONRY =
-    "columns-1 md:columns-2 lg:columns-3 2xl:columns-4 gap-6";
+    "columns-1 md:columns-2 lg:columns-3 2xl:columns-4 gap-3 md:gap-4";
 
 /** Card surface: opaque token fill, border darkens on hover. */
 export const MediaCard = ({
@@ -236,11 +236,11 @@ export const ListPanel = ({
     }, [edgeFade, updateFade, children]);
 
     return (
-    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-surface/80 shadow-sm">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div
             ref={scrollRef}
             onScroll={edgeFade ? updateFade : undefined}
-            className="flex-1 overflow-y-auto p-4 scrollbar-hide md:p-6"
+            className="flex-1 overflow-y-auto overscroll-contain scrollbar-hide"
         >
             {(title || subtitle || headerRight) && (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pl-1">
@@ -260,14 +260,14 @@ export const ListPanel = ({
                 <div
                     aria-hidden
                     className={cn(
-                        "pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-linear-to-b from-surface to-transparent transition-opacity duration-150",
+                        "pointer-events-none absolute inset-x-0 top-0 z-10 h-8 bg-linear-to-b from-background to-transparent transition-opacity duration-150",
                         fade.top ? "opacity-100" : "opacity-0"
                     )}
                 />
                 <div
                     aria-hidden
                     className={cn(
-                        "pointer-events-none absolute inset-x-0 z-10 h-8 bg-linear-to-t from-surface to-transparent transition-opacity duration-150",
+                        "pointer-events-none absolute inset-x-0 z-10 h-8 bg-linear-to-t from-background to-transparent transition-opacity duration-150",
                         footer ? "bottom-10" : "bottom-0",
                         fade.bottom ? "opacity-100" : "opacity-0"
                     )}
@@ -275,7 +275,7 @@ export const ListPanel = ({
             </>
         )}
         {footer && (
-            <div className="z-10 flex shrink-0 justify-center border-t border-divider py-2">
+            <div className="z-10 flex shrink-0 justify-center border-t border-divider bg-background py-2">
                 {footer}
             </div>
         )}
