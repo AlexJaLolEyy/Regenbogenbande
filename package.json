@@ -15,7 +15,9 @@
     "analyze:webpack": "next build --webpack",
     "audit:pages": "unlighthouse --site http://127.0.0.1:3000",
     "perf:network": "bun run scripts/perf/network-report.ts",
-    "perf:setup": "playwright install chromium"
+    "perf:setup": "playwright install chromium",
+    "dev:seed": "bun run scripts/dev/seed.ts",
+    "dev:screens": "bun run scripts/dev/screens.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1085.0",
@@ -55,6 +57,7 @@
     "zod": "^4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/bundle-analyzer": "^16.5.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/typography": "^0.5.20",

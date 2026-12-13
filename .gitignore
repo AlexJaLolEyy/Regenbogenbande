@@ -62,3 +62,7 @@ skills-lock.json
 
 /components*
 !.env.example
+
+# local dev seed output
+/public/dev-media/
+/.dev-session
