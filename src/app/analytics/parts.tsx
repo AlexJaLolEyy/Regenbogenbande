@@ -5,15 +5,15 @@ import Link from "next/link";
 import React from "react";
 
 export const Section = ({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) => (
-    <Surface className={`p-6 ${className ?? ""}`}>
-        <h3 className="mb-4 text-sm font-medium text-muted-foreground">{title}</h3>
+    <Surface className={`p-5 ${className ?? ""}`}>
+        <h2 className="mb-4 text-body font-medium text-muted-foreground">{title}</h2>
         {children}
     </Surface>
 );
 
 export const ChartBox = ({ children, empty }: { children: React.ReactNode; empty?: boolean }) =>
     empty ? (
-        <p className="py-10 text-center text-sm text-faint">No data for this period yet.</p>
+        <p className="py-10 text-center text-body text-faint">No data for this period yet.</p>
     ) : (
         <div className="h-64">{children}</div>
     );
