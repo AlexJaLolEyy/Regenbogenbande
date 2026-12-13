@@ -60,8 +60,8 @@ export function PageHeader({
         </nav>
       )}
 
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 flex-1 basis-40 items-center gap-3">
           {backHref && (
             <Link
               href={asRoute(backHref)}
@@ -73,7 +73,7 @@ export function PageHeader({
           )}
           <div className="flex min-w-0 items-baseline gap-2">
             <h1 className="truncate text-h1 font-semibold text-foreground">{title}</h1>
-            {subtitle && <p className="truncate text-meta text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="truncate text-meta text-muted-foreground max-sm:hidden">{subtitle}</p>}
           </div>
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

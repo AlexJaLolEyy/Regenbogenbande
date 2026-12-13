@@ -20,6 +20,8 @@ const RANGE_LABELS: Record<(typeof RANGE_KEYS)[number], string> = {
     all: "All time",
 };
 
+const RANGE_SHORT: Record<(typeof RANGE_KEYS)[number], string> = { "7d": "7d", "30d": "30d", "90d": "90d", "1y": "1y", all: "All" };
+
 export default async function AnalyticsPage({
     searchParams,
 }: {
@@ -57,7 +59,7 @@ export default async function AnalyticsPage({
                         <SegmentedControl
                             aria-label="Range"
                             value={rangeKey}
-                            items={RANGE_KEYS.map((r) => ({ key: r, label: RANGE_LABELS[r], href: href(tab, r) }))}
+                            items={RANGE_KEYS.map((r) => ({ key: r, label: <><span className="md:hidden" aria-hidden>{RANGE_SHORT[r]}</span><span className="hidden md:inline">{RANGE_LABELS[r]}</span><span className="sr-only md:hidden">{RANGE_LABELS[r]}</span></>, href: href(tab, r) }))}
                         />
                     </div>
                 }

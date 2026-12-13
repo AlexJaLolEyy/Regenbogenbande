@@ -16,20 +16,13 @@ interface StatTileProps {
     className?: string;
 }
 
-export const StatTile = ({ label, value, hint, delta, color, icon: Icon, className }: StatTileProps) => (
+export const StatTile = ({ label, value, hint, delta, color, className }: StatTileProps) => (
     <div className={cn("flex flex-col rounded-lg border border-border bg-card p-5", className)}>
-        <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-xs text-faint">{label}</p>
-            {Icon && (
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-soft text-theme-accent">
-                    <Icon size={14} />
-                </span>
-            )}
-        </div>
-        <p className="text-3xl font-semibold tracking-tight tabular-nums" style={color ? { color } : undefined}>
+        <p className="mb-1 text-meta text-muted-foreground">{label}</p>
+        <p className="text-h1 font-semibold tabular-nums" style={color ? { color } : undefined}>
             {value}
         </p>
-        <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="mt-1 flex items-center gap-2 text-meta text-muted-foreground">
             {delta != null && (
                 <span
                     className={cn(

@@ -59,6 +59,8 @@ export function UploadsChart({ data }: { data: SeriesPoint[] }) {
     const palette = { video: colors.accent, picture: colors.success, quote: colors.warning };
     return (
         <Bar
+            role="img"
+            aria-label="Uploads over time, stacked by type"
             data={{
                 labels: data.map((d) => formatDate(d.date)),
                 datasets: (["video", "picture", "quote"] as const).map((k) => ({
@@ -71,7 +73,7 @@ export function UploadsChart({ data }: { data: SeriesPoint[] }) {
             }}
             options={{
                 ...options,
-                plugins: { legend: { display: true, position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 11 } } } },
+                plugins: { legend: { display: true, position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 12 } } } },
                 scales: { ...options.scales, x: { ...options.scales.x, stacked: true }, y: { ...options.scales.y, stacked: true } },
             }}
         />
@@ -82,6 +84,8 @@ export function ViewsChart({ data }: { data: SeriesPoint[] }) {
     const { colors, options } = useBaseOptions();
     return (
         <Line
+            role="img"
+            aria-label="Views over time"
             data={{
                 labels: data.map((d) => formatDate(d.date)),
                 datasets: [
@@ -89,7 +93,7 @@ export function ViewsChart({ data }: { data: SeriesPoint[] }) {
                         label: "Views",
                         data: data.map((d) => Number(d.views ?? 0)),
                         borderColor: colors.accent,
-                        backgroundColor: `color-mix(in srgb, ${colors.accent} 15%, transparent)`,
+                        backgroundColor: `color-mix(in srgb, ${colors.accent} 12%, transparent)`,
                         fill: true,
                         tension: 0.35,
                         pointRadius: 2,
@@ -105,6 +109,8 @@ export function RatingBars({ received, given }: { received: number[]; given: num
     const { colors, options } = useBaseOptions();
     return (
         <Bar
+            role="img"
+            aria-label="Ratings received and given, 1 to 5 stars"
             data={{
                 labels: ["1★", "2★", "3★", "4★", "5★"],
                 datasets: [
@@ -114,7 +120,7 @@ export function RatingBars({ received, given }: { received: number[]; given: num
             }}
             options={{
                 ...options,
-                plugins: { legend: { display: true, position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 11 } } } },
+                plugins: { legend: { display: true, position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 12 } } } },
             }}
         />
     );
@@ -124,6 +130,8 @@ export function TypeDoughnut({ video, picture, quote }: { video: number; picture
     const colors = useChartColors();
     return (
         <Doughnut
+            role="img"
+            aria-label="Share of videos, pictures and quotes"
             data={{
                 labels: ["Videos", "Pictures", "Quotes"],
                 datasets: [
@@ -138,7 +146,7 @@ export function TypeDoughnut({ video, picture, quote }: { video: number; picture
             options={{
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 11 }, padding: 16 } } },
+                plugins: { legend: { position: "bottom", labels: { color: colors.tick, usePointStyle: true, font: { size: 12 }, padding: 16 } } },
             }}
         />
     );
