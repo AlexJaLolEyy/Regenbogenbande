@@ -1,14 +1,5 @@
 /* Design lab only. Each option overrides token variables for its own subtree; nothing here touches the app tokens. */
 
-/* Type scale from DESIGN.md section 3, defined here until DP-4 adds the real text tokens (then delete this block). */
-.text-caption { font-size: 12px; line-height: 16px; }
-.text-meta { font-size: 13px; line-height: 18px; }
-.text-body { font-size: 14px; line-height: 20px; }
-.text-body-lg { font-size: 16px; line-height: 24px; }
-.text-title-sm { font-size: 15px; line-height: 20px; font-weight: 500; }
-.text-title { font-size: 18px; line-height: 24px; }
-.text-h1 { font-size: 24px; line-height: 32px; letter-spacing: -0.015em; }
-
 .lab-opt { color: var(--foreground); }
 
 /* 1. Palette: light */

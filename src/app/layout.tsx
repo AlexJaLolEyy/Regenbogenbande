@@ -2,7 +2,7 @@ import { AppShell } from '@/src/lib/components/navigation/app-shell';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import { getSiteUrl } from '@/src/lib/site-url';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 
@@ -23,6 +23,13 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F8F8F7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0F0F10' },
+  ],
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -35,10 +42,10 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <head>
-        {/* Apply the saved accent before first paint to avoid a flash */}
+        {/* Apply the saved accent, light surface and radius before first paint to avoid a flash */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var a=localStorage.getItem("accent");if(a)document.documentElement.setAttribute("data-accent",a)}catch(e){}`,
+            __html: `try{var d=document.documentElement,a=localStorage.getItem("accent"),s=localStorage.getItem("surface"),r=localStorage.getItem("radius");if(a)d.setAttribute("data-accent",a);if(s)d.setAttribute("data-surface",s);if(r)d.setAttribute("data-radius",r)}catch(e){}`,
           }}
         />
       </head>

@@ -6,6 +6,24 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  /* Type scale (DESIGN.md 3). No text below 12 px. */
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-meta: 13px;
+  --text-meta--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-title-sm: 15px;
+  --text-title-sm--line-height: 20px;
+  --text-title: 18px;
+  --text-title--line-height: 24px;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-display: 36px;
+  --text-display--line-height: 40px;
+
   --animate-marquee: marquee var(--duration) linear infinite;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
 
@@ -54,15 +72,15 @@
 
 @layer base {
   h1 {
-    @apply text-2xl font-bold;
+    @apply text-h1 font-semibold tracking-[-0.015em];
   }
 
   h2 {
-    @apply text-xl font-bold;
+    @apply text-title font-semibold;
   }
 
   h3 {
-    @apply text-lg font-semibold;
+    @apply text-title-sm font-medium;
   }
 
   * {
@@ -82,13 +100,10 @@ body {
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
   --color-background: var(--background);
   --color-shell: var(--shell);
   --color-foreground: var(--foreground);
@@ -108,6 +123,9 @@ body {
   --color-muted-foreground: var(--muted-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -122,39 +140,12 @@ body {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0px);
-    }
-
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  --animate-shine: shine var(--duration) infinite linear
-;
-  @keyframes shine {
-  0% {
-    background-position: 0% 0%;
-    }
-  50% {
-    background-position: 100% 100%;
-    }
-  to {
-    background-position: 0% 0%;
-    }
-  }
 }
 
 /* ------------------------------------------------------------------
-   Semantic tokens. Base = neutral / accent-agnostic.
-   Light: vanilla-bone. Dark: blue-charcoal. Never inline hex in components.
-   Surfaces: background -> surface (content box) -> card -> elevated.
-
+   Semantic tokens: see DESIGN.md (2.2 surfaces, 2.3 text, 2.4 accent,
+   2.5 status). Never inline hex in components.
+   Surfaces: shell -> background -> surface -> card -> elevated.
    These live in @layer theme, after @heroui/styles, as the HeroUI v3
    theming guide asks. HeroUI reads some names with a fixed meaning, so
    they are set from this palette, never reused for something else:
@@ -168,137 +159,154 @@ body {
   :root,
   .light {
     color-scheme: light;
-    --radius: 0.75rem;
-    --field-radius: var(--radius);
+    /* Radius scale A (6/8/12/16). data-radius="soft" below switches to 8/12/16/20. */
+    --radius: 0.5rem;
+    --field-radius: 0.5rem;
+    --r-sm: 6px;
+    --r-md: 8px;
+    --r-lg: 12px;
+    --r-xl: 16px;
     --field-border-width: 1px;
-
-    --shell: #DEDBD4;
-    --background: #EAE8E3;
-    --surface: #EEECE8;
-    --surface-secondary: #E8E5E0;
-    --surface-tertiary: #E3E0DA;
-    --card: #F2F0EC;
-    --elevated: #F6F5F2;
+    --disabled-opacity: 0.5;
+    --skeleton-animation: pulse;
+    --shell: #F1F1EF;
+    --background: #F8F8F7;
+    --surface: #FCFCFB;
+    --default: #EDEFF1;
+    --default-hover: #E4E7EA;
+    --surface-secondary: var(--default);
+    --surface-tertiary: var(--default-hover);
+    --card: #FFFFFF;
+    --elevated: #FFFFFF;
     --popover: var(--elevated);
     --overlay: var(--elevated);
     --overlay-foreground: var(--foreground);
-
-    --foreground: #1F1F22;
-    --card-foreground: #1F1F22;
-    --popover-foreground: #1F1F22;
-    --muted-foreground: #66635C;
+    --foreground: #18181A;
+    --card-foreground: #18181A;
+    --popover-foreground: #18181A;
+    --muted-foreground: #5C5C5F;
     --muted: var(--muted-foreground);
-    --faint: #8C887F;
-
-    --border: #D7D3CB;
-    --divider: #E0DDD6;
+    --faint: #6B6B6E;
+    --border: #E3E3E1;
+    --border-strong: #D2D2CF;
+    --divider: #ECECEA;
     --separator: var(--divider);
-
-    --primary: #1F1F22;
-    --primary-foreground: #EEECE8;
-    --default: #E3E0DA;
-    --default-foreground: #1F1F22;
-
+    --primary: #18181A;
+    --primary-foreground: #F8F8F7;
+    --default-foreground: #18181A;
     --field-background: var(--default);
     --field-foreground: var(--foreground);
     --field-placeholder: var(--faint);
     --field-border: var(--border);
     --field-shadow: none;
-
+    --surface-shadow: none;
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.12), 0 1px 3px rgb(0 0 0 / 0.08);
+    --shadow-frame: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.12);
+    --overlay-shadow: var(--shadow-overlay);
+    --backdrop: rgb(0 0 0 / 0.5);
     --segment: var(--elevated);
     --segment-foreground: var(--foreground);
     --link: var(--foreground);
-
     --success: #3F7D5B;
     --success-foreground: #FFFFFF;
-    --warning: #C08A3E;
-    --warning-foreground: #1F1F22;
+    --warning: #946520;
+    --warning-foreground: #FFFFFF;
     --danger: #B4433E;
     --danger-foreground: #FFFFFF;
+    --info: #3A6EA5;
+    --info-foreground: #FFFFFF;
     --destructive: var(--danger);
-    --gold: #E0A93B;
-
+    --gold: #A87814;
     /* Accent: neutral until a theme is selected via [data-accent] */
-    --theme-accent: #1F1F22;
+    --theme-accent: #18181A;
     --accent: var(--theme-accent);
     --accent-foreground: var(--primary-foreground);
     --focus: var(--theme-accent);
     --ring: var(--theme-accent);
-    /* Neutral light aura (hero/login when accent = default) */
+    /* Neutral aura, removed with AccentAura (DP-7) */
     --aura-1: #7F9BD0;
     --aura-2: #C9A0B8;
     --discord: #5865F2;
-
     --chart-1: var(--theme-accent);
-    --chart-2: #3F7D5B;
-    --chart-3: #C08A3E;
-    --chart-4: #66635C;
-    --chart-5: #B4433E;
-
-    --sidebar: color-mix(in srgb, #EEECE8 80%, transparent);
-    --sidebar-foreground: #1F1F22;
-    --sidebar-primary: #1F1F22;
-    --sidebar-primary-foreground: #EEECE8;
-    --sidebar-accent: #E2DFD9;
-    --sidebar-accent-foreground: #1F1F22;
-    --sidebar-border: #D9D6CF;
+    --chart-2: var(--success);
+    --chart-3: var(--warning);
+    --chart-4: var(--muted-foreground);
+    --chart-5: var(--danger);
+    --sidebar: var(--shell);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--default);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
     --sidebar-ring: var(--theme-accent);
   }
-
   .dark {
     color-scheme: dark;
-    --shell: #0B0B0D;
-    --background: #111113;
-    --surface: #161618;
-    --surface-secondary: #1B1B1E;
-    --surface-tertiary: #222225;
-    --card: #1B1B1E;
-    --elevated: #222225;
-
-    --foreground: #EDEDEF;
-    --card-foreground: #EDEDEF;
-    --popover-foreground: #EDEDEF;
-    --muted-foreground: #A1A1A8;
-    --faint: #6E6E76;
-
-    --border: #2A2A2E;
-    --divider: #202023;
-
-    --primary: #EDEDEF;
-    --primary-foreground: #111113;
-    --default: #222225;
-    --default-foreground: #EDEDEF;
-
-    --segment: #2E2E32;
-
-    --theme-accent: #EDEDEF;
-
-    --chart-2: #4E9A73;
-    --chart-3: #D09A4C;
-    --chart-4: #A1A1A8;
-    --chart-5: #CC5A54;
-
-    --sidebar: color-mix(in srgb, #161618 80%, transparent);
-    --sidebar-foreground: #EDEDEF;
-    --sidebar-primary: #EDEDEF;
-    --sidebar-primary-foreground: #111113;
-    --sidebar-accent: #222225;
-    --sidebar-accent-foreground: #EDEDEF;
-    --sidebar-border: #2A2A2E;
+    --shell: #0A0A0A;
+    --background: #0F0F10;
+    --surface: #141415;
+    --default: #232324;
+    --default-hover: #2B2B2C;
+    --card: #19191A;
+    --elevated: #202021;
+    --foreground: #EDEDED;
+    --card-foreground: #EDEDED;
+    --popover-foreground: #EDEDED;
+    --muted-foreground: #A1A1A1;
+    --faint: #8B8B8B;
+    --border: #2A2A2B;
+    --border-strong: #3A3A3B;
+    --divider: #1F1F20;
+    --primary: #EDEDED;
+    --primary-foreground: #0F0F10;
+    --default-foreground: #EDEDED;
+    --segment: var(--default-hover);
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.03);
+    --backdrop: rgb(0 0 0 / 0.7);
+    --success: #4E9A73;
+    --success-foreground: #0F0F10;
+    --warning: #D09A4C;
+    --warning-foreground: #0F0F10;
+    --danger: #D0625C;
+    --danger-foreground: #0F0F10;
+    --info: #6A9BD1;
+    --info-foreground: #0F0F10;
+    --gold: #E0A93B;
+    --theme-accent: #EDEDED;
   }
-
+  /* Soft radius option (Settings): the same scale one step rounder. */
+  html[data-radius="soft"] {
+    --radius: 0.75rem;
+    --field-radius: 0.75rem;
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 20px;
+  }
+  /* Warm light surface option (Settings, lab palette B). Tokens only; dark is unaffected. */
+  html[data-surface="warm"]:not(.dark) {
+    --shell: #F2F0ED;
+    --background: #F9F8F6;
+    --surface: #FDFCFA;
+    --default: #F0EFEC;
+    --default-hover: #E7E5E0;
+    --border: #E6E4E0;
+    --border-strong: #D6D3CD;
+    --divider: #EEECE8;
+  }
   /* ------------------------------------------------------------------
      Selectable accent themes. Applied as <html data-accent="ocean">.
-     Used sparingly: focus rings, active nav/tab indicator, selection,
-     links, charts, primary buttons.
+     Values and contrast checks: DESIGN.md 2.4. Used for the primary button,
+     focus ring, selected tab, links in text, "new" dots and chart series 1.
      ------------------------------------------------------------------ */
-  html[data-accent="ocean"]  { --theme-accent: #3877B8; }
+  html[data-accent="ocean"]  { --theme-accent: #3470AE; }
   html[data-accent="forest"] { --theme-accent: #3A7455; }
-  html[data-accent="teal"]   { --theme-accent: #2A8383; }
+  html[data-accent="teal"]   { --theme-accent: #267A7A; }
   html[data-accent="wine"]   { --theme-accent: #913644; }
-  html[data-accent="pink"]   { --theme-accent: #B8607F; }
+  html[data-accent="pink"]   { --theme-accent: #A44E6C; }
   html[data-accent="violet"] { --theme-accent: #6E5EBA; }
-
   html.dark[data-accent="ocean"]  { --theme-accent: #5B9BDB; }
   html.dark[data-accent="forest"] { --theme-accent: #54A07A; }
   html.dark[data-accent="teal"]   { --theme-accent: #44AFAF; }
@@ -306,37 +314,61 @@ body {
   html.dark[data-accent="pink"]   { --theme-accent: #DB86A6; }
   html.dark[data-accent="violet"] { --theme-accent: #978ADB; }
   html[data-accent] {
-    /* Coloured accents carry white text; the neutral accent keeps the inverted pair above. */
+    /* White text on the light accents, near-black on the dark ones (contrast, DESIGN.md 2.4). */
     --accent-foreground: #FFFFFF;
     --aura-1: var(--theme-accent);
     --aura-2: color-mix(in srgb, var(--theme-accent) 60%, #6B8FA3);
   }
+  html.dark[data-accent] {
+    --accent-foreground: #0F0F10;
+  }
 }
+
 ::selection {
   background: color-mix(in srgb, var(--theme-accent) 30%, transparent);
 }
-
-
 
 ::view-transition-old(root), ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
 }
+
+/* Motion tokens (DESIGN.md 9). Reduced motion zeroes the durations. */
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+  --dur-page: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-page: 0ms;
+  }
+}
+
 /* Accent swatches in Settings: sets --swatch (light shades; dark overrides below). */
-[data-swatch="neutral"] { --swatch: #1F1F22; }
-[data-swatch="ocean"]   { --swatch: #3877B8; }
+[data-swatch="neutral"] { --swatch: #18181A; }
+[data-swatch="ocean"]   { --swatch: #3470AE; }
 [data-swatch="forest"]  { --swatch: #3A7455; }
-[data-swatch="teal"]    { --swatch: #2A8383; }
+[data-swatch="teal"]    { --swatch: #267A7A; }
 [data-swatch="wine"]    { --swatch: #913644; }
-[data-swatch="pink"]    { --swatch: #B8607F; }
+[data-swatch="pink"]    { --swatch: #A44E6C; }
 [data-swatch="violet"]  { --swatch: #6E5EBA; }
-html.dark [data-swatch="neutral"] { --swatch: #EDEDEF; }
+html.dark [data-swatch="neutral"] { --swatch: #EDEDED; }
 html.dark [data-swatch="ocean"]   { --swatch: #5B9BDB; }
 html.dark [data-swatch="forest"]  { --swatch: #54A07A; }
 html.dark [data-swatch="teal"]    { --swatch: #44AFAF; }
 html.dark [data-swatch="wine"]    { --swatch: #C25A69; }
 html.dark [data-swatch="pink"]    { --swatch: #DB86A6; }
 html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
+
 @keyframes aura-drift-a { 0%,100% { transform: translate3d(-8%, -6%, 0) scale(1); } 50% { transform: translate3d(10%, 8%, 0) scale(1.12); } }
 @keyframes aura-drift-b { 0%,100% { transform: translate3d(8%, 4%, 0) scale(1.05); } 50% { transform: translate3d(-10%, -8%, 0) scale(0.95); } }
 @keyframes aura-drift-c { 0%,100% { transform: translate3d(0, 8%, 0) scale(0.95); } 50% { transform: translate3d(6%, -10%, 0) scale(1.1); } }
@@ -344,7 +376,7 @@ html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
 /* Vidstack player: neutral white controls on the black stage, accent progress when an accent is chosen. */
 .video-player {
   --video-brand: #fff;
-  --video-border-radius: 1rem;
+  --video-border-radius: var(--r-lg);
   --video-font-family: inherit;
   --video-controls-color: #fff;
   background: #000;
@@ -353,14 +385,13 @@ html[data-accent] .video-player { --video-brand: var(--theme-accent); }
 
 /* HeroUI component overrides (BEM, per the v3 theming guide). */
 @layer components {
-  /* Buttons keep the product's 12 px corner instead of HeroUI's pill. */
   .button {
-    @apply rounded-xl;
+    @apply rounded-md;
   }
 
   /* Dialogs and menus: one neutral surface with a hairline border. */
   .modal__dialog {
-    @apply rounded-2xl border border-border p-6;
+    @apply rounded-xl border border-border p-6;
   }
   .modal__dialog--full {
     @apply rounded-none border-0 p-0;
@@ -377,6 +408,6 @@ html[data-accent] .video-player { --video-brand: var(--theme-accent); }
   }
   .popover,
   .dropdown__popover {
-    @apply border border-border;
+    @apply rounded-lg border border-border;
   }
 }
