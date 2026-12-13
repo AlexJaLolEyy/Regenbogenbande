@@ -299,7 +299,7 @@ export default function PictureUpload() {
                         title="Upload Picture"
                         subtitle="PNG, JPEG, WebP (Max 20MB)"
                         icon={ImageIcon}
-                        className="h-full min-h-0 rounded-lg border-none bg-default/40"
+                        className="h-full min-h-0 rounded-lg"
                       />
                     </motion.div>
                   )}
