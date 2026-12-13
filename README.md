@@ -9,6 +9,8 @@
 
 <hr>
 
+Design system, decisions and product context: [`docs/DESIGN.md`](docs/DESIGN.md), [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/PRODUCT.md`](docs/PRODUCT.md).
+
 ## General Information
 This Website is supposed to feature content of our Discord Server "Die Regenbogenbande". The expected content will be the following:
 
