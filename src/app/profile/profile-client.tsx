@@ -61,8 +61,8 @@ const THEME_OPTIONS = [
 
 /** Fixed preview colors, independent of the active theme (same values as globals.css). */
 const PREVIEW_PALETTE = {
-    light: { bg: "#F1F1EF", surface: "#FFFFFF", line: "#E3E3E1", ink: "#18181A" },
-    dark: { bg: "#0A0A0A", surface: "#19191A", line: "#2A2A2B", ink: "#EDEDED" },
+    light: { bg: "#F2F0ED", surface: "#FDFCFA", line: "#E6E4E0", ink: "#18181A" },
+    dark: { bg: "#0D0D0D", surface: "#1C1C1C", line: "#2E2E2E", ink: "#EDEDED" },
 } as const
 
 /** Tiny window mock: sidebar + content lines, in fixed preview colors. */
@@ -307,7 +307,7 @@ export default function ProfileClient() {
                         </div>
 
                         <div className="mb-8 grid gap-6 sm:grid-cols-2">
-                            <PrefGroup label="Light surface" hint="Only affects the light theme." value={surface} onChange={setSurface} mounted={mounted} options={[{ id: "cool", label: "Cool" }, { id: "warm", label: "Warm" }]} />
+                            <PrefGroup label="Light surface" hint="Only affects the light theme." value={surface} onChange={setSurface} mounted={mounted} options={[{ id: "warm", label: "Warm" }, { id: "cool", label: "Cool" }, { id: "stone", label: "Stone" }]} />
                             <PrefGroup label="Corners" hint="Rounding of buttons, fields and cards." value={radius} onChange={setRadius} mounted={mounted} options={[{ id: "standard", label: "Standard" }, { id: "soft", label: "Soft" }]} />
                         </div>
 

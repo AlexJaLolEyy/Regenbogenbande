@@ -169,15 +169,15 @@ body {
     --field-border-width: 1px;
     --disabled-opacity: 0.5;
     --skeleton-animation: pulse;
-    --shell: #F1F1EF;
-    --background: #F8F8F7;
-    --surface: #FCFCFB;
-    --default: #EDEFF1;
-    --default-hover: #E4E7EA;
+    --shell: #F2F0ED;
+    --background: #F7F6F3;
+    --surface: #FAF9F7;
+    --default: #F0EFEC;
+    --default-hover: #E7E5E0;
     --surface-secondary: var(--default);
     --surface-tertiary: var(--default-hover);
-    --card: #FFFFFF;
-    --elevated: #FFFFFF;
+    --card: #FDFCFA;
+    --elevated: #FDFCFA;
     --popover: var(--elevated);
     --overlay: var(--elevated);
     --overlay-foreground: var(--foreground);
@@ -187,12 +187,12 @@ body {
     --muted-foreground: #5C5C5F;
     --muted: var(--muted-foreground);
     --faint: #6B6B6E;
-    --border: #E3E3E1;
-    --border-strong: #D2D2CF;
-    --divider: #ECECEA;
+    --border: #E6E4E0;
+    --border-strong: #D6D3CD;
+    --divider: #EEECE8;
     --separator: var(--divider);
     --primary: #18181A;
-    --primary-foreground: #F8F8F7;
+    --primary-foreground: #F7F6F3;
     --default-foreground: #18181A;
     --field-background: var(--default);
     --field-foreground: var(--foreground);
@@ -208,13 +208,13 @@ body {
     --segment-foreground: var(--foreground);
     --link: var(--foreground);
     --success: #3F7D5B;
-    --success-foreground: #FFFFFF;
+    --success-foreground: #FDFCFA;
     --warning: #946520;
-    --warning-foreground: #FFFFFF;
+    --warning-foreground: #FDFCFA;
     --danger: #B4433E;
-    --danger-foreground: #FFFFFF;
+    --danger-foreground: #FDFCFA;
     --info: #3A6EA5;
-    --info-foreground: #FFFFFF;
+    --info-foreground: #FDFCFA;
     --destructive: var(--danger);
     --gold: #A87814;
     /* Accent: neutral until a theme is selected via [data-accent] */
@@ -243,36 +243,36 @@ body {
   }
   .dark {
     color-scheme: dark;
-    --shell: #0A0A0A;
-    --background: #0F0F10;
-    --surface: #141415;
-    --default: #232324;
-    --default-hover: #2B2B2C;
-    --card: #19191A;
-    --elevated: #202021;
+    --shell: #0D0D0D;
+    --background: #121212;
+    --surface: #171717;
+    --default: #262626;
+    --default-hover: #2E2E2E;
+    --card: #1C1C1C;
+    --elevated: #232323;
     --foreground: #EDEDED;
     --card-foreground: #EDEDED;
     --popover-foreground: #EDEDED;
     --muted-foreground: #A1A1A1;
     --faint: #8B8B8B;
-    --border: #2A2A2B;
-    --border-strong: #3A3A3B;
-    --divider: #1F1F20;
+    --border: #2E2E2E;
+    --border-strong: #3D3D3D;
+    --divider: #222222;
     --primary: #EDEDED;
-    --primary-foreground: #0F0F10;
+    --primary-foreground: #121212;
     --default-foreground: #EDEDED;
     --segment: var(--default-hover);
     --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
     --shadow-frame: 0 0 0 1px rgb(255 255 255 / 0.03);
     --backdrop: rgb(0 0 0 / 0.7);
     --success: #4E9A73;
-    --success-foreground: #0F0F10;
+    --success-foreground: #121212;
     --warning: #D09A4C;
-    --warning-foreground: #0F0F10;
+    --warning-foreground: #121212;
     --danger: #D0625C;
-    --danger-foreground: #0F0F10;
+    --danger-foreground: #121212;
     --info: #6A9BD1;
-    --info-foreground: #0F0F10;
+    --info-foreground: #121212;
     --gold: #E0A93B;
     --theme-accent: #EDEDED;
   }
@@ -285,16 +285,33 @@ body {
     --r-lg: 16px;
     --r-xl: 20px;
   }
-  /* Warm light surface option (Settings, lab palette B). Tokens only; dark is unaffected. */
-  html[data-surface="warm"]:not(.dark) {
-    --shell: #F2F0ED;
-    --background: #F9F8F6;
-    --surface: #FDFCFA;
-    --default: #F0EFEC;
-    --default-hover: #E7E5E0;
-    --border: #E6E4E0;
-    --border-strong: #D6D3CD;
-    --divider: #EEECE8;
+  /* Light surface options (Settings). Default is lab palette B; these override it. Dark is unaffected. */
+  html[data-surface="cool"]:not(.dark) {
+    --shell: #EEF0F1;
+    --background: #F6F7F8;
+    --surface: #FAFBFB;
+    --card: #FCFCFD;
+    --elevated: #FCFCFD;
+    --default: #ECEFF2;
+    --default-hover: #E3E7EA;
+    --border: #E1E4E7;
+    --border-strong: #D0D4D8;
+    --divider: #E9ECEE;
+  }
+  html[data-surface="stone"]:not(.dark) {
+    --shell: #DEDBD4;
+    --background: #EAE8E3;
+    --surface: #EEECE8;
+    --card: #F2F0EC;
+    --elevated: #F6F5F2;
+    --default: #E3E0DA;
+    --default-hover: #D9D5CE;
+    --border: #D7D3CB;
+    --border-strong: #C6C1B8;
+    --divider: #E0DDD6;
+    --foreground: #1F1F22;
+    --muted-foreground: #5F5C55;
+    --faint: #6E6A62;
   }
   /* ------------------------------------------------------------------
      Selectable accent themes. Applied as <html data-accent="ocean">.
@@ -315,12 +332,12 @@ body {
   html.dark[data-accent="violet"] { --theme-accent: #978ADB; }
   html[data-accent] {
     /* White text on the light accents, near-black on the dark ones (contrast, DESIGN.md 2.4). */
-    --accent-foreground: #FFFFFF;
+    --accent-foreground: #FDFCFA;
     --aura-1: var(--theme-accent);
     --aura-2: color-mix(in srgb, var(--theme-accent) 60%, #6B8FA3);
   }
   html.dark[data-accent] {
-    --accent-foreground: #0F0F10;
+    --accent-foreground: #121212;
   }
 }
 
