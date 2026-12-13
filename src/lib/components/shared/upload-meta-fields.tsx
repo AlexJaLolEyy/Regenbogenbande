@@ -5,6 +5,7 @@ import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { Category, User, VideoUploadForm } from "@/src/lib/types/types";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { format } from "date-fns";
+import { Label } from "@heroui/react";
 import { Pencil, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Control, Controller, FieldErrors } from "react-hook-form";
@@ -34,18 +35,18 @@ type SessionLike = { user?: { name: string; image?: string | null } | null } | n
 
 export function UploadedByField({ session, isPending, label = "Uploaded by" }: { session: SessionLike; isPending?: boolean; label?: string }) {
   return (
-    <div className="space-y-1.5">
-      <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <div className="flex h-12 items-center gap-3 rounded-md border border-border bg-default px-3">
+    <div className="flex flex-col gap-1">
+      <Label>{label}</Label>
+      <div className="flex h-10 items-center gap-3 rounded-md border border-border bg-default px-3">
         {isPending ? (
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-theme-accent border-t-transparent" />
         ) : session?.user ? (
           <>
-            <UserAvatar src={session.user.image || undefined} size="sm" className="h-7 w-7 rounded-full border border-border" />
-            <span className="truncate text-sm font-medium text-foreground">{session.user.name}</span>
+            <UserAvatar src={session.user.image || undefined} size="sm" className="h-6 w-6 rounded-full border border-border" />
+            <span className="truncate text-body font-medium text-foreground">{session.user.name}</span>
           </>
         ) : (
-          <span className="text-sm italic text-muted-foreground">Not logged in</span>
+          <span className="text-body italic text-muted-foreground">Not logged in</span>
         )}
       </div>
     </div>
@@ -102,21 +103,24 @@ export function MetaDateField({ value, onChange, autoDate, verb, source = "from 
     );
   }
 
+  const label = verb.endsWith(" on") ? verb : `${verb} on`;
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <span>
-        {verb}{" "}
-        <span className="font-medium text-foreground">{value ? format(value, "d MMM yyyy") : "pick a date (optional)"}</span>
-        {isAuto && source && <> · {source}</>}
-      </span>
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        aria-label="Edit date"
-        className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-default hover:text-foreground"
-      >
-        <Pencil size={14} />
-      </button>
+    <div className="flex flex-col gap-1">
+      <Label>{label}</Label>
+      <div className="flex h-10 items-center justify-between gap-2 rounded-md border border-border bg-default px-3 text-body">
+        <span className={value ? "text-foreground" : "text-muted-foreground"}>
+          {value ? format(value, "d MMM yyyy") : "Pick a date (optional)"}
+          {isAuto && source && <span className="text-muted-foreground"> · {source}</span>}
+        </span>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label="Edit date"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+        >
+          <Pencil size={14} />
+        </button>
+      </div>
     </div>
   );
 }
@@ -143,7 +147,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
   const errors = props.errors as unknown as FieldErrors<MetaForm>;
 
   return (
-    <div className="flex flex-1 flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Controller
         name="title"
         control={control}
@@ -161,15 +165,16 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         )}
       />
 
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
       <Controller
         name="categoryId"
         control={control}
         rules={{ required: true }}
         render={({ field }) => (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-muted-foreground">
+          <div className="flex flex-col gap-1">
+            <Label>
               Category <span className="text-danger">*</span>
-            </span>
+            </Label>
             <SelectField
               aria-label="Category"
               placeholder="Select category"
@@ -193,6 +198,22 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         )}
       />
       <Controller
+          name="createdAt"
+          control={control}
+          rules={{ required: true }}
+          render={({ field }) => (
+            <MetaDateField
+              value={field.value}
+              onChange={field.onChange}
+              autoDate={props.autoDate}
+              verb={props.dateVerb}
+              source={props.dateSource}
+              isInvalid={!!errors.createdAt}
+            />
+          )}
+        />
+      </div>
+      <Controller
         name="description"
         control={control}
         render={({ field }) => (
@@ -207,7 +228,7 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
         )}
       />
 
-      <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <UploadedByField session={session} isPending={isSessionPending} />
         <Controller
           name="participants"
@@ -237,23 +258,6 @@ export function UploadMetaFields<T extends MetaForm>(props: Props<T>) {
           )}
         />      </div>
 
-      <div className="mt-auto border-t border-divider pt-4">
-        <Controller
-          name="createdAt"
-          control={control}
-          rules={{ required: true }}
-          render={({ field }) => (
-            <MetaDateField
-              value={field.value}
-              onChange={field.onChange}
-              autoDate={props.autoDate}
-              verb={props.dateVerb}
-              source={props.dateSource}
-              isInvalid={!!errors.createdAt}
-            />
-          )}
-        />
-      </div>
     </div>
   );
 }
