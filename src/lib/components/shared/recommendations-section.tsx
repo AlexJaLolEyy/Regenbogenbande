@@ -2,7 +2,7 @@
 
 import type { RecommendationItem } from "@/src/lib/actions/recommendations-types";
 import { cn } from "@/src/lib/utils";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import NextImage from "next/image";
 import Link from "next/link";
 import { use, useState } from "react";
@@ -98,7 +98,7 @@ export function RecommendationsSection({
       )}
       {!isStack && items.length > 4 && !showAll ? (
         <div className="mt-4 flex justify-center">
-          <Button variant="flat" onPress={() => setShowAll(true)}>
+          <Button variant="tertiary" onPress={() => setShowAll(true)}>
             Show more
           </Button>
         </div>

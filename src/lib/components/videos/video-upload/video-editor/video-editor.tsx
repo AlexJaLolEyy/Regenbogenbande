@@ -1,7 +1,7 @@
 "use client";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { formatDuration } from "@/src/lib/utils/format";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DropZone } from "../../../ui/drop-zone";
 import { buildJobSpec } from "./build-job-spec";
@@ -294,7 +294,7 @@ export function VideoEditor({
           <Button className="flex-1 bg-primary font-medium text-primary-foreground" onPress={handleSave}>
             Save Edits
           </Button>
-          <Button variant="bordered" className="border-border text-foreground" onPress={onCancel}>
+          <Button variant="outline" className="border-border text-foreground" onPress={onCancel}>
             Cancel
           </Button>
         </div>

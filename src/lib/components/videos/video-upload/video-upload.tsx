@@ -1,4 +1,7 @@
 "use client"
+import { cn } from "@/src/lib/utils";
+import { asRoute } from "@/src/lib/routes";
+import { buttonVariants } from "@heroui/styles";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { TextInputField } from "@/src/lib/components/ui/form-fields";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
@@ -16,7 +19,7 @@ import { queryKeys } from "@/src/lib/queries/query-keys";
 import { Category, User, VideoUploadForm } from "@/src/lib/types/types";
 import { formatDuration, formatFileSize } from "@/src/lib/utils/format";
 import { Modal, ProgressBar } from "@heroui/react";
-import { Button, Checkbox } from "@/src/lib/heroui";
+import { Button, Checkbox } from "@heroui/react";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
@@ -524,7 +527,7 @@ export default function VideoUpload() {
                               type="button"
                               size="lg"
                               onPress={handleImportLink}
-                              isLoading={isScraping}
+                              isPending={isScraping}
                               className="h-12 bg-primary text-sm font-semibold text-primary-foreground hover:opacity-90"
                             >
                               Import Clip
@@ -552,11 +555,10 @@ export default function VideoUpload() {
                         {uploadMode === "file" && preview && (
                           <Button
                             size="sm"
-                            variant="flat"
+                            variant="tertiary"
                             className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
-                            startContent={<Scissors size={14} />}
                             onPress={() => setIsEditorOpen(true)}
-                          >
+                          >{<Scissors size={14} />}
                             Edit / Trim
                           </Button>
                         )}
@@ -586,11 +588,14 @@ export default function VideoUpload() {
               {uploadMode === "file" && (
                 <Checkbox
                   isSelected={qualityMode}
-                  onValueChange={setQualityMode}
-                  size="sm"
-                  classNames={{ label: "text-muted-foreground text-xs font-medium", wrapper: "after:bg-primary" }}
+                  onChange={setQualityMode}
                 >
-                  High quality
+                  <Checkbox.Content>
+                    <Checkbox.Control>
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    <span className="text-muted-foreground text-xs font-medium">High quality</span>
+                  </Checkbox.Content>
                 </Checkbox>
               )}
             </div>
@@ -643,19 +648,18 @@ export default function VideoUpload() {
                     <Button
                       size="lg"
                       className={PRIMARY_CTA}
-                      startContent={<Film size={16} />}
                       onPress={() => handleSubmit(onSubmit)()}
-                      isLoading={
+                      isPending={
                         uploadStatus.stage !== "idle" &&
                         uploadStatus.stage !== "done" &&
                         uploadStatus.stage !== "error"
                       }
-                    >
+                    >{<Film size={16} />}
                       Publish Clip
                     </Button>
-                    <Button as={Link} href="/videos" variant="bordered" size="lg" className={SECONDARY_CTA}>
+                    <Link href={asRoute("/videos")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
                       Cancel
-                    </Button>
+                    </Link>
                   </div>
                 </div>
               </form>

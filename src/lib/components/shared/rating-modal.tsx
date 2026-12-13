@@ -3,7 +3,7 @@
 import { getUserRating, rateMedia } from '@/src/lib/actions/ratings';
 import { cn } from '@/src/lib/utils';
 import { Modal } from "@heroui/react";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -75,16 +75,16 @@ export const RatingModal = ({ contentType, contentId, isOpen, onOpenChange }: Ra
               </p>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="light" onPress={onClose}>
+              <Button variant="ghost" onPress={onClose}>
                 Cancel
               </Button>
               <Button
-                color="primary"
+               
                 className="font-medium"
                 onPress={handleRate}
-                isLoading={isSubmitting}
+                isPending={isSubmitting}
                 isDisabled={rating === 0}
-              >
+               variant="primary">
                 Submit rating
               </Button>
             </Modal.Footer>

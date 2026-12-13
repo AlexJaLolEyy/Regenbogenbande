@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { useEffect } from "react";
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -14,7 +14,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <p className="max-w-md text-sm text-muted-foreground">
         Das hat nicht geklappt. Versuch es nochmal, oder lade die Seite neu.
       </p>
-      <Button variant="flat" onPress={reset}>
+      <Button variant="tertiary" onPress={reset}>
         Erneut versuchen
       </Button>
     </div>

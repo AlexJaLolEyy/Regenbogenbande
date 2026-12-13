@@ -3,7 +3,7 @@
 import { toast } from "@heroui/react";
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { Dropdown, Label, useOverlayState } from "@heroui/react";
 import { MoreHorizontal, Pencil, Share2, Star, Trash2, type LucideIcon } from "lucide-react";
 import type { PageCrumb } from "../ui/page-header";
@@ -126,24 +126,22 @@ export const ActionBar = ({
         <div className={cn("flex items-center gap-2", className)}>
             <Button
                 size="sm"
-                variant="bordered"
+                variant="outline"
                 className={cn(buttonClass, !compact && "flex-1")}
-                startContent={<Star size={16} className="text-gold" />}
                 onPress={onRate}
-            >
+            >{<Star size={16} className="text-gold" />}
                 Rate
             </Button>
             <Button
                 size="sm"
-                variant="bordered"
+                variant="outline"
                 className={cn(buttonClass, !compact && "flex-1")}
-                startContent={<Share2 size={16} />}
                 onPress={handleShare}
-            >
+            >{<Share2 size={16} />}
                 Share
             </Button>
             <Dropdown>
-                    <Button isIconOnly size="sm" variant="bordered" className={cn(buttonClass, "w-9 min-w-9 px-0 text-muted-foreground")} aria-label="More actions">
+                    <Button isIconOnly size="sm" variant="outline" className={cn(buttonClass, "w-9 min-w-9 px-0 text-muted-foreground")} aria-label="More actions">
                         <MoreHorizontal size={16} />
                     </Button>
                 <Dropdown.Popover placement="bottom end" className="min-w-44">

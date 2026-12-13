@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/src/lib/components/ui/segmented-control';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { useSession } from '@/src/lib/auth-client';
 import { Comment } from '@/src/lib/types/types';
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
@@ -66,13 +66,13 @@ const Composer = ({
         />
         <div className="flex justify-end gap-2 pt-1">
           {onCancel && (
-            <Button size="sm" variant="light" className="h-8 rounded-lg" onPress={onCancel}>Cancel</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-lg" onPress={onCancel}>Cancel</Button>
           )}
           <Button
             size="sm"
             className="h-8 rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:opacity-90"
             isDisabled={empty}
-            isLoading={isSubmitting}
+            isPending={isSubmitting}
             onPress={() => void submit()}
           >
             {submitLabel}
@@ -348,7 +348,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
       {sorted.length > visibleCount && (
         <Button
           size="sm"
-          variant="bordered"
+          variant="outline"
           className="mt-4 h-9 rounded-lg border-border font-medium text-foreground"
           onPress={() => setVisibleCount((n) => n + PAGE_SIZE)}
         >

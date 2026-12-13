@@ -4,7 +4,7 @@ import { signIn } from "@/src/lib/auth-client"
 import { AccentAura } from "@/src/lib/components/backgrounds/accent-aura"
 import { DiscordIcon } from "@/src/lib/components/ui/discord-icon"
 import { DURATION, EASE } from "@/src/lib/motion"
-import { Button } from "@/src/lib/heroui"
+import { Button } from "@heroui/react"
 import { motion } from "motion/react"
 import { AlertCircle } from "lucide-react"
 import NextImage from "next/image"
@@ -86,9 +86,9 @@ function LoginContent() {
                             onPress={handleDiscordLogin}
                             size="lg"
                             className="h-12 rounded-md border-none bg-discord font-semibold text-white hover:opacity-90"
-                            isLoading={isLoading}
-                            startContent={!isLoading && <DiscordIcon size={20} />}
-                        >
+                            isPending={isLoading}
+                           
+                        >{!isLoading && <DiscordIcon size={20} />}
                             Continue with Discord
                         </Button>
 
@@ -100,7 +100,7 @@ function LoginContent() {
 
                         <Button
                             onPress={handleGuestAccess}
-                            variant="bordered"
+                            variant="outline"
                             size="lg"
                             className="h-12 rounded-md border-border font-semibold text-foreground hover:bg-default"
                             isDisabled={isLoading}

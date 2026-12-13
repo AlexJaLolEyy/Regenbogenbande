@@ -57,7 +57,6 @@ export function QuoteLivePreview({
                 <UserAvatar
                   src={participant?.profilePicture || undefined}
                   className={`h-9 w-9 shrink-0 rounded-full border border-border ${participant?.status === "INVITED" ? "border-warning/50" : ""}`}
-                  showFallback
                 />
                 <div className={`flex max-w-[85%] flex-col ${isRight ? "items-end" : "items-start"}`}>
                   <div className="mb-1 flex items-center gap-1 px-1 text-xs font-medium text-muted-foreground">
