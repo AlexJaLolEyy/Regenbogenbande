@@ -2,7 +2,6 @@
 @import "@heroui/styles";
 @import "../../node_modules/tw-animate-css/dist/tw-animate.css";
 @source '../lib/components/home';
-@source '../lib/components/backgrounds';
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -217,9 +216,6 @@ body {
     --accent-foreground: var(--primary-foreground);
     --focus: var(--theme-accent);
     --ring: var(--theme-accent);
-    /* Neutral aura, removed with AccentAura (DP-7) */
-    --aura-1: #7F9BD0;
-    --aura-2: #C9A0B8;
     --discord: #5865F2;
     --chart-1: var(--theme-accent);
     --chart-2: var(--success);
@@ -327,8 +323,6 @@ body {
   html[data-accent] {
     /* White text on the light accents, near-black on the dark ones (contrast, DESIGN.md 2.4). */
     --accent-foreground: #FDFCFA;
-    --aura-1: var(--theme-accent);
-    --aura-2: color-mix(in srgb, var(--theme-accent) 60%, #6B8FA3);
   }
   html.dark[data-accent] {
     --accent-foreground: #121212;
@@ -380,9 +374,6 @@ html.dark [data-swatch="wine"]    { --swatch: #C25A69; }
 html.dark [data-swatch="pink"]    { --swatch: #DB86A6; }
 html.dark [data-swatch="violet"]  { --swatch: #978ADB; }
 
-@keyframes aura-drift-a { 0%,100% { transform: translate3d(-8%, -6%, 0) scale(1); } 50% { transform: translate3d(10%, 8%, 0) scale(1.12); } }
-@keyframes aura-drift-b { 0%,100% { transform: translate3d(8%, 4%, 0) scale(1.05); } 50% { transform: translate3d(-10%, -8%, 0) scale(0.95); } }
-@keyframes aura-drift-c { 0%,100% { transform: translate3d(0, 8%, 0) scale(0.95); } 50% { transform: translate3d(6%, -10%, 0) scale(1.1); } }
 
 /* Vidstack player: neutral white controls on the black stage, accent progress when an accent is chosen. */
 .video-player {
