@@ -1,7 +1,6 @@
 "use client"
 
 import { signIn } from "@/src/lib/auth-client"
-import { AccentAura } from "@/src/lib/components/backgrounds/accent-aura"
 import { DiscordIcon } from "@/src/lib/components/ui/discord-icon"
 import { DURATION, EASE } from "@/src/lib/motion"
 import { Button } from "@heroui/react"
@@ -54,19 +53,18 @@ function LoginContent() {
     }
 
     return (
-        <div className="relative flex min-h-screen w-full items-center justify-center p-4">
-            <AccentAura />
+        <div className="relative flex min-h-screen w-full items-center justify-center bg-background p-4">
             <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: DURATION.slow, ease: EASE }}
-                className="relative z-10 w-full max-w-md"
+                className="relative z-10 w-full max-w-sm"
             >
                 <div className="rounded-lg border border-border bg-card p-8">
                     <div className="mb-8 text-center">
-                        <NextImage src="/rainbow.svg" alt="" width={48} height={48} className="mx-auto mb-4" />
-                        <h1 className="mb-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">Welcome</h1>
-                        <p className="text-sm text-muted-foreground">Sign in to access the Regenbogenbande archive</p>
+                        <NextImage src="/rainbow.svg" alt="" width={40} height={40} className="mx-auto mb-4" />
+                        <h1 className="mb-2 text-h1 font-semibold text-foreground">Welcome</h1>
+                        <p className="text-body text-muted-foreground">Sign in to access the Regenbogenbande archive</p>
                     </div>
 
                     {error && (
@@ -109,7 +107,7 @@ function LoginContent() {
                         </Button>
                     </div>
 
-                    <p className="mt-6 text-center text-xs text-muted-foreground">
+                    <p className="mt-6 text-center text-meta text-muted-foreground">
                         This is an invite-only platform. Ask an admin if you need access.
                     </p>
                 </div>
