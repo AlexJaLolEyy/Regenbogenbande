@@ -2,6 +2,7 @@
 import { cn } from "@/src/lib/utils";
 import { asRoute } from "@/src/lib/routes";
 import { buttonVariants } from "@heroui/styles";
+import { UploadActionBar } from "@/src/lib/components/shared/upload-action-bar";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
 import { MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
@@ -231,7 +232,7 @@ export default function PictureUpload() {
   ];
 
   return (
-    <PageShell variant="default">
+    <PageShell variant="scroll">
       <PageHeader icon={Images} title="Upload picture" subtitle="Add a new photo to the archive" />
 
         <Modal.Backdrop isOpen={isCropOpen} onOpenChange={setIsCropOpen} variant="blur">
@@ -255,9 +256,9 @@ export default function PictureUpload() {
 </Modal.Container>
         </Modal.Backdrop>
 
-        <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <div className="flex min-h-0 flex-col gap-4">
-              <div className="relative h-[min(60dvh,640px)] w-full shrink-0 overflow-hidden rounded-lg border border-border bg-black group/preview">
+        <div className="mx-auto mt-6 w-full max-w-3xl space-y-8">
+          <section aria-label="Picture" className="space-y-4">
+              <div className="relative h-[min(60dvh,560px)] w-full shrink-0 overflow-hidden rounded-lg border border-border bg-black group/preview">
                 <AnimatePresence mode="wait">
                   {preview ? (
                     <motion.div
@@ -306,7 +307,7 @@ export default function PictureUpload() {
                 </AnimatePresence>
               </div>
 
-              <motion.div layout transition={LAYOUT} className="min-h-8">
+              <motion.div layout transition={LAYOUT}>
                 <AnimatePresence mode="wait">
                   {preview ? (
                     <motion.div key="pills" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -329,7 +330,7 @@ export default function PictureUpload() {
                 </AnimatePresence>
               </motion.div>
 
-            <div className="rounded-lg border border-border bg-card p-4">
+            <div className="rounded-lg bg-default p-4">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-md bg-default flex items-center justify-center shrink-0 border border-border text-muted-foreground">
                   <Info size="1em" />
@@ -356,67 +357,35 @@ export default function PictureUpload() {
                 </Checkbox>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-              <form onSubmit={(e) => e.preventDefault()} className="flex min-h-0 flex-1 flex-col">
-                <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
-                  <UploadMetaFields
-                    control={control}
-                    errors={errors}
-                    session={session}
-                    isSessionPending={isSessionPending}
-                    categories={categories}
-                    participants={participants}
-                    titlePlaceholder="Name this picture"
-                    descriptionPlaceholder="Tell the story behind this image..."
-                    participantsPlaceholder="Who is in this picture?"
-                    dateVerb="Taken"
-                    dateSource="from EXIF"
-                    autoDate={creationDate}
-                  />
-                </div>
-                <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
-                  {uploadStatus.stage !== "idle" && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-lg border border-border bg-default p-4">
-                      <div className="flex items-center justify-between text-xs font-medium">
-                        <span className="text-foreground">{uploadStatus.message}</span>
-                        {uploadStatus.progress !== undefined && (
-                          <span className="text-foreground">{uploadStatus.progress}%</span>
-                        )}
-                      </div>
-                      <ProgressBar
-                        aria-label="Upload progress"
-                        value={uploadStatus.progress}
-                        isIndeterminate={uploadStatus.progress === undefined}
-                        className="h-1.5"
-                      >
-                        <ProgressBar.Track>
-                          <ProgressBar.Fill className="bg-theme-accent" />
-                        </ProgressBar.Track>
-                      </ProgressBar>
-                    </motion.div>
-                  )}
-                  <div className="flex gap-4">
-                    <Button
-                      size="lg"
-                      className={PRIMARY_CTA}
-                      onPress={() => handleSubmit(onSubmit)()}
-                      isPending={
-                        uploadStatus.stage !== "idle" &&
-                        uploadStatus.stage !== "done" &&
-                        uploadStatus.stage !== "error"
-                      }
-                    >{<CircleArrowUp size={16} />}
-                      Publish Image
-                    </Button>
-                    <Link href={asRoute("/pictures")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
-                      Cancel
-                    </Link>
-                  </div>
-                </div>
-              </form>
-          </div>
+          <form onSubmit={(e) => e.preventDefault()}>
+            <section aria-labelledby="picture-details" className="space-y-4">
+              <h2 id="picture-details" className="text-title">Details</h2>
+              <UploadMetaFields
+                control={control}
+                errors={errors}
+                session={session}
+                isSessionPending={isSessionPending}
+                categories={categories}
+                participants={participants}
+                titlePlaceholder="Name this picture"
+                descriptionPlaceholder="Tell the story behind this image..."
+                participantsPlaceholder="Who is in this picture?"
+                dateVerb="Taken"
+                dateSource="from EXIF"
+                autoDate={creationDate}
+              />
+            </section>
+            <UploadActionBar
+              status={uploadStatus}
+              progressLabel="Upload progress"
+              submitLabel="Publish picture"
+              submitIcon={<CircleArrowUp size={16} />}
+              onSubmit={() => handleSubmit(onSubmit)()}
+              cancelHref="/pictures"
+            />
+          </form>
         </div>
     </PageShell>
   );

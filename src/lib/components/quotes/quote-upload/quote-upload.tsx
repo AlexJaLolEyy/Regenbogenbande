@@ -3,6 +3,7 @@ import { cn } from "@/src/lib/utils";
 import { asRoute } from "@/src/lib/routes";
 import { buttonVariants } from "@heroui/styles";
 import { ProgressBar } from "@heroui/react";
+import { UploadActionBar } from "@/src/lib/components/shared/upload-action-bar";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { MessageSquareQuote, Save } from "lucide-react";
 
@@ -127,86 +128,56 @@ export default function QuoteUpload() {
   };
 
   return (
-    <PageShell variant="default">
+    <PageShell variant="scroll">
       <PageHeader icon={MessageSquareQuote} title="Add quote" subtitle="Capture a conversation worth remembering" />
 
-      <div className="grid min-h-0 flex-1 gap-6 xl:grid-cols-2">
-        <div className="flex min-h-[420px] flex-col rounded-lg border border-border bg-card p-5 md:p-6 xl:min-h-0">
-          <h2 className="mb-4 shrink-0 text-lg font-semibold tracking-tight text-foreground">Live preview</h2>
-          <div className="flex min-h-0 flex-1 items-center justify-center">
-            <QuoteLivePreview messages={messages} participants={participants} className="h-full min-h-[360px] w-full max-h-full" />
-          </div>
-        </div>
+      <div className="mx-auto mt-6 w-full max-w-3xl space-y-8">
+        <section aria-labelledby="quote-preview" className="space-y-4">
+          <h2 id="quote-preview" className="text-title">Live preview</h2>
+          <QuoteLivePreview messages={messages} participants={participants} className="min-h-[240px] w-full" />
+        </section>
 
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
-          <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 custom-scrollbar">
-            <h1 className="mb-5 text-2xl font-semibold tracking-tight text-foreground">New quote</h1>
-
-            <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2">
+        <form onSubmit={(e) => e.preventDefault()}>
+          <section aria-labelledby="quote-details" className="space-y-4">
+            <h2 id="quote-details" className="text-title">Details</h2>
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
               <UploadedByField session={session} isPending={isSessionPending} />
-              <div className="pb-3">
-                <Controller
-                  name="createdAt"
-                  control={control}
-                  rules={{ required: true }}
-                  render={({ field }) => (
-                    <MetaDateField
-                      value={field.value}
-                      onChange={field.onChange}
-                      verb="Said on"
-                      autoDate={null}
-                      isInvalid={!!errors.createdAt}
-                    />
-                  )}
-                />
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <MessageListEditor
-                messages={messages}
-                participants={participants}
-                onChange={(next) => setValue("messages", next)}
-                defaultSpeakerId={session?.user?.id}
+              <Controller
+                name="createdAt"
+                control={control}
+                rules={{ required: true }}
+                render={({ field }) => (
+                  <MetaDateField
+                    value={field.value}
+                    onChange={field.onChange}
+                    verb="Said"
+                    autoDate={null}
+                    isInvalid={!!errors.createdAt}
+                  />
+                )}
               />
             </div>
-          </div>
+          </section>
 
-          <div className="shrink-0 space-y-4 border-t border-divider p-4 md:p-5">
-            {uploadStatus.stage !== "idle" && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3 rounded-lg border border-border bg-default p-4">
-                <div className="flex items-center justify-between text-xs font-medium">
-                  <span className="text-foreground">{uploadStatus.message}</span>
-                  {uploadStatus.progress !== undefined && <span className="text-foreground">{uploadStatus.progress}%</span>}
-                </div>
-                <ProgressBar
-                  aria-label="Save progress"
-                  value={uploadStatus.progress}
-                  isIndeterminate={uploadStatus.progress === undefined}
-                  className="h-1.5"
-                >
-                  <ProgressBar.Track>
-                    <ProgressBar.Fill className="bg-theme-accent" />
-                  </ProgressBar.Track>
-                </ProgressBar>
-              </motion.div>
-            )}
+          <section aria-label="Messages" className="mt-8">
+            <MessageListEditor
+              wellClassName="h-[min(50svh,480px)]"
+              messages={messages}
+              participants={participants}
+              onChange={(next) => setValue("messages", next)}
+              defaultSpeakerId={session?.user?.id}
+            />
+          </section>
 
-            <div className="flex gap-4">
-              <Button
-                size="lg"
-                className={PRIMARY_CTA}
-                onPress={() => handleSubmit(onSubmit)()}
-                isPending={uploadStatus.stage === "saving"}
-              >{<Save size={16} />}
-                Publish quote
-              </Button>
-              <Link href={asRoute("/quotes")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
-                Cancel
-              </Link>
-            </div>
-          </div>
-        </div>
+          <UploadActionBar
+            status={uploadStatus}
+            progressLabel="Save progress"
+            submitLabel="Publish quote"
+            submitIcon={<Save size={16} />}
+            onSubmit={() => handleSubmit(onSubmit)()}
+            cancelHref="/quotes"
+          />
+        </form>
       </div>
     </PageShell>
   );
