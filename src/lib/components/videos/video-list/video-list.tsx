@@ -12,7 +12,9 @@ import { cn } from "@/src/lib/utils";
 import type { PagedList } from "@/src/lib/queries/use-paged-list";
 import type { VideoListItem } from "../../../types/types";
 import { FilterBar } from "../../navigation/filter-bar";
-import { CardSkeleton, EmptyState, LIST_GRID } from '../../ui/media-card';
+import { CardSkeleton, LIST_GRID } from '../../ui/media-card';
+import { EmptyState } from '../../ui/empty-state';
+import { DEFAULT_FILTERS } from '@/src/lib/types/filters';
 import { ListPagination } from '../../ui/list-pagination';
 import { ListPage } from '../../ui/list-page';
 import { ListUploadButton } from '../../ui/page-header';
@@ -86,7 +88,7 @@ export default function VideoList({
       </div>
 
       {!loading && videos.length === 0 && (
-        <EmptyState title="No videos found" hint="Try adjusting your filters" />
+        <EmptyState icon={Clapperboard} title={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? "Nothing matches these filters." : "No clips here yet."} action={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? { label: "Clear filters", onPress: () => handleFiltersChange(DEFAULT_FILTERS) } : mayUpload ? { label: "Upload a clip", href: "/videos/upload" } : undefined} />
       )}
     </ListPage>
   );

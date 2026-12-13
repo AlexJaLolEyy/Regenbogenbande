@@ -12,7 +12,9 @@ import { cn } from "@/src/lib/utils";
 import type { PagedList } from "@/src/lib/queries/use-paged-list";
 import { QuoteListItem } from "../../../types/types";
 import { FilterBar } from "../../navigation/filter-bar";
-import { CardSkeleton, EmptyState, LIST_MASONRY } from '../../ui/media-card';
+import { CardSkeleton, LIST_MASONRY } from '../../ui/media-card';
+import { EmptyState } from '../../ui/empty-state';
+import { DEFAULT_FILTERS } from '@/src/lib/types/filters';
 import { ListPagination } from '../../ui/list-pagination';
 import { ListPage } from '../../ui/list-page';
 import { ListUploadButton } from '../../ui/page-header';
@@ -75,7 +77,7 @@ export default function QuoteList({ initial, categories, people }: { people: { i
           ))}
         </div>
       ) : (
-        <EmptyState title="No quotes found" hint="Try adjusting your filters" />
+        <EmptyState icon={MessageSquareQuote} title={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? "Nothing matches these filters." : "No quotes here yet."} action={JSON.stringify(filters) !== JSON.stringify(DEFAULT_FILTERS) ? { label: "Clear filters", onPress: () => handleFiltersChange(DEFAULT_FILTERS) } : mayUpload ? { label: "Add a quote", href: "/quotes/upload" } : undefined} />
       )}
     </ListPage>
   );
