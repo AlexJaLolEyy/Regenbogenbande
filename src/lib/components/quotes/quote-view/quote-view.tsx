@@ -4,7 +4,7 @@ import { computeBubbleLayout } from "../bubble-layout";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { cn } from '@/src/lib/utils';
 import { Comment, Quote } from '@/src/lib/types/types';
-import { Button } from '@/src/lib/heroui';
+import { Button } from '@heroui/react';
 import { ChevronsDownUp, ChevronsUpDown, MessageSquareQuote } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -128,11 +128,10 @@ export default function QuoteView({ quote, initialComments = [] }: { quote: Quot
                     {(fade.overflowing || expanded) && (
                         <Button
                             size="sm"
-                            variant="light"
+                            variant="ghost"
                             className="h-8 rounded-lg text-muted-foreground"
-                            startContent={expanded ? <ChevronsDownUp size={14} /> : <ChevronsUpDown size={14} />}
                             onPress={() => setExpanded((v) => !v)}
-                        >
+                        >{expanded ? <ChevronsDownUp size={14} /> : <ChevronsUpDown size={14} />}
                             {expanded ? 'Collapse conversation' : 'Expand conversation'}
                         </Button>
                     )}

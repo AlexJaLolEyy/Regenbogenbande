@@ -1,4 +1,7 @@
 "use client";
+import { cn } from "@/src/lib/utils";
+import { asRoute } from "@/src/lib/routes";
+import { buttonVariants } from "@heroui/styles";
 import { ProgressBar } from "@heroui/react";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { MessageSquareQuote, Save } from "lucide-react";
@@ -8,7 +11,7 @@ import { getAllSelectableParticipants } from "@/src/lib/actions/data-fetching";
 import { useSession } from "@/src/lib/auth-client";
 import { MetaDateField, UploadedByField } from "@/src/lib/components/shared/upload-meta-fields";
 import { queryKeys } from "@/src/lib/queries/query-keys";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -193,15 +196,14 @@ export default function QuoteUpload() {
               <Button
                 size="lg"
                 className={PRIMARY_CTA}
-                startContent={<Save size={16} />}
                 onPress={() => handleSubmit(onSubmit)()}
-                isLoading={uploadStatus.stage === "saving"}
-              >
+                isPending={uploadStatus.stage === "saving"}
+              >{<Save size={16} />}
                 Publish quote
               </Button>
-              <Button as={Link} href="/quotes" variant="bordered" size="lg" className={SECONDARY_CTA}>
+              <Link href={asRoute("/quotes")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
                 Cancel
-              </Button>
+              </Link>
             </div>
           </div>
         </div>

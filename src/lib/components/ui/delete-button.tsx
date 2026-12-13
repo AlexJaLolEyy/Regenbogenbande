@@ -1,9 +1,9 @@
 'use client';
 
+import { toast } from "@heroui/react";
 import { deletePicture, deleteQuote, deleteVideo } from '@/src/lib/actions/delete-actions';
 import { useSession } from '@/src/lib/auth-client';
 import { useOverlayState } from "@heroui/react";
-import { addToast } from "@/src/lib/heroui";
 import { useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { asRoute } from '@/src/lib/routes';
@@ -57,7 +57,7 @@ export function useDeleteContent({ id, type, ownerId, redirectUrl }: DeleteConte
             router.refresh();
         } catch (error) {
             console.error('Delete failed:', error);
-            addToast({ title: 'Could not delete', description: 'Please try again.', color: 'danger' });
+            toast('Could not delete', { description: 'Please try again.', variant: "danger" });
         } finally {
             setIsDeleting(false);
         }

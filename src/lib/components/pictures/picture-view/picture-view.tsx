@@ -2,7 +2,7 @@
 
 import { Comment, Picture } from '@/src/lib/types/types';
 import type { ReactNode } from 'react';
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { Images, Maximize2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useState } from 'react';
@@ -69,7 +69,7 @@ export default function PictureView({
                         <Button
                             isIconOnly
                             size="sm"
-                            variant="flat"
+                            variant="tertiary"
                             aria-label="Open fullscreen"
                             className="rounded-lg border border-white/10 bg-black/60 text-white"
                             onPress={() => setIsLightboxOpen(true)}

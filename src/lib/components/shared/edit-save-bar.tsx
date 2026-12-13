@@ -1,7 +1,10 @@
 "use client";
 
+import { cn } from "@/src/lib/utils";
+import { asRoute } from "@/src/lib/routes";
+import { buttonVariants } from "@heroui/styles";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { Save } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -38,16 +41,15 @@ export function EditSaveBar({ isDirty, isSaving, canSave, cancelHref, error, onS
         {error ?? (isDirty ? "Unsaved changes" : "No changes yet")}
       </p>
       <div className="flex gap-3">
-        <Button as={Link} href={cancelHref} variant="bordered" className={`${SECONDARY_CTA} h-10 px-5`}>
+        <Link href={asRoute(cancelHref)} className={cn(buttonVariants({ variant: "outline" }), `${SECONDARY_CTA} h-10 px-5`)}>
           Cancel
-        </Button>
+        </Link>
         <Button
           className={`${PRIMARY_CTA} h-10 flex-none px-5`}
-          startContent={<Save size={16} />}
           onPress={onSave}
           isDisabled={!isDirty || !canSave}
-          isLoading={isSaving}
-        >
+          isPending={isSaving}
+        >{<Save size={16} />}
           Save changes
         </Button>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Modal } from "@heroui/react";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 
 interface ConfirmDeleteModalProps {
   isOpen: boolean;
@@ -34,10 +34,10 @@ export function ConfirmDeleteModal({
               <p className="text-sm text-muted-foreground">{description}</p>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="light" onPress={onClose} isDisabled={isLoading}>
+              <Button variant="ghost" onPress={onClose} isDisabled={isLoading}>
                 Cancel
               </Button>
-              <Button color="danger" onPress={() => void onConfirm()} isLoading={isLoading}>
+              <Button onPress={() => void onConfirm()} isPending={isLoading} variant="danger">
                 {confirmLabel}
               </Button>
             </Modal.Footer>

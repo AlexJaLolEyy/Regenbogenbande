@@ -1,4 +1,7 @@
 "use client"
+import { cn } from "@/src/lib/utils";
+import { asRoute } from "@/src/lib/routes";
+import { buttonVariants } from "@heroui/styles";
 import { PRIMARY_CTA, SECONDARY_CTA } from "@/src/lib/components/ui/form-kit";
 import { CircleArrowUp, Crop, FileImage, HardDrive, Images, Image as ImageIcon, Info, Monitor, X } from "lucide-react";
 import { MediaPillPlaceholderRow, MediaPillRow, type MediaPillItem } from "@/src/lib/components/shared/media-pill-row";
@@ -12,7 +15,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { formatFileSize } from "@/src/lib/utils/format";
 import { Modal, ProgressBar } from "@heroui/react";
-import { Button, Checkbox } from "@/src/lib/heroui";
+import { Button, Checkbox } from "@heroui/react";
 import { fromDate, getLocalTimeZone } from "@internationalized/date";
 import { useQueryClient } from "@tanstack/react-query";
 import EXIF from 'exif-js';
@@ -310,11 +313,10 @@ export default function PictureUpload() {
                       <MediaPillRow items={pillItems}>
                         <Button
                           size="sm"
-                          variant="flat"
+                          variant="tertiary"
                           className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
-                          startContent={<Crop size={14} />}
                           onPress={() => setIsCropOpen(true)}
-                        >
+                        >{<Crop size={14} />}
                           Adjust / Crop
                         </Button>
                       </MediaPillRow>
@@ -343,11 +345,14 @@ export default function PictureUpload() {
               <div className="pt-2 pl-14">
                 <Checkbox
                   isSelected={qualityMode}
-                  onValueChange={setQualityMode}
-                  size="sm"
-                  classNames={{ label: "text-muted-foreground text-xs font-semibold", wrapper: "after:bg-primary" }}
+                  onChange={setQualityMode}
                 >
-                  Enable High Quality Mode (Maximum Detail / Q95)
+                  <Checkbox.Content>
+                    <Checkbox.Control>
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    <span className="text-muted-foreground text-xs font-semibold">Enable High Quality Mode (Maximum Detail / Q95)</span>
+                  </Checkbox.Content>
                 </Checkbox>
               </div>
             </div>
@@ -396,19 +401,18 @@ export default function PictureUpload() {
                     <Button
                       size="lg"
                       className={PRIMARY_CTA}
-                      startContent={<CircleArrowUp size={16} />}
                       onPress={() => handleSubmit(onSubmit)()}
-                      isLoading={
+                      isPending={
                         uploadStatus.stage !== "idle" &&
                         uploadStatus.stage !== "done" &&
                         uploadStatus.stage !== "error"
                       }
-                    >
+                    >{<CircleArrowUp size={16} />}
                       Publish Image
                     </Button>
-                    <Button as={Link} href="/pictures" variant="bordered" size="lg" className={SECONDARY_CTA}>
+                    <Link href={asRoute("/pictures")} className={cn(buttonVariants({ variant: "outline", size: "lg" }), SECONDARY_CTA)}>
                       Cancel
-                    </Button>
+                    </Link>
                   </div>
                 </div>
               </form>

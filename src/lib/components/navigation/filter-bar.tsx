@@ -3,7 +3,7 @@
 import { useSession } from "@/src/lib/auth-client";
 import { isGuest } from "@/src/lib/auth-utils-shared";
 import { DateRange, DEFAULT_FILTERS, FilterState, SortOption } from "@/src/lib/types/filters";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { SearchInput, SelectField } from "@/src/lib/components/ui/form-fields";
 import { Drawer, useOverlayState } from "@heroui/react";
 import { DURATION, LAYOUT } from "@/src/lib/motion";
@@ -268,10 +268,10 @@ export const FilterBar = ({
                             {controls({ sort: "w-full", category: "w-full", person: "w-full", date: "w-full" })}
                         </Drawer.Body>
                         <Drawer.Footer>
-                            <Button variant="light" onPress={reset} isDisabled={!isDirty} startContent={<RotateCcw size={14} />}>
+                            <Button variant="ghost" onPress={reset} isDisabled={!isDirty}>{<RotateCcw size={14} />}
                                 Reset
                             </Button>
-                            <Button color="primary" slot="close">
+                            <Button slot="close" variant="primary">
                                 Show results
                             </Button>
                         </Drawer.Footer>

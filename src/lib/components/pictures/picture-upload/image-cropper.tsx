@@ -1,7 +1,8 @@
 "use client";
 
+import { toast } from "@heroui/react";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
-import { addToast, Button, Slider } from "@/src/lib/heroui";
+import { Button, Slider } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CircleStencil, Cropper, type CropperRef } from "react-advanced-cropper";
 import "react-advanced-cropper/dist/style.css";
@@ -66,7 +67,7 @@ export function ImageCropper({
   const handleApply = useCallback(async () => {
     const coordinates = cropperRef.current?.getCoordinates();
     if (!coordinates) {
-      addToast({ title: "Select a crop area first", color: "danger" });
+      toast("Select a crop area first", { variant: "danger" });
       return;
     }
     if (!imageSrc) return;
@@ -86,7 +87,7 @@ export function ImageCropper({
       );
       onApply(croppedFile);
     } catch {
-      addToast({ title: "Could not apply crop", color: "danger" });
+      toast("Could not apply crop", { variant: "danger" });
     } finally {
       setIsApplying(false);
     }
@@ -116,18 +117,17 @@ export function ImageCropper({
         <label className="text-xs font-medium text-muted-foreground">Zoom</label>
         <Slider
           aria-label="Zoom"
-          size="sm"
           step={0.01}
           minValue={1}
           maxValue={3}
           value={zoom}
           onChange={(v) => handleZoom(v as number)}
-          classNames={{
-            track: "bg-default",
-            filler: "bg-theme-accent",
-            thumb: "bg-theme-accent",
-          }}
-        />
+        >
+          <Slider.Track>
+            <Slider.Fill className="bg-theme-accent" />
+            <Slider.Thumb className="bg-theme-accent" />
+          </Slider.Track>
+        </Slider>
       </div>
 
       {showAspectTabs && !circle && fixedAspect === undefined ? (
@@ -143,11 +143,11 @@ export function ImageCropper({
         <Button
           className="flex-1 bg-primary font-medium text-primary-foreground"
           onPress={() => void handleApply()}
-          isLoading={isApplying}
+          isPending={isApplying}
         >
           Apply crop
         </Button>
-        <Button variant="bordered" className="border-border text-foreground" onPress={onCancel}>
+        <Button variant="outline" className="border-border text-foreground" onPress={onCancel}>
           Cancel
         </Button>
       </div>

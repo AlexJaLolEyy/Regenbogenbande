@@ -6,7 +6,7 @@ import {
   AdminPublishingSkeleton,
   AdminUsersSkeleton,
 } from "@/src/lib/components/ui/admin-skeletons";
-import { Skeleton } from "@/src/lib/heroui";
+import { Skeleton } from "@heroui/react";
 
 function AdminLoadingShell({ children }: { children: ReactNode }) {
   return (

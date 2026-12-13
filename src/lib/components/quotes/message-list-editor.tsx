@@ -3,7 +3,7 @@
 import { SelectField, TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import type { User } from "@/src/lib/types/types";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { AnimatePresence, Reorder, useDragControls } from "motion/react";
 import { GripVertical, Info, MessageCircleMore, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
@@ -84,20 +84,18 @@ export function MessageListEditor({
         <div className="flex gap-2">
           <Button
             size="sm"
-            variant="flat"
+            variant="tertiary"
             className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-foreground"
-            startContent={<Plus size={14} />}
             onPress={() => add(false)}
-          >
+          >{<Plus size={14} />}
             Message
           </Button>
           <Button
             size="sm"
-            variant="flat"
+            variant="tertiary"
             className="h-8 rounded-lg border border-border bg-default px-3 font-medium text-muted-foreground"
-            startContent={<Info size={14} />}
             onPress={() => add(true)}
-          >
+          >{<Info size={14} />}
             Note
           </Button>
         </div>
@@ -204,19 +202,17 @@ function MessageRow({
             <Button
               isIconOnly
               size="sm"
-              variant="flat"
+              variant="tertiary"
               className="h-9 w-9 min-w-9 rounded-lg border border-border bg-default text-muted-foreground hover:text-foreground"
               onPress={() => onChange({ isContext: !msg.isContext })}
               aria-label={msg.isContext ? "Switch to message" : "Switch to note"}
-              title={msg.isContext ? "Switch to message" : "Switch to note"}
             >
               {msg.isContext ? <MessageCircleMore size={16} /> : <Info size={16} />}
             </Button>
             <Button
               isIconOnly
               size="sm"
-              variant="light"
-              color="danger"
+              variant="danger-soft"
               onPress={onRemove}
               aria-label="Remove message"
               className="h-9 w-9 min-w-9 rounded-lg text-faint hover:bg-danger/10 hover:text-danger"

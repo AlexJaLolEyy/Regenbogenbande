@@ -1,5 +1,6 @@
 "use client"
 
+import { toast } from "@heroui/react";
 import { SearchInput, TextInputField } from "@/src/lib/components/ui/form-fields";
 import { SegmentedControl } from "@/src/lib/components/ui/segmented-control";
 import { useSession } from "@/src/lib/auth-client"
@@ -10,7 +11,6 @@ import { UserAvatar } from "@/src/lib/components/ui/user-avatar"
 import { cn } from "@/src/lib/utils"
 import { formatDate } from "@/src/lib/utils/format"
 import { Button, Modal, Table, Tooltip, useOverlayState, type SortDescriptor } from "@heroui/react";
-import { addToast } from "@/src/lib/heroui";
 import { AnimatePresence, motion } from "motion/react"
 import { ListPanel } from "@/src/lib/components/ui/media-card"
 import { AdminUsersSkeleton } from "@/src/lib/components/ui/admin-skeletons"
@@ -127,7 +127,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
     const { isOpen: isDeleteInviteOpen, open: onDeleteInviteOpen, setOpen: onDeleteInviteOpenChange } = useOverlayState()
     const [inviteToDelete, setInviteToDelete] = useState<string | null>(null)
 
-    const showError = (title: string) => addToast({ title, color: "danger" })
+    const showError = (title: string) => toast(title, { variant: "danger" })
 
     const { data: session } = useSession()
 
@@ -270,7 +270,7 @@ export default function AdminUsersView({ initial }: { initial: UsersAdminInitial
     const copyDiscordId = async (discordId: string) => {
         try {
             await navigator.clipboard.writeText(discordId)
-            addToast({ title: "Discord ID copied", color: "success" })
+            toast("Discord ID copied", { variant: "success" })
         } catch {
             showError("Could not copy the ID")
         }

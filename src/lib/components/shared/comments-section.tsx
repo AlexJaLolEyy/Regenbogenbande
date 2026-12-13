@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@heroui/react";
 import { ChevronDown, ChevronUp, Reply, Trash2 } from "lucide-react";
 
 import { addComment, deleteComment, voteComment } from '@/src/lib/actions/comments';
@@ -8,7 +9,7 @@ import { SegmentedControl } from '@/src/lib/components/ui/segmented-control';
 import { UserAvatar } from "@/src/lib/components/ui/user-avatar";
 import { useSession } from '@/src/lib/auth-client';
 import { Comment } from '@/src/lib/types/types';
-import { addToast, Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { TextAreaField } from "@/src/lib/components/ui/form-fields";
 import { formatDistanceToNow } from 'date-fns';
 import Link from 'next/link';
@@ -65,13 +66,13 @@ const Composer = ({
         />
         <div className="flex justify-end gap-2 pt-1">
           {onCancel && (
-            <Button size="sm" variant="light" className="h-8 rounded-lg" onPress={onCancel}>Cancel</Button>
+            <Button size="sm" variant="ghost" className="h-8 rounded-lg" onPress={onCancel}>Cancel</Button>
           )}
           <Button
             size="sm"
             className="h-8 rounded-lg bg-primary px-4 font-medium text-primary-foreground hover:opacity-90"
             isDisabled={empty}
-            isLoading={isSubmitting}
+            isPending={isSubmitting}
             onPress={() => void submit()}
           >
             {submitLabel}
@@ -247,7 +248,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
       await addComment(contentType, contentId, content);
     } catch (error) {
       console.error("Failed to add comment:", error);
-      addToast({ title: "Could not post comment", color: "danger" });
+      toast("Could not post comment", { variant: "danger" });
       throw error;
     } finally {
       setIsSubmitting(false);
@@ -259,7 +260,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
       await addComment(contentType, contentId, content, parentId);
     } catch (error) {
       console.error("Failed to add reply:", error);
-      addToast({ title: "Could not post reply", color: "danger" });
+      toast("Could not post reply", { variant: "danger" });
       throw error;
     }
   };
@@ -282,7 +283,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
       setPendingDeleteId(null);
     } catch (error) {
       console.error("Failed to delete comment:", error);
-      addToast({ title: "Could not delete comment", color: "danger" });
+      toast("Could not delete comment", { variant: "danger" });
     } finally {
       setIsDeleting(false);
     }
@@ -347,7 +348,7 @@ export const CommentsSection = ({ contentType, contentId, initialComments }: Com
       {sorted.length > visibleCount && (
         <Button
           size="sm"
-          variant="bordered"
+          variant="outline"
           className="mt-4 h-9 rounded-lg border-border font-medium text-foreground"
           onPress={() => setVisibleCount((n) => n + PAGE_SIZE)}
         >

@@ -2,7 +2,7 @@
 import { Download, X } from "lucide-react";
 
 import React from "react";
-import { Button } from "@/src/lib/heroui";
+import { Button } from "@heroui/react";
 import { Modal } from "@heroui/react";
 import NextImage from 'next/image';
 
@@ -43,20 +43,18 @@ export const ImageLightbox = ({ imageUrl, title, isOpen, onOpenChange }: ImageLi
             <div className="absolute top-6 right-6 flex gap-4 z-50">
               <Button
                 isIconOnly
-                variant="flat"
+                variant="tertiary"
                 className="bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md border border-white/10"
-                onClick={handleDownload}
-                title="Download Image"
+                onPress={handleDownload}
                 aria-label="Download image"
               >
                 <Download size="1em" />
               </Button>
               <Button
                 isIconOnly
-                variant="flat"
+                variant="tertiary"
                 className="bg-white/10 hover:bg-white/20 text-white rounded-full backdrop-blur-md border border-white/10"
-                onClick={onClose}
-                title="Close"
+                onPress={onClose}
                 aria-label="Close"
               >
                 <X size="1em" />

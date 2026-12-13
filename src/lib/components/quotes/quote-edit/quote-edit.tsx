@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@heroui/react";
 import { Info, MessageSquareQuote } from "lucide-react";
 
 import { updateQuoteElement } from "@/src/app/(content)/quotes/(detail)/[id]/edit/actions";
@@ -11,7 +12,6 @@ import { PageHeader } from "@/src/lib/components/ui/page-header";
 import { PageShell } from "@/src/lib/components/ui/page-shell";
 import { queryKeys } from "@/src/lib/queries/query-keys";
 import { QuoteActionInput } from "@/src/lib/utils/quote-utils";
-import { addToast } from "@/src/lib/heroui";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -75,7 +75,7 @@ export default function QuoteEdit({ quote }: { quote: Quote }) {
         const validMessages = data.messages.filter(msg => (msg.isContext || msg.userId) && msg.message.trim());
 
         if (validMessages.length === 0) {
-            addToast({ title: "Add at least one valid message", color: "warning" });
+            toast("Add at least one valid message", { variant: "warning" });
             return;
         }
 

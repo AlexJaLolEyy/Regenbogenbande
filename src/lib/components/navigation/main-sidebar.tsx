@@ -4,7 +4,7 @@ import { useSession } from "@/src/lib/auth-client";
 import { DURATION, EASE } from "@/src/lib/motion";
 import { asRoute } from "@/src/lib/routes";
 import { cn } from "@/src/lib/utils";
-import { Skeleton, Tooltip } from "@/src/lib/heroui";
+import { Skeleton, Tooltip } from "@heroui/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronsUpDown, LogIn, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import NextImage from "next/image";
@@ -40,9 +40,14 @@ function FadeLabel({ show, children, className }: { show: boolean; children: Rea
 }
 
 function CollapsedTooltip({ label, enabled, children }: { label: string; enabled: boolean; children: React.ReactElement }) {
+  if (!enabled) return children;
   return (
-    <Tooltip content={label} placement="right" isDisabled={!enabled} delay={300} closeDelay={0} showArrow>
-      {children}
+    <Tooltip delay={300} closeDelay={0}>
+      <Tooltip.Trigger>{children}</Tooltip.Trigger>
+      <Tooltip.Content placement="right" showArrow>
+        <Tooltip.Arrow />
+        {label}
+      </Tooltip.Content>
     </Tooltip>
   );
 }
